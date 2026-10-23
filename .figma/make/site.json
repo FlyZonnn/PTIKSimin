@@ -1,1 +1,10 @@
-{}
+{
+  "description": "Manage and track inventory with role-based access, clear item status, and streamlined borrowing workflows to optimize asset control and reduce errors.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
