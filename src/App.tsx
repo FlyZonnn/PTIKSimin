@@ -1,4 +1,5 @@
 import { FormEvent, ReactNode, useMemo, useState } from "react"
+import Portal from "./Portal"
 
 type Page = "dashboard" | "inventory" | "transactions"
 type Status = "Tersedia" | "Dipinjam" | "Terlambat" | "Rusak" | "Hilang"
@@ -253,7 +254,13 @@ function Modal({
   )
 }
 
+export { Icon, Button, Badge, Modal, PageTitle, inventory }
+
 export default function App() {
+  return <Portal Admin={AdminApp} />
+}
+
+function AdminApp() {
   const [page, setPage] = useState<Page>("dashboard")
   const [query, setQuery] = useState("")
   const [modal, setModal] = useState<"borrow" | "return" | null>(null)

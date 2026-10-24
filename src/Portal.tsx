@@ -1,0 +1,939 @@
+import { useState, type FormEvent, type ComponentType } from "react"
+import { Icon, Button, Badge, Modal, PageTitle, inventory } from "./App"
+import "./portal.css"
+
+type Item = typeof inventory[number]
+type Stage = "Menunggu Persetujuan" | "Menunggu Penyerahan" | "Sedang Dipinjam" | "Terlambat" | "Selesai" | "Ditolak"
+type Loan = {
+  id: string
+  item: Item
+  status: Stage
+  submitted: string
+  start: string
+  due: string
+  handover?: string
+  returned?: string
+  note: string
+}
+const profile = { name: "Nadia Putri", nim: "K3522051" }
+const initialLoans: Loan[] = [
+  {
+    id: "TRX-2025-00845",
+    item: inventory[0],
+    status: "Sedang Dipinjam",
+    submitted: "2025-06-15",
+    start: "2025-06-16",
+    due: "2025-06-20",
+    handover: "2025-06-16",
+    note: "Barang diserahkan lengkap dengan adaptor. Kembalikan ke Lab Multimedia.",
+  },
+  {
+    id: "AJU-2025-00128",
+    item: inventory[5],
+    status: "Menunggu Persetujuan",
+    submitted: "2025-06-18",
+    start: "2025-06-21",
+    due: "2025-06-23",
+    note: "Pengajuan sedang ditinjau admin. Belum menjadi peminjaman aktif.",
+  },
+  {
+    id: "TRX-2025-00792",
+    item: inventory[2],
+    status: "Selesai",
+    submitted: "2025-06-02",
+    start: "2025-06-03",
+    due: "2025-06-05",
+    handover: "2025-06-03",
+    returned: "2025-06-05",
+    note: "Dikembalikan dalam kondisi baik dan lengkap.",
+  },
+]
+const date = (value?: string) =>
+  value
+    ? new Date(value + "T12:00:00").toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : "Belum ditentukan"
+function StageBadge({ status }: { status: Stage }) {
+  const color =
+    status === "Selesai"
+      ? "tersedia"
+      : status === "Ditolak" || status === "Terlambat"
+        ? "terlambat"
+        : status === "Menunggu Persetujuan"
+          ? "rusak"
+          : "dipinjam"
+  return (
+    <span className={`badge badge-${color}`}>
+      <i />
+      {status}
+    </span>
+  )
+}
+
+export default function Portal({ Admin }: { Admin: ComponentType }) {
+  const [session, setSession] = useState<"Admin" | "Mahasiswa" | null>(null)
+  const [role, setRole] = useState<"Admin" | "Mahasiswa">("Mahasiswa")
+  const [visible, setVisible] = useState(false)
+  const [loginError, setLoginError] = useState("")
+  const [page, setPage] = useState("dashboard")
+  const [query, setQuery] = useState("")
+  const [category, setCategory] = useState("")
+  const [status, setStatus] = useState("")
+  const [tab, setTab] = useState("Semua")
+  const [item, setItem] = useState<Item | null>(null)
+  const [applying, setApplying] = useState(false)
+  const [loans, setLoans] = useState<Loan[]>(initialLoans)
+  const [detail, setDetail] = useState<Loan | null>(null)
+  const [success, setSuccess] = useState<Loan | null>(null)
+  const [formError, setFormError] = useState("")
+  const [start, setStart] = useState("2025-06-19")
+  const [due, setDue] = useState("")
+  const [purpose, setPurpose] = useState("")
+  const navigate = (target: string) => {
+    setPage(target)
+    setTab("Semua")
+    setQuery("")
+  }
+  const logout = () => {
+    setSession(null)
+    navigate("dashboard")
+    setLoginError("")
+  }
+  function login(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const form = new FormData(e.currentTarget)
+    if (
+      form.get("identity") !== (role === "Mahasiswa" ? profile.nim : "admin") ||
+      form.get("password") !== "ptik123"
+    ) {
+      setLoginError(
+        "NIM/ID atau kata sandi tidak sesuai. Gunakan akun demo yang tercantum di bawah.",
+      )
+      return
+    }
+    setLoginError("")
+    setSession(role)
+  }
+  function apply(e: FormEvent) {
+    e.preventDefault()
+    if (!item || !start || !due || !purpose.trim()) {
+      setFormError("Lengkapi tanggal dan tujuan peminjaman.")
+      return
+    }
+    if (start < "2025-06-18" || due < start) {
+      setFormError(
+        "Tanggal pinjam minimal 18 Juni 2025 dan pengembalian tidak boleh sebelum peminjaman.",
+      )
+      return
+    }
+    const loan: Loan = {
+      id: `AJU-2025-${String(129 + loans.length - initialLoans.length).padStart(5, "0")}`,
+      item,
+      status: "Menunggu Persetujuan",
+      submitted: "2025-06-18",
+      start,
+      due,
+      note: `Keperluan: ${purpose}. Menunggu pemeriksaan dan persetujuan admin.`,
+    }
+    setLoans([loan, ...loans])
+    setSuccess(loan)
+    setApplying(false)
+    setItem(null)
+    setPurpose("")
+    setDue("")
+    setFormError("")
+  }
+
+  if (!session)
+    return (
+      <div className="portal login-page">
+        <section className="login-story">
+          <div className="brand">
+            <div className="brand-mark">P</div>
+            <div>
+              <strong>PTIK INVENTARIS</strong>
+              <span>Universitas Negeri Manado</span>
+            </div>
+          </div>
+          <div>
+            <span className="login-eyebrow">SISTEM INVENTARIS BARANG</span>
+            <h1>
+              Satu akses.
+              <br />
+              Semua kebutuhan
+              <br />
+              peminjaman.
+            </h1>
+            <p>
+              Temukan peralatan, ajukan peminjaman, dan pantau aktivitas Anda
+              dalam satu tempat.
+            </p>
+            <div className="login-feature">
+              <Icon name="box" />
+              <span>Inventaris terpusat</span>
+            </div>
+            <div className="login-feature">
+              <Icon name="swap" />
+              <span>Pengajuan lebih terarah</span>
+            </div>
+            <div className="login-feature">
+              <Icon name="check" />
+              <span>Status transaksi transparan</span>
+            </div>
+          </div>
+          <small>
+            PTIK UNIMA · Prototipe UTS Interaksi Manusia dan Komputer
+          </small>
+        </section>
+        <section className="login-main">
+          <div className="login-card">
+            <span className="section-eyebrow">SELAMAT DATANG</span>
+            <h2>Masuk ke Sistem Inventaris</h2>
+            <p>Silakan masuk menggunakan akun Anda.</p>
+            <form onSubmit={login} className="form-grid">
+              <fieldset className="wide role-picker">
+                <legend>Masuk sebagai</legend>
+                {(["Mahasiswa", "Admin"] as const).map((r) => (
+                  <button
+                    type="button"
+                    key={r}
+                    className={role === r ? "selected" : ""}
+                    onClick={() => {
+                      setRole(r)
+                      setLoginError("")
+                    }}
+                  >
+                    {r}
+                  </button>
+                ))}
+              </fieldset>
+              <label className="wide">
+                NIM atau ID pengguna <span>*</span>
+                <input
+                  name="identity"
+                  required
+                  placeholder={
+                    role === "Mahasiswa" ? "Masukkan NIM" : "Masukkan ID admin"
+                  }
+                  autoComplete="username"
+                  aria-invalid={!!loginError}
+                />
+              </label>
+              <label className="wide">
+                Kata sandi <span>*</span>
+                <div className="password-field">
+                  <input
+                    name="password"
+                    required
+                    type={visible ? "text" : "password"}
+                    placeholder="Masukkan kata sandi"
+                    autoComplete="current-password"
+                    aria-invalid={!!loginError}
+                  />
+                  <button
+                    type="button"
+                    aria-pressed={visible}
+                    onClick={() => setVisible(!visible)}
+                  >
+                    {visible ? "Sembunyikan" : "Tampilkan"}
+                  </button>
+                </div>
+              </label>
+              {loginError && (
+                <p className="form-error wide" role="alert">
+                  {loginError}
+                </p>
+              )}
+              <div className="wide">
+                <Button type="submit" icon="arrow">
+                  Masuk
+                </Button>
+              </div>
+            </form>
+            <div className="demo-note">
+              <strong>Akun demo · bukan autentikasi sungguhan</strong>
+              <p>
+                {role === "Mahasiswa" ? "NIM: K3522051" : "ID pengguna: admin"}
+                <br />
+                Kata sandi: ptik123
+              </p>
+              <span>
+                Data hanya simulasi dan akan direset saat halaman dimuat ulang.
+              </span>
+            </div>
+          </div>
+          <small className="login-footer">
+            PTIK INVENTARIS · Universitas Negeri Manado
+          </small>
+        </section>
+      </div>
+    )
+  if (session === "Admin")
+    return (
+      <>
+        <Admin />
+        <button className="admin-demo-exit btn btn-secondary" onClick={logout}>
+          Keluar dari demo admin
+        </button>
+      </>
+    )
+
+  const rows = inventory.filter(
+    (i) =>
+      `${i.name} ${i.code}`.toLowerCase().includes(query.toLowerCase()) &&
+      (!category || i.category === category) &&
+      (!status || i.status === status),
+  )
+  const activeLoans = loans
+    .filter((l) =>
+      page === "history"
+        ? l.status === "Selesai" || l.status === "Ditolak"
+        : true,
+    )
+    .filter((l) => tab === "Semua" || l.status === tab)
+  const openApply = () => {
+    setApplying(true)
+    setFormError("")
+  }
+  const inventoryTable = (
+    <section className="panel">
+      <div className="toolbar">
+        <div className="result-count">
+          <strong>Inventaris PTIK</strong>
+          <span>{rows.length} barang ditemukan · status terkini</span>
+        </div>
+        <div className="student-filters">
+          <select
+            aria-label="Filter kategori"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          >
+            <option value="">Semua kategori</option>
+            {[...new Set(inventory.map((i) => i.category))].map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+          <select
+            aria-label="Filter ketersediaan"
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+          >
+            <option value="">Semua status</option>
+            {["Tersedia", "Dipinjam", "Terlambat", "Rusak", "Hilang"].map(
+              (s) => (
+                <option key={s}>{s}</option>
+              ),
+            )}
+          </select>
+        </div>
+      </div>
+      {rows.length ? (
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>KODE INVENTARIS</th>
+                <th>NAMA BARANG</th>
+                <th>KATEGORI</th>
+                <th>LOKASI</th>
+                <th>STATUS BARANG</th>
+                <th>AKSI</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((i) => (
+                <tr key={i.code}>
+                  <td>
+                    <strong className="code">{i.code}</strong>
+                  </td>
+                  <td>
+                    <strong>{i.name}</strong>
+                  </td>
+                  <td>{i.category}</td>
+                  <td>{i.location}</td>
+                  <td>
+                    <Badge status={i.status} />
+                  </td>
+                  <td>
+                    <button
+                      className="row-action"
+                      onClick={() => {
+                        setItem(i)
+                        setApplying(false)
+                      }}
+                    >
+                      Lihat Detail <Icon name="arrow" size={14} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="empty">
+          <Icon name="search" size={28} />
+          <h2>Barang tidak ditemukan</h2>
+          <p>Coba kata kunci atau filter lain.</p>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setQuery("")
+              setCategory("")
+              setStatus("")
+            }}
+          >
+            Atur Ulang
+          </Button>
+        </div>
+      )}
+    </section>
+  )
+  const loanTable = (list: Loan[]) => (
+    <section className="panel">
+      <div className="panel-head">
+        <div>
+          <h2>
+            {page === "dashboard"
+              ? "Aktivitas peminjaman terbaru"
+              : "Transaksi milik Anda"}
+          </h2>
+          <p>
+            Pengajuan belum aktif sebelum persetujuan dan penyerahan barang.
+          </p>
+        </div>
+        {page === "dashboard" && (
+          <button className="link-btn" onClick={() => navigate("loans")}>
+            Lihat semua <Icon name="arrow" size={14} />
+          </button>
+        )}
+      </div>
+      {list.length ? (
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>BARANG / ID TRANSAKSI</th>
+                <th>TANGGAL PENGAJUAN</th>
+                <th>BATAS KEMBALI</th>
+                <th>STATUS TRANSAKSI</th>
+                <th>AKSI</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((l) => (
+                <tr key={l.id}>
+                  <td>
+                    <strong>{l.item.name}</strong>
+                    <small>{l.id}</small>
+                  </td>
+                  <td>{date(l.submitted)}</td>
+                  <td>
+                    {date(l.due)}
+                    {l.status === "Menunggu Persetujuan" && (
+                      <small>Rencana · belum dikonfirmasi</small>
+                    )}
+                  </td>
+                  <td>
+                    <StageBadge status={l.status} />
+                  </td>
+                  <td>
+                    <button className="row-action" onClick={() => setDetail(l)}>
+                      Lihat Detail <Icon name="arrow" size={14} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="empty">
+          <Icon name="swap" size={28} />
+          <h2>Belum ada transaksi</h2>
+          <p>Tidak ada transaksi pada status ini.</p>
+          <Button variant="secondary" onClick={() => navigate("inventory")}>
+            Cari Inventaris
+          </Button>
+        </div>
+      )}
+    </section>
+  )
+
+  return (
+    <div className="app portal student-app">
+      <aside className="sidebar">
+        <div className="brand">
+          <div className="brand-mark">P</div>
+          <div>
+            <strong>PTIK</strong>
+            <span>Inventaris · Mahasiswa</span>
+          </div>
+        </div>
+        <nav aria-label="Navigasi mahasiswa">
+          <span className="nav-label">MENU MAHASISWA</span>
+          {([
+            ["dashboard", "grid", "Dashboard"],
+            ["inventory", "box", "Cari Inventaris"],
+            ["loans", "swap", "Peminjaman Saya"],
+            ["history", "report", "Riwayat Peminjaman"],
+            ["profile", "grid", "Profil Saya"],
+          ] as const).map(([key, icon, label]) => (
+            <button
+              key={key}
+              className={page === key ? "active" : ""}
+              onClick={() => navigate(key)}
+            >
+              <Icon name={icon} />
+              {label}
+            </button>
+          ))}
+          <button onClick={logout}>
+            <Icon name="return" />
+            Keluar
+          </button>
+        </nav>
+        <div className="sidebar-foot">
+          <div className="help">
+            <strong>Alur peminjaman</strong>
+            <span>Ajukan → Persetujuan → Penyerahan → Pengembalian</span>
+          </div>
+          <div className="version">
+            PTIK UNIMA <span>Mode prototipe</span>
+          </div>
+        </div>
+      </aside>
+      <main>
+        <header className="topbar">
+          <strong className="student-app-name">PTIK INVENTARIS</strong>
+          <div className="global-search">
+            <Icon name="search" />
+            <input
+              aria-label="Cari nama atau kode inventaris"
+              placeholder="Cari nama atau kode barang..."
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value)
+                if (page !== "inventory" && page !== "dashboard")
+                  setPage("inventory")
+              }}
+            />
+          </div>
+          <button
+            className="icon-btn notification"
+            aria-label="Lihat status pengajuan"
+            onClick={() => navigate("loans")}
+          >
+            <Icon name="bell" />
+            <i />
+          </button>
+          <button
+            className="user student-user"
+            onClick={() => navigate("profile")}
+          >
+            <div className="avatar">NP</div>
+            <div>
+              <strong>{profile.name}</strong>
+              <small>{profile.nim}</small>
+            </div>
+          </button>
+        </header>
+        <div className="content">
+          {page === "dashboard" && (
+            <>
+              <PageTitle
+                eyebrow="RABU, 18 JUNI 2025"
+                title="Selamat datang, Nadia"
+                subtitle="Temukan barang yang Anda butuhkan dan pantau peminjaman Anda."
+                actions={
+                  <Button icon="search" onClick={() => navigate("inventory")}>
+                    Cari Inventaris
+                  </Button>
+                }
+              />
+              <section className="stats">
+                {([
+                  [
+                    "Menunggu Persetujuan",
+                    loans.filter((l) => l.status === "Menunggu Persetujuan")
+                      .length,
+                    "Pengajuan sedang ditinjau",
+                    "report",
+                    "navy",
+                  ],
+                  [
+                    "Sedang Dipinjam",
+                    loans.filter((l) => l.status === "Sedang Dipinjam").length,
+                    "Barang telah diterima",
+                    "box",
+                    "blue",
+                  ],
+                  [
+                    "Transaksi Selesai",
+                    loans.filter((l) => l.status === "Selesai").length,
+                    "Sudah dikembalikan",
+                    "check",
+                    "green",
+                  ],
+                  [
+                    "Terlambat",
+                    loans.filter((l) => l.status === "Terlambat").length,
+                    "Jaga ketepatan pengembalian",
+                    "return",
+                    "red",
+                  ],
+                ] as const).map(([label, count, sub, icon, color]) => (
+                  <article key={label}>
+                    <div className={`stat-icon ${color}`}>
+                      <Icon name={icon} />
+                    </div>
+                    <div>
+                      <span>{label}</span>
+                      <strong>{count}</strong>
+                      <small>{sub}</small>
+                    </div>
+                  </article>
+                ))}
+              </section>
+              <div className="student-reminder">
+                <Icon name="return" />
+                <div>
+                  <strong>Pengembalian berikutnya: 20 Juni 2025</strong>
+                  <p>
+                    MacBook Pro 14” M2 · Serahkan langsung ke petugas Lab
+                    Multimedia.
+                  </p>
+                </div>
+                <button
+                  className="link-btn"
+                  onClick={() =>
+                    setDetail(loans.find((l) => l.id === "TRX-2025-00845")!)
+                  }
+                >
+                  Lihat transaksi <Icon name="arrow" size={14} />
+                </button>
+              </div>
+              {inventoryTable}
+              <div className="section-gap">{loanTable(loans.slice(0, 3))}</div>
+            </>
+          )}
+          {page === "inventory" && (
+            <>
+              <PageTitle
+                eyebrow="KATALOG BARANG"
+                title="Cari Inventaris"
+                subtitle="Periksa ketersediaan dan detail barang sebelum mengajukan peminjaman."
+              />
+              {inventoryTable}
+            </>
+          )}
+          {(page === "loans" || page === "history") && (
+            <>
+              <PageTitle
+                eyebrow="AKTIVITAS SAYA"
+                title={
+                  page === "history" ? "Riwayat Peminjaman" : "Peminjaman Saya"
+                }
+                subtitle="Hanya pengajuan dan transaksi milik Nadia Putri yang ditampilkan."
+              />
+              <div className="tabs student-tabs">
+                {[
+                  "Semua",
+                  ...(page === "history"
+                    ? ["Selesai", "Ditolak"]
+                    : [
+                        "Menunggu Persetujuan",
+                        "Menunggu Penyerahan",
+                        "Sedang Dipinjam",
+                        "Terlambat",
+                        "Selesai",
+                        "Ditolak",
+                      ]),
+                ].map((s) => (
+                  <button
+                    key={s}
+                    className={tab === s ? "active" : ""}
+                    onClick={() => setTab(s)}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+              {loanTable(activeLoans)}
+            </>
+          )}
+          {page === "profile" && (
+            <>
+              <PageTitle
+                eyebrow="AKUN MAHASISWA"
+                title="Profil Saya"
+                subtitle="Identitas peminjam digunakan otomatis pada setiap pengajuan."
+              />
+              <section className="panel profile-panel">
+                <div className="profile-heading">
+                  <div className="avatar">NP</div>
+                  <div>
+                    <h2>{profile.name}</h2>
+                    <p>
+                      Mahasiswa · Pendidikan Teknik Informatika dan Komputer
+                    </p>
+                  </div>
+                </div>
+                <dl className="detail-list">
+                  <div>
+                    <dt>Nama lengkap</dt>
+                    <dd>{profile.name}</dd>
+                  </div>
+                  <div>
+                    <dt>NIM</dt>
+                    <dd>{profile.nim}</dd>
+                  </div>
+                  <div>
+                    <dt>Universitas</dt>
+                    <dd>Universitas Negeri Manado</dd>
+                  </div>
+                  <div>
+                    <dt>Program studi</dt>
+                    <dd>PTIK</dd>
+                  </div>
+                  <div>
+                    <dt>Peran akun</dt>
+                    <dd>Mahasiswa</dd>
+                  </div>
+                </dl>
+                <div className="info-note">
+                  <Icon name="check" />
+                  Profil simulasi untuk presentasi. Tidak terhubung ke data
+                  akademik.
+                </div>
+                <Button variant="secondary" onClick={logout}>
+                  Keluar
+                </Button>
+              </section>
+            </>
+          )}
+        </div>
+      </main>
+      {item && (
+        <Modal
+          title={applying ? "Ajukan Peminjaman" : "Detail Barang"}
+          subtitle={`${item.code} · ${item.name}`}
+          onClose={() => {
+            setItem(null)
+            setApplying(false)
+          }}
+        >
+          {!applying ? (
+            <div className="student-modal-body">
+              <div className="item-visual">
+                <Icon name="box" size={52} />
+              </div>
+              <h3>{item.name}</h3>
+              <Badge status={item.status} />
+              <dl className="detail-list">
+                <div>
+                  <dt>Kode inventaris</dt>
+                  <dd>{item.code}</dd>
+                </div>
+                <div>
+                  <dt>Kategori</dt>
+                  <dd>{item.category}</dd>
+                </div>
+                <div>
+                  <dt>Lokasi</dt>
+                  <dd>{item.location}</dd>
+                </div>
+                <div>
+                  <dt>Kondisi</dt>
+                  <dd>
+                    {item.status === "Rusak"
+                      ? "Rusak · menunggu perbaikan"
+                      : item.status === "Hilang"
+                        ? "Tidak dapat diverifikasi"
+                        : "Baik dan lengkap"}
+                  </dd>
+                </div>
+              </dl>
+              <div className="info-note">
+                Pengajuan memerlukan persetujuan admin. Barang hanya dapat
+                diambil setelah konfirmasi.
+              </div>
+              <div className="modal-actions">
+                <Button variant="secondary" onClick={() => setItem(null)}>
+                  Tutup
+                </Button>
+                <Button
+                  disabled={item.status !== "Tersedia"}
+                  onClick={openApply}
+                >
+                  {item.status === "Tersedia"
+                    ? "Ajukan Peminjaman"
+                    : "Tidak Tersedia untuk Dipinjam"}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={apply}>
+              <div className="form-grid">
+                <label>
+                  Nama mahasiswa
+                  <input readOnly value={profile.name} />
+                </label>
+                <label>
+                  NIM
+                  <input readOnly value={profile.nim} />
+                </label>
+                <label className="wide">
+                  Barang
+                  <input readOnly value={`${item.code} — ${item.name}`} />
+                </label>
+                <label>
+                  Tanggal pinjam <span>*</span>
+                  <input
+                    required
+                    type="date"
+                    min="2025-06-18"
+                    value={start}
+                    onChange={(e) => setStart(e.target.value)}
+                  />
+                </label>
+                <label>
+                  Rencana pengembalian <span>*</span>
+                  <input
+                    required
+                    type="date"
+                    min={start || "2025-06-18"}
+                    value={due}
+                    onChange={(e) => setDue(e.target.value)}
+                  />
+                </label>
+                <label className="wide">
+                  Tujuan / keperluan <span>*</span>
+                  <textarea
+                    required
+                    value={purpose}
+                    onChange={(e) => setPurpose(e.target.value)}
+                    placeholder="Jelaskan keperluan peminjaman barang"
+                  />
+                </label>
+              </div>
+              {formError && (
+                <p className="form-error" role="alert">
+                  {formError}
+                </p>
+              )}
+              <div className="info-note">
+                Setelah dikirim, status pengajuan adalah Menunggu Persetujuan,
+                bukan peminjaman aktif.
+              </div>
+              <div className="modal-actions">
+                <Button variant="secondary" onClick={() => setApplying(false)}>
+                  Batal
+                </Button>
+                <Button type="submit" icon="check">
+                  Kirim Pengajuan
+                </Button>
+              </div>
+            </form>
+          )}
+        </Modal>
+      )}
+      {success && (
+        <Modal
+          title="Pengajuan Berhasil Dikirim"
+          subtitle="Konfirmasi pengajuan · mode prototipe"
+          onClose={() => setSuccess(null)}
+        >
+          <div className="student-modal-body">
+            <div className="success-symbol">
+              <Icon name="check" size={30} />
+            </div>
+            <h3>{success.id}</h3>
+            <p>
+              Pengajuan {success.item.name} telah ditambahkan ke Peminjaman
+              Saya.
+            </p>
+            <StageBadge status="Menunggu Persetujuan" />
+            <div className="info-note">
+              Tunggu persetujuan admin. Pengajuan belum dianggap aktif sebelum
+              barang diserahkan.
+            </div>
+            <div className="modal-actions">
+              <Button
+                onClick={() => {
+                  setSuccess(null)
+                  navigate("loans")
+                }}
+              >
+                Lihat Peminjaman Saya
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+      {detail && (
+        <Modal
+          title="Detail Transaksi Saya"
+          subtitle={detail.id}
+          onClose={() => setDetail(null)}
+        >
+          <div className="student-modal-body">
+            <h3>{detail.item.name}</h3>
+            <StageBadge status={detail.status} />
+            <dl className="detail-list">
+              <div>
+                <dt>Kode barang</dt>
+                <dd>{detail.item.code}</dd>
+              </div>
+              <div>
+                <dt>Peminjam</dt>
+                <dd>
+                  {profile.name} · {profile.nim}
+                </dd>
+              </div>
+              <div>
+                <dt>Tanggal pengajuan</dt>
+                <dd>{date(detail.submitted)}</dd>
+              </div>
+              <div>
+                <dt>Rencana peminjaman</dt>
+                <dd>{date(detail.start)}</dd>
+              </div>
+              <div>
+                <dt>Tanggal penyerahan</dt>
+                <dd>
+                  {detail.handover ? date(detail.handover) : "Belum diserahkan"}
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  {detail.handover
+                    ? "Batas pengembalian"
+                    : "Rencana pengembalian"}
+                </dt>
+                <dd>{date(detail.due)}</dd>
+              </div>
+              <div>
+                <dt>Pengembalian aktual</dt>
+                <dd>
+                  {detail.returned
+                    ? date(detail.returned)
+                    : "Belum dikembalikan"}
+                </dd>
+              </div>
+            </dl>
+            <div className="info-note">{detail.note}</div>
+            <div className="modal-actions">
+              <Button variant="secondary" onClick={() => setDetail(null)}>
+                Tutup
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </div>
+  )
+}
