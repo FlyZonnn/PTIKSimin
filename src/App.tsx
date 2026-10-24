@@ -255,7 +255,7 @@ function Modal({
 
 export { Icon, Button, Badge, Modal, PageTitle, inventory }
 
-export default function AdminApp() {
+export default function AdminApp({ onLogout }: { onLogout: () => void }) {
   const [page, setPage] = useState<Page>("dashboard")
   const [query, setQuery] = useState("")
   const [modal, setModal] = useState<"borrow" | "return" | null>(null)
@@ -327,6 +327,11 @@ export default function AdminApp() {
           <button>
             <Icon name="report" />
             Laporan
+          </button>
+          <span className="nav-label">AKUN</span>
+          <button onClick={onLogout}>
+            <Icon name="return" />
+            Keluar
           </button>
         </nav>
         <div className="sidebar-foot">

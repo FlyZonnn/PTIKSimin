@@ -73,7 +73,7 @@ function StageBadge({ status }: { status: Stage }) {
   )
 }
 
-export default function Portal({ Admin }: { Admin: ComponentType }) {
+export default function Portal({ Admin }: { Admin: ComponentType<{ onLogout: () => void }> }) {
   const [session, setSession] = useState<"Admin" | "Mahasiswa" | null>(null)
   const [role, setRole] = useState<"Admin" | "Mahasiswa">("Mahasiswa")
   const [visible, setVisible] = useState(false)
@@ -272,14 +272,7 @@ export default function Portal({ Admin }: { Admin: ComponentType }) {
       </div>
     )
   if (session === "Admin")
-    return (
-      <>
-        <Admin />
-        <button className="admin-demo-exit btn btn-secondary" onClick={logout}>
-          Keluar dari demo admin
-        </button>
-      </>
-    )
+    return <Admin onLogout={logout} />
 
   const rows = inventory.filter(
     (i) =>
