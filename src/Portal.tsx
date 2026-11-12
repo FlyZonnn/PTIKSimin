@@ -1,9 +1,17 @@
 import { useState, type FormEvent, type ComponentType } from "react"
-import { Icon, Button, Badge, Modal, PageTitle, inventory, type AdminRequest } from "./App"
+import {
+  Icon,
+  Button,
+  Badge,
+  Modal,
+  PageTitle,
+  inventory,
+  type AdminRequest,
+} from "./App"
 import "./portal.css"
 
 type Item = typeof inventory[number]
-type Stage = "Menunggu Persetujuan" | "Menunggu Penyerahan" | "Sedang Dipinjam" | "Terlambat" | "Selesai" | "Ditolak"
+type Stage = "Menunggu Persetujuan" | "Menunggu Penyerahan" | "Sedang Dipinjam" | "Menunggu Verifikasi Pengembalian" | "Terlambat" | "Selesai" | "Ditolak"
 type Loan = {
   id: string
   item: Item
@@ -17,6 +25,12 @@ type Loan = {
   borrower?: string
   identity?: string
   purpose?: string
+  photoName?: string
+  photoUrl?: string
+  returnCondition?: string
+  returnNote?: string
+  returnPhotoName?: string
+  returnPhotoUrl?: string
 }
 const profile = { name: "Nadia Putri", nim: "K3522051" }
 const initialLoans: Loan[] = [
@@ -82,6 +96,7 @@ export default function Portal({
   Admin: ComponentType<{
     onLogout: () => void
     pendingRequests?: AdminRequest[]
+    onUpdateRequest?: (id: string, status: string, note?: string) => void
   }>
 }) {
   const [session, setSession] = useState<"Admin" | "Peminjam" | null>(null)
@@ -104,6 +119,11 @@ export default function Portal({
   const [purpose, setPurpose] = useState("")
   const [borrowerName, setBorrowerName] = useState(profile.name)
   const [borrowerIdentity, setBorrowerIdentity] = useState(profile.nim)
+  const [loanPhoto, setLoanPhoto] = useState<File | null>(null)
+  const [returning, setReturning] = useState<Loan | null>(null)
+  const [returnCondition, setReturnCondition] = useState("Baik")
+  const [returnNote, setReturnNote] = useState("")
+  const [returnPhoto, setReturnPhoto] = useState<File | null>(null)
   const navigate = (target: string) => {
     setPage(target)
     setTab("Semua")
@@ -137,10 +157,11 @@ export default function Portal({
       !borrowerIdentity.trim() ||
       !start ||
       !due ||
-      !purpose.trim()
+      !purpose.trim() ||
+      !loanPhoto
     ) {
       setFormError(
-        "Lengkapi nama, NIM/NIP, barang, tanggal, dan keperluan peminjaman.",
+        "Lengkapi seluruh data dan unggah foto barang yang akan dipinjam.",
       )
       return
     }
@@ -161,6 +182,8 @@ export default function Portal({
       borrower: borrowerName,
       identity: borrowerIdentity,
       purpose,
+      photoName: loanPhoto.name,
+      photoUrl: URL.createObjectURL(loanPhoto),
     }
     setLoans([loan, ...loans])
     setSuccess(loan)
@@ -168,7 +191,36 @@ export default function Portal({
     setItem(null)
     setPurpose("")
     setDue("")
+    setLoanPhoto(null)
     setFormError("")
+  }
+  function submitReturn(e: FormEvent) {
+    e.preventDefault()
+    if (!returning || !returnNote.trim() || !returnPhoto) {
+      setFormError("Pilih kondisi, isi keterangan, dan unggah foto barang.")
+      return
+    }
+    setLoans((current) =>
+      current.map((loan) =>
+        loan.id === returning.id
+          ? {
+              ...loan,
+              status: "Menunggu Verifikasi Pengembalian",
+              returnCondition,
+              returnNote,
+              returnPhotoName: returnPhoto.name,
+              returnPhotoUrl: URL.createObjectURL(returnPhoto),
+              note: "Pengembalian telah diajukan dan menunggu verifikasi admin.",
+            }
+          : loan,
+      ),
+    )
+    setReturning(null)
+    setDetail(null)
+    setReturnPhoto(null)
+    setReturnNote("")
+    setFormError("")
+    navigate("loans")
   }
 
   if (!session)
@@ -303,20 +355,44 @@ export default function Portal({
     return (
       <Admin
         onLogout={logout}
-        pendingRequests={loans
-          .filter((loan) => loan.status === "Menunggu Persetujuan")
-          .map((loan) => ({
-            id: loan.id,
-            borrower: loan.borrower || profile.name,
-            identity: loan.identity || profile.nim,
-            item: loan.item.name,
-            code: loan.item.code,
-            start: date(loan.start),
-            due: date(loan.due),
-            purpose:
-              loan.purpose ||
-              loan.note.replace("Keperluan: ", "").split(". Menunggu")[0],
-          }))}
+        pendingRequests={loans.map((loan) => ({
+          id: loan.id,
+          borrower: loan.borrower || profile.name,
+          identity: loan.identity || profile.nim,
+          item: loan.item.name,
+          code: loan.item.code,
+          start: date(loan.start),
+          due: date(loan.due),
+          purpose:
+            loan.purpose ||
+            loan.note.replace("Keperluan: ", "").split(". Menunggu")[0],
+          status: loan.status,
+          photoName: loan.photoName,
+          photoUrl: loan.photoUrl,
+          returnCondition: loan.returnCondition,
+          returnNote: loan.returnNote,
+          returnPhotoName: loan.returnPhotoName,
+          returnPhotoUrl: loan.returnPhotoUrl,
+        }))}
+        onUpdateRequest={(id, nextStatus, note) =>
+          setLoans((current) =>
+            current.map((loan) =>
+              loan.id === id
+                ? {
+                    ...loan,
+                    status: nextStatus as Stage,
+                    note: note || loan.note,
+                    handover:
+                      nextStatus === "Sedang Dipinjam"
+                        ? "2025-06-18"
+                        : loan.handover,
+                    returned:
+                      nextStatus === "Selesai" ? "2025-06-18" : loan.returned,
+                  }
+                : loan,
+            ),
+          )
+        }
       />
     )
 
@@ -710,6 +786,7 @@ export default function Portal({
                         "Menunggu Persetujuan",
                         "Menunggu Penyerahan",
                         "Sedang Dipinjam",
+                        "Menunggu Verifikasi Pengembalian",
                         "Terlambat",
                         "Selesai",
                         "Ditolak",
@@ -739,9 +816,7 @@ export default function Portal({
                   <div className="avatar">NP</div>
                   <div>
                     <h2>{profile.name}</h2>
-                    <p>
-                      Peminjam · Mahasiswa / Dosen PTIK
-                    </p>
+                    <p>Peminjam · Mahasiswa / Dosen PTIK</p>
                   </div>
                 </div>
                 <dl className="detail-list">
@@ -910,6 +985,19 @@ export default function Portal({
                     placeholder="Jelaskan keperluan peminjaman barang"
                   />
                 </label>
+                <label className="wide upload-field">
+                  Foto barang yang akan dipinjam <span>*</span>
+                  <input
+                    required
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={(e) => setLoanPhoto(e.target.files?.[0] || null)}
+                  />
+                  <small>
+                    Unggah foto terbaru atau gunakan kamera perangkat.
+                  </small>
+                </label>
               </div>
               {formError && (
                 <p className="form-error" role="alert">
@@ -982,7 +1070,8 @@ export default function Portal({
               <div>
                 <dt>Peminjam</dt>
                 <dd>
-                  {profile.name} · {profile.nim}
+                  {detail.borrower || profile.name} ·{" "}
+                  {detail.identity || profile.nim}
                 </dd>
               </div>
               <div>
@@ -1018,11 +1107,102 @@ export default function Portal({
             </dl>
             <div className="info-note">{detail.note}</div>
             <div className="modal-actions">
+              {detail.status === "Sedang Dipinjam" && (
+                <Button
+                  icon="return"
+                  onClick={() => {
+                    setReturning(detail)
+                    setDetail(null)
+                    setFormError("")
+                  }}
+                >
+                  Ajukan Pengembalian
+                </Button>
+              )}
               <Button variant="secondary" onClick={() => setDetail(null)}>
                 Tutup
               </Button>
             </div>
           </div>
+        </Modal>
+      )}
+      {returning && (
+        <Modal
+          title="Ajukan Pengembalian Barang"
+          subtitle={`${returning.id} · ${returning.item.name}`}
+          onClose={() => setReturning(null)}
+        >
+          <form onSubmit={submitReturn}>
+            <div className="form-grid">
+              <label>
+                Nama peminjam
+                <input readOnly value={returning.borrower || profile.name} />
+              </label>
+              <label>
+                NIM/NIP
+                <input readOnly value={returning.identity || profile.nim} />
+              </label>
+              <label>
+                Tanggal peminjaman
+                <input
+                  readOnly
+                  value={date(returning.handover || returning.start)}
+                />
+              </label>
+              <label>
+                Tanggal pengembalian
+                <input readOnly value="18 Jun 2025" />
+              </label>
+              <label className="wide">
+                Kondisi barang <span>*</span>
+                <select
+                  value={returnCondition}
+                  onChange={(e) => setReturnCondition(e.target.value)}
+                >
+                  <option>Baik</option>
+                  <option>Rusak ringan</option>
+                  <option>Rusak berat</option>
+                </select>
+              </label>
+              <label className="wide">
+                Keterangan kondisi <span>*</span>
+                <textarea
+                  required
+                  value={returnNote}
+                  onChange={(e) => setReturnNote(e.target.value)}
+                  placeholder="Jelaskan kondisi dan kelengkapan barang saat dikembalikan"
+                />
+              </label>
+              <label className="wide upload-field">
+                Foto kondisi barang <span>*</span>
+                <input
+                  required
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={(e) => setReturnPhoto(e.target.files?.[0] || null)}
+                />
+                <small>Ambil atau unggah foto barang saat pengembalian.</small>
+              </label>
+            </div>
+            {formError && (
+              <p className="form-error" role="alert">
+                {formError}
+              </p>
+            )}
+            <div className="info-note">
+              Pengembalian baru selesai setelah foto dan kondisi diverifikasi
+              admin.
+            </div>
+            <div className="modal-actions">
+              <Button variant="secondary" onClick={() => setReturning(null)}>
+                Batal
+              </Button>
+              <Button type="submit" icon="return">
+                Kirim Pengembalian
+              </Button>
+            </div>
+          </form>
         </Modal>
       )}
     </div>

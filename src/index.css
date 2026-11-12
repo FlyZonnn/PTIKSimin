@@ -70,3 +70,5 @@ td small { font-size: 10px; }
 .modal-head h2 { font-size: 19px; }
 .modal-head p { font-size: 12px; }
 .admin-requests { margin-bottom: 18px; border-color: #cfdcf2; }
+.btn-danger { color: #fff; background: var(--red); }
+.btn-danger:hover { background: #8f1d14; }

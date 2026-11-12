@@ -12,6 +12,13 @@ export type AdminRequest = {
   start: string
   due: string
   purpose: string
+  status: string
+  photoName?: string
+  photoUrl?: string
+  returnCondition?: string
+  returnNote?: string
+  returnPhotoName?: string
+  returnPhotoUrl?: string
 }
 
 const inventory: {
@@ -268,9 +275,11 @@ export { Icon, Button, Badge, Modal, PageTitle, inventory }
 export default function AdminApp({
   onLogout,
   pendingRequests = [],
+  onUpdateRequest,
 }: {
   onLogout: () => void
   pendingRequests?: AdminRequest[]
+  onUpdateRequest?: (id: string, status: string, note?: string) => void
 }) {
   const [page, setPage] = useState<Page>("dashboard")
   const [query, setQuery] = useState("")
@@ -279,7 +288,6 @@ export default function AdminApp({
   const [submitted, setSubmitted] = useState(false)
   const [condition, setCondition] = useState("Baik dan lengkap")
   const [role, setRole] = useState("Administrator")
-  const [verifiedRequests, setVerifiedRequests] = useState<string[]>([])
 
   const filtered = useMemo(
     () =>
@@ -418,14 +426,10 @@ export default function AdminApp({
             <Transactions
               onReturn={() => setModal("return")}
               role={role}
-              requests={pendingRequests.filter(
-                (request) => !verifiedRequests.includes(request.id),
-              )}
-              onVerify={(request) => {
-                setVerifiedRequests([...verifiedRequests, request.id])
-                notify(
-                  `${request.id} disetujui. Peminjaman baru telah dicatat dan menunggu penyerahan barang.`,
-                )
+              requests={pendingRequests}
+              onUpdate={(id, status, note) => {
+                onUpdateRequest?.(id, status, note)
+                notify(`${id} berhasil diperbarui menjadi ${status}.`)
               }}
             />
           )}
@@ -781,84 +785,86 @@ function Inventory({
         actions={<Button icon="plus">Tambah Inventaris</Button>}
       />
       <div className="panel">
-        <div className="toolbar">
-          <div className="result-count">
-            <strong>{rows.length || 0} barang</strong>
-            <span>
-              {query ? `Hasil pencarian “${query}”` : "Diperbarui 5 menit lalu"}
-            </span>
-          </div>
-          <div>
-            <select aria-label="Filter status">
-              <option>Semua status</option>
-              <option>Tersedia</option>
-              <option>Dipinjam</option>
-              <option>Terlambat</option>
-              <option>Rusak</option>
-              <option>Hilang</option>
-            </select>
-            <Button variant="secondary">Ekspor</Button>
-          </div>
-        </div>
-        {rows.length ? (
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>KODE INVENTARIS</th>
-                  <th>NAMA BARANG</th>
-                  <th>KATEGORI</th>
-                  <th>LOKASI</th>
-                  <th>STATUS</th>
-                  <th>AKSI</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.code}>
-                    <td>
-                      <strong className="code">{r.code}</strong>
-                    </td>
-                    <td>
-                      <strong>{r.name}</strong>
-                    </td>
-                    <td>{r.category}</td>
-                    <td>{r.location}</td>
-                    <td>
-                      <Badge status={r.status} />
-                    </td>
-                    <td>
-                      {r.status === "Tersedia" ? (
-                        <button className="row-action" onClick={onBorrow}>
-                          Pinjamkan <Icon name="chevron" size={15} />
-                        </button>
-                      ) : (
-                        <button className="row-action">
-                          Lihat detail <Icon name="chevron" size={15} />
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="empty">
-            <div>
-              <Icon name="search" size={28} />
+          <div className="toolbar">
+            <div className="result-count">
+              <strong>{rows.length || 0} barang</strong>
+              <span>
+                {query
+                  ? `Hasil pencarian “${query}”`
+                  : "Diperbarui 5 menit lalu"}
+              </span>
             </div>
-            <h2>Barang tidak ditemukan</h2>
-            <p>
-              Coba gunakan kode atau kata kunci lain, lalu periksa kembali
-              filter.
-            </p>
-            <Button variant="secondary" onClick={() => location.reload()}>
-              Atur Ulang Pencarian
-            </Button>
+            <div>
+              <select aria-label="Filter status">
+                <option>Semua status</option>
+                <option>Tersedia</option>
+                <option>Dipinjam</option>
+                <option>Terlambat</option>
+                <option>Rusak</option>
+                <option>Hilang</option>
+              </select>
+              <Button variant="secondary">Ekspor</Button>
+            </div>
           </div>
-        )}
-      </div>
+          {rows.length ? (
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>KODE INVENTARIS</th>
+                    <th>NAMA BARANG</th>
+                    <th>KATEGORI</th>
+                    <th>LOKASI</th>
+                    <th>STATUS</th>
+                    <th>AKSI</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr key={r.code}>
+                      <td>
+                        <strong className="code">{r.code}</strong>
+                      </td>
+                      <td>
+                        <strong>{r.name}</strong>
+                      </td>
+                      <td>{r.category}</td>
+                      <td>{r.location}</td>
+                      <td>
+                        <Badge status={r.status} />
+                      </td>
+                      <td>
+                        {r.status === "Tersedia" ? (
+                          <button className="row-action" onClick={onBorrow}>
+                            Pinjamkan <Icon name="chevron" size={15} />
+                          </button>
+                        ) : (
+                          <button className="row-action">
+                            Lihat detail <Icon name="chevron" size={15} />
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="empty">
+              <div>
+                <Icon name="search" size={28} />
+              </div>
+              <h2>Barang tidak ditemukan</h2>
+              <p>
+                Coba gunakan kode atau kata kunci lain, lalu periksa kembali
+                filter.
+              </p>
+              <Button variant="secondary" onClick={() => location.reload()}>
+                Atur Ulang Pencarian
+              </Button>
+            </div>
+          )}
+        </div>
     </>
   )
 }
@@ -867,13 +873,30 @@ function Transactions({
   onReturn,
   role,
   requests,
-  onVerify,
+  onUpdate,
 }: {
   onReturn: () => void
   role: string
   requests: AdminRequest[]
-  onVerify: (request: AdminRequest) => void
+  onUpdate: (id: string, status: string, note?: string) => void
 }) {
+  const [tab, setTab] = useState<"active" | "verify" | "history">("active")
+  const [selected, setSelected] = useState<AdminRequest | null>(null)
+  const verify = requests.filter((request) =>
+    ["Menunggu Persetujuan", "Menunggu Verifikasi Pengembalian"].includes(
+      request.status,
+    ),
+  )
+  const active = requests.filter((request) =>
+    ["Menunggu Penyerahan", "Sedang Dipinjam", "Terlambat"].includes(
+      request.status,
+    ),
+  )
+  const history = requests.filter((request) =>
+    ["Selesai", "Ditolak"].includes(request.status),
+  )
+  const visible =
+    tab === "verify" ? verify : tab === "history" ? history : active
   return (
     <>
       <PageTitle
@@ -883,22 +906,38 @@ function Transactions({
         actions={<Button icon="plus">Peminjaman Baru</Button>}
       />
       <div className="tabs">
-        <button className="active">
-          Transaksi Aktif <span>3</span>
+        <button
+          className={tab === "active" ? "active" : ""}
+          onClick={() => setTab("active")}
+        >
+          Transaksi Aktif <span>{active.length + 3}</span>
         </button>
-        <button>Riwayat</button>
-        <button>
-          Menunggu Verifikasi <span>{requests.length}</span>
+        <button
+          className={tab === "history" ? "active" : ""}
+          onClick={() => setTab("history")}
+        >
+          Riwayat <span>{history.length}</span>
+        </button>
+        <button
+          className={tab === "verify" ? "active" : ""}
+          onClick={() => setTab("verify")}
+        >
+          Menunggu Verifikasi <span>{verify.length}</span>
         </button>
       </div>
-      {requests.length > 0 && (
+      {visible.length > 0 && (
         <div className="panel admin-requests">
           <div className="panel-head">
             <div>
-              <h2>Pengajuan Peminjam</h2>
+              <h2>
+                {tab === "verify"
+                  ? "Antrean Verifikasi"
+                  : tab === "history"
+                    ? "Riwayat Proses"
+                    : "Transaksi Peminjam Aktif"}
+              </h2>
               <p>
-                Periksa identitas, ketersediaan barang, periode, dan keperluan
-                sebelum menyetujui.
+                Data ditampilkan utuh sesuai informasi yang dikirim peminjam.
               </p>
             </div>
           </div>
@@ -909,12 +948,12 @@ function Transactions({
                   <th>PEMINJAM</th>
                   <th>BARANG</th>
                   <th>PERIODE</th>
-                  <th>KEPERLUAN</th>
+                  <th>STATUS PROSES</th>
                   <th>AKSI</th>
                 </tr>
               </thead>
               <tbody>
-                {requests.map((request) => (
+                {visible.map((request) => (
                   <tr key={request.id}>
                     <td>
                       <strong>{request.borrower}</strong>
@@ -930,13 +969,18 @@ function Transactions({
                       {request.start}
                       <small>s.d. {request.due}</small>
                     </td>
-                    <td>{request.purpose}</td>
+                    <td>
+                      <span className="badge badge-dipinjam">
+                        <i />
+                        {request.status}
+                      </span>
+                    </td>
                     <td>
                       <button
                         className="row-action"
-                        onClick={() => onVerify(request)}
+                        onClick={() => setSelected(request)}
                       >
-                        Verifikasi & Catat <Icon name="check" size={15} />
+                        Cek Detail <Icon name="chevron" size={15} />
                       </button>
                     </td>
                   </tr>
@@ -946,7 +990,14 @@ function Transactions({
           </div>
         </div>
       )}
-      <div className="panel">
+      {visible.length === 0 && (
+        <div className="panel empty">
+          <Icon name="check" size={28} />
+          <h2>Tidak ada data pada tab ini</h2>
+          <p>Transaksi akan muncul otomatis sesuai tahap prosesnya.</p>
+        </div>
+      )}
+      {tab === "active" && <div className="panel">
         <div className="toolbar">
           <div className="result-count">
             <strong>3 transaksi aktif</strong>
@@ -1015,7 +1066,172 @@ function Transactions({
             </tbody>
           </table>
         </div>
-      </div>
+      </div>}
+      {selected && (
+        <Modal
+          title={
+            selected.status === "Menunggu Verifikasi Pengembalian"
+              ? "Verifikasi Pengembalian"
+              : "Detail Pengajuan Peminjaman"
+          }
+          subtitle={`${selected.id} · data asli dari peminjam`}
+          onClose={() => setSelected(null)}
+        >
+          <div className="student-modal-body admin-detail">
+            <dl className="detail-list">
+              <div>
+                <dt>Nama peminjam</dt>
+                <dd>{selected.borrower}</dd>
+              </div>
+              <div>
+                <dt>NIM/NIP</dt>
+                <dd>{selected.identity}</dd>
+              </div>
+              <div>
+                <dt>Barang</dt>
+                <dd>
+                  {selected.item} · {selected.code}
+                </dd>
+              </div>
+              <div>
+                <dt>Periode</dt>
+                <dd>
+                  {selected.start} – {selected.due}
+                </dd>
+              </div>
+              <div>
+                <dt>Keperluan</dt>
+                <dd>{selected.purpose}</dd>
+              </div>
+              <div>
+                <dt>Status proses</dt>
+                <dd>{selected.status}</dd>
+              </div>
+              {selected.returnCondition && (
+                <div>
+                  <dt>Kondisi pengembalian</dt>
+                  <dd>{selected.returnCondition}</dd>
+                </div>
+              )}
+              {selected.returnNote && (
+                <div>
+                  <dt>Keterangan pengembalian</dt>
+                  <dd>{selected.returnNote}</dd>
+                </div>
+              )}
+            </dl>
+            <div className="evidence-grid">
+              <div>
+                <strong>Foto saat pengajuan</strong>
+                {selected.photoUrl ? (
+                  <img
+                    src={selected.photoUrl}
+                    alt={`Foto ${selected.item} saat diajukan`}
+                  />
+                ) : (
+                  <div className="photo-placeholder">
+                    <Icon name="box" />
+                    <span>{selected.photoName || "Tidak ada foto"}</span>
+                  </div>
+                )}
+              </div>
+              {selected.returnPhotoName && (
+                <div>
+                  <strong>Foto saat dikembalikan</strong>
+                  {selected.returnPhotoUrl ? (
+                    <img
+                      src={selected.returnPhotoUrl}
+                      alt={`Foto ${selected.item} saat dikembalikan`}
+                    />
+                  ) : (
+                    <div className="photo-placeholder">
+                      <Icon name="return" />
+                      <span>{selected.returnPhotoName}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+            <div className="modal-actions">
+              {selected.status === "Menunggu Persetujuan" && (
+                <>
+                  <Button
+                    variant="danger"
+                    onClick={() => {
+                      onUpdate(
+                        selected.id,
+                        "Ditolak",
+                        "Pengajuan ditolak admin.",
+                      )
+                      setSelected(null)
+                    }}
+                  >
+                    Tolak
+                  </Button>
+                  <Button
+                    icon="check"
+                    onClick={() => {
+                      onUpdate(
+                        selected.id,
+                        "Menunggu Penyerahan",
+                        "Pengajuan disetujui admin.",
+                      )
+                      setSelected(null)
+                    }}
+                  >
+                    Terima Pengajuan
+                  </Button>
+                </>
+              )}
+              {selected.status === "Menunggu Penyerahan" && (
+                <Button
+                  icon="check"
+                  onClick={() => {
+                    onUpdate(
+                      selected.id,
+                      "Sedang Dipinjam",
+                      "Barang telah diserahkan dan peminjaman dicatat.",
+                    )
+                    setSelected(null)
+                  }}
+                >
+                  Catat Penyerahan Barang
+                </Button>
+              )}
+              {selected.status === "Menunggu Verifikasi Pengembalian" && (
+                <>
+                  <Button
+                    variant="danger"
+                    onClick={() => {
+                      onUpdate(
+                        selected.id,
+                        "Sedang Dipinjam",
+                        "Pengembalian perlu diperbaiki.",
+                      )
+                      setSelected(null)
+                    }}
+                  >
+                    Tolak Pengembalian
+                  </Button>
+                  <Button
+                    icon="check"
+                    onClick={() => {
+                      onUpdate(
+                        selected.id,
+                        "Selesai",
+                        "Pengembalian diverifikasi admin.",
+                      )
+                      setSelected(null)
+                    }}
+                  >
+                    Terima Pengembalian
+                  </Button>
+                </>
+              )}
+            </div>
+          </div>
+        </Modal>
+      )}
     </>
   )
 }
