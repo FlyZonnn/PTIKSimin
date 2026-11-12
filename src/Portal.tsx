@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ComponentType } from "react"
+import { useEffect, useState, type FormEvent, type ComponentType } from "react"
 import {
   Icon,
   Button,
@@ -33,21 +33,22 @@ type Loan = {
   returnPhotoUrl?: string
 }
 const profile = { name: "Nadia Putri", nim: "K3522051" }
+const nadiaOverdueLoan: Loan = {
+  id: "TRX-2025-00812",
+  item: inventory[1],
+  status: "Terlambat",
+  submitted: "2025-06-07",
+  start: "2025-06-08",
+  due: "2025-06-12",
+  handover: "2025-06-08",
+  borrower: "Nadia Putri",
+  identity: "K3522051",
+  purpose: "Dokumentasi kegiatan workshop mahasiswa PTIK.",
+  note: "Batas pengembalian telah lewat. Segera kembalikan barang ke Ruang Peralatan.",
+  photoName: "foto-sony-a6400-nadia.jpg",
+}
 const initialLoans: Loan[] = [
-  {
-    id: "TRX-2025-00812",
-    item: inventory[1],
-    status: "Terlambat",
-    submitted: "2025-06-07",
-    start: "2025-06-08",
-    due: "2025-06-12",
-    handover: "2025-06-08",
-    borrower: "Nadia Putri",
-    identity: "K3522051",
-    purpose: "Dokumentasi kegiatan workshop mahasiswa PTIK.",
-    note: "Batas pengembalian telah lewat. Segera kembalikan barang ke Ruang Peralatan.",
-    photoName: "foto-sony-a6400-nadia.jpg",
-  },
+  nadiaOverdueLoan,
   {
     id: "TRX-2025-00845",
     item: inventory[0],
@@ -154,6 +155,14 @@ export default function Portal({
   const [returnCondition, setReturnCondition] = useState("Baik")
   const [returnNote, setReturnNote] = useState("")
   const [returnPhoto, setReturnPhoto] = useState<File | null>(null)
+
+  useEffect(() => {
+    setLoans((current) =>
+      current.some((loan) => loan.id === nadiaOverdueLoan.id)
+        ? current
+        : [nadiaOverdueLoan, ...current],
+    )
+  }, [])
   const navigate = (target: string) => {
     setPage(target)
     setTab("Semua")

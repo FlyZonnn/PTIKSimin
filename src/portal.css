@@ -40,7 +40,7 @@ body:has(.portal) { min-width: 320px; }
 .public-loan-main strong,.public-loan-main span,.public-loan-status small { display: block; }.public-loan-main strong { font-size: 12px; }.public-loan-main span { margin-top: 4px; color: #aebfda; font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .public-loan-status { text-align: right; }.public-status { display: inline-flex; align-items: center; padding: 4px 7px; border-radius: 12px; font-size: 8px; font-weight: 800; }.public-status.active { color: #b9d1ff; background: rgba(75,130,224,.2); }.public-status.late { color: #ffc5bf; background: rgba(218,65,52,.22); }.public-loan-status small { margin-top: 5px; color: #91a8ca; font-size: 8px; }
 .public-activity > p { margin: 0; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.1); color: #aebfda; font-size: 9px; line-height: 1.55; }
-@keyframes publicLoanCycle { 0% { opacity: 0; transform: translateY(24px); } 6%, 21% { opacity: 1; transform: translateY(0); } 25%, 100% { opacity: 0; transform: translateY(-24px); } }
+@keyframes publicLoanCycle { 0%, 21% { opacity: 1; transform: translateY(0); } 25%, 100% { opacity: 0; transform: translateY(-24px); } }
 @media (prefers-reduced-motion: reduce) { .public-loan { animation: none; opacity: 0; }.public-loan:first-child { opacity: 1; transform: none; } }
 .upload-field input[type="file"] { padding: 9px; background: var(--bg); border-style: dashed; }
 .upload-field input[type="file"]::file-selector-button { margin-right: 12px; padding: 8px 12px; border: 0; border-radius: 7px; color: white; background: var(--blue); font: inherit; font-weight: 700; cursor: pointer; }
