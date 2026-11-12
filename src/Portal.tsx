@@ -65,6 +65,36 @@ const initialLoans: Loan[] = [
     note: "Dikembalikan dalam kondisi baik dan lengkap.",
   },
 ]
+const publicBorrowingActivity = [
+  {
+    borrower: "Nadia Putri",
+    identity: "K3522051",
+    item: "MacBook Pro 14” M2",
+    due: "20 Jun 2025",
+    status: "Sedang Dipinjam",
+  },
+  {
+    borrower: "Rizky Aditya",
+    identity: "K3522068",
+    item: "Sony Alpha A6400",
+    due: "13 Jun 2025",
+    status: "Terlambat",
+  },
+  {
+    borrower: "Dimas Pratama",
+    identity: "K3522019",
+    item: "Proyektor Epson EB-X06",
+    due: "22 Jun 2025",
+    status: "Sedang Dipinjam",
+  },
+  {
+    borrower: "Dr. Maya Lestari",
+    identity: "NIP 198705142019032",
+    item: "Lenovo ThinkPad E14",
+    due: "16 Jun 2025",
+    status: "Terlambat",
+  },
+]
 const date = (value?: string) =>
   value
     ? new Date(value + "T12:00:00").toLocaleDateString("id-ID", {
@@ -259,6 +289,58 @@ export default function Portal({
               <Icon name="check" />
               <span>Status transaksi transparan</span>
             </div>
+          </div>
+          <div className="public-activity" aria-label="Transparansi peminjaman aktif">
+            <div className="public-activity-head">
+              <div>
+                <span className="live-indicator" />
+                <strong>Transparansi Peminjaman</strong>
+              </div>
+              <small>DATA SIMULASI · DIPERBARUI HARI INI</small>
+            </div>
+            <div className="activity-ticker" aria-live="off">
+              {publicBorrowingActivity.map((activity, index) => (
+                <article
+                  className="public-loan"
+                  key={`${activity.identity}-${activity.item}`}
+                  data-order={index + 1}
+                >
+                  <div className="public-avatar">
+                    {activity.borrower
+                      .split(" ")
+                      .slice(0, 2)
+                      .map((name) => name[0])
+                      .join("")}
+                  </div>
+                  <div className="public-loan-main">
+                    <strong>{activity.borrower}</strong>
+                    <span>
+                      {activity.identity} · {activity.item}
+                    </span>
+                  </div>
+                  <div className="public-loan-status">
+                    <span
+                      className={
+                        activity.status === "Terlambat"
+                          ? "public-status late"
+                          : "public-status active"
+                      }
+                    >
+                      {activity.status}
+                    </span>
+                    <small>
+                      {activity.status === "Terlambat"
+                        ? `Seharusnya kembali ${activity.due}`
+                        : `Kembali ${activity.due}`}
+                    </small>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <p>
+              Peminjaman tercatat secara terbuka untuk menjaga tanggung jawab,
+              ketepatan waktu, dan kondisi inventaris bersama.
+            </p>
           </div>
           <small>
             PTIK UNIMA · Prototipe UTS Interaksi Manusia dan Komputer

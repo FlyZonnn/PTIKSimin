@@ -2,11 +2,11 @@
 body:has(.portal) { min-width: 320px; }
 .portal .section-eyebrow { color: var(--blue); font-size: 10px; font-weight: 800; letter-spacing: .13em; }
 .login-page { min-height: 100vh; display: grid; grid-template-columns: 46% 54%; }
-.login-story { padding: 42px 54px 30px; background: var(--navy); color: white; display: flex; flex-direction: column; justify-content: space-between; gap: 50px; }
+.login-story { padding: 30px 48px 24px; background: var(--navy); color: white; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
 .login-story .brand { padding: 0 0 28px; }.login-story .brand strong { font-size: 15px; }.login-story .brand span { font-size: 9px; }
-.login-story h1 { font-size: clamp(32px, 3.3vw, 50px); line-height: 1.25; letter-spacing: -.04em; margin: 16px 0; font-weight: 700; }
-.login-story p { color: #bac9e3; font-size: 13px; max-width: 360px; line-height: 1.8; margin-bottom: 30px; }
-.login-eyebrow { color: #bac9e3; font-size: 10px; letter-spacing: .15em; }.login-feature { display: flex; gap: 12px; align-items: center; font-size: 12px; margin: 18px 0; color: #dbe7f9; }.login-story > small { font-size: 9px; color: #9eb0cd; }
+.login-story h1 { font-size: clamp(30px, 3vw, 44px); line-height: 1.2; letter-spacing: -.04em; margin: 10px 0; font-weight: 700; }
+.login-story p { color: #bac9e3; font-size: 13px; max-width: 410px; line-height: 1.65; margin-bottom: 14px; }
+.login-eyebrow { color: #bac9e3; font-size: 10px; letter-spacing: .15em; }.login-feature { display: inline-flex; gap: 8px; align-items: center; font-size: 10px; margin: 7px 14px 7px 0; color: #dbe7f9; }.login-story > small { font-size: 9px; color: #9eb0cd; }
 .login-main { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 50px 30px; background: var(--bg); }.login-card { width: min(100%, 430px); padding: 34px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }.login-card h2 { font-size: 22px; line-height: 1.4; color: var(--navy); margin: 10px 0 7px; font-weight: 800; letter-spacing: -.03em; }.login-card > p { font-size: 12px; color: var(--muted); margin: 0 0 25px; }
 .login-card .form-grid label { font-size: 12px; }.login-card .form-grid input { font-size: 12px; min-height: 43px; }.login-card .btn { width: 100%; min-height: 43px; font-size: 12px; }.role-picker { padding: 0; border: 0; display: flex; gap: 8px; }.role-picker legend { font-size: 12px; font-weight: 700; margin-bottom: 8px; }.role-picker button { width: 50%; padding: 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 12px; color: var(--muted); }.role-picker button.selected { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); font-weight: 700; }
 .password-field { position: relative; }.password-field input { padding-right: 86px; }.password-field button { position: absolute; right: 10px; top: 22px; padding: 0; border: 0; color: var(--blue); background: transparent; font-size: 10px; }.form-error { padding: 10px; border-radius: 8px; background: var(--red-soft); color: var(--red); font-size: 11px; line-height: 1.6; }
@@ -29,6 +29,19 @@ body:has(.portal) { min-width: 320px; }
 .login-card > p, .login-card .form-grid label, .login-card .form-grid input,
 .login-card .role-picker legend, .login-card .role-picker button { font-size: 13px; }
 .demo-note { font-size: 11px; }
+.public-activity { padding: 16px; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; background: rgba(255,255,255,.07); box-shadow: 0 18px 40px rgba(3,13,31,.2); overflow: hidden; }
+.public-activity-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.public-activity-head > div { display: flex; align-items: center; gap: 8px; }.public-activity-head strong { font-size: 12px; }.public-activity-head small { color: #91a8ca; font-size: 8px; letter-spacing: .08em; }
+.live-indicator { width: 7px; height: 7px; border-radius: 50%; background: #59d69a; box-shadow: 0 0 0 4px rgba(89,214,154,.12); }
+.activity-ticker { position: relative; height: 82px; margin: 8px 0; overflow: hidden; }
+.public-loan { position: absolute; inset: 0; display: grid; grid-template-columns: 36px minmax(0,1fr) auto; align-items: center; gap: 11px; padding: 10px 4px; opacity: 0; transform: translateY(24px); animation: publicLoanCycle 16s infinite; }
+.public-loan[data-order="2"] { animation-delay: 4s; }.public-loan[data-order="3"] { animation-delay: 8s; }.public-loan[data-order="4"] { animation-delay: 12s; }
+.public-avatar { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; color: var(--navy); background: #fff; font-size: 10px; font-weight: 800; }
+.public-loan-main strong,.public-loan-main span,.public-loan-status small { display: block; }.public-loan-main strong { font-size: 12px; }.public-loan-main span { margin-top: 4px; color: #aebfda; font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.public-loan-status { text-align: right; }.public-status { display: inline-flex; align-items: center; padding: 4px 7px; border-radius: 12px; font-size: 8px; font-weight: 800; }.public-status.active { color: #b9d1ff; background: rgba(75,130,224,.2); }.public-status.late { color: #ffc5bf; background: rgba(218,65,52,.22); }.public-loan-status small { margin-top: 5px; color: #91a8ca; font-size: 8px; }
+.public-activity > p { margin: 0; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.1); color: #aebfda; font-size: 9px; line-height: 1.55; }
+@keyframes publicLoanCycle { 0% { opacity: 0; transform: translateY(24px); } 6%, 21% { opacity: 1; transform: translateY(0); } 25%, 100% { opacity: 0; transform: translateY(-24px); } }
+@media (prefers-reduced-motion: reduce) { .public-loan { animation: none; opacity: 0; }.public-loan:first-child { opacity: 1; transform: none; } }
 .upload-field input[type="file"] { padding: 9px; background: var(--bg); border-style: dashed; }
 .upload-field input[type="file"]::file-selector-button { margin-right: 12px; padding: 8px 12px; border: 0; border-radius: 7px; color: white; background: var(--blue); font: inherit; font-weight: 700; cursor: pointer; }
 .evidence-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
