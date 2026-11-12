@@ -65,14 +65,7 @@ const initialLoans: Loan[] = [
     note: "Dikembalikan dalam kondisi baik dan lengkap.",
   },
 ]
-const publicBorrowingActivity = [
-  {
-    borrower: "Nadia Putri",
-    identity: "K3522051",
-    item: "MacBook Pro 14” M2",
-    due: "20 Jun 2025",
-    status: "Sedang Dipinjam",
-  },
+const dummyPublicBorrowingActivity = [
   {
     borrower: "Rizky Aditya",
     identity: "K3522068",
@@ -252,6 +245,23 @@ export default function Portal({
     setFormError("")
     navigate("loans")
   }
+
+  const publicBorrowingActivity = [
+    ...loans
+      .filter(
+        (loan) =>
+          (loan.borrower || profile.name) === profile.name &&
+          ["Sedang Dipinjam", "Terlambat"].includes(loan.status),
+      )
+      .map((loan) => ({
+        borrower: loan.borrower || profile.name,
+        identity: loan.identity || profile.nim,
+        item: loan.item.name,
+        due: date(loan.due),
+        status: loan.status,
+      })),
+    ...dummyPublicBorrowingActivity,
+  ]
 
   if (!session)
     return (
