@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ComponentType } from "react"
-import { Icon, Button, Badge, Modal, PageTitle, inventory } from "./App"
+import { Icon, Button, Badge, Modal, PageTitle, inventory, type AdminRequest } from "./App"
 import "./portal.css"
 
 type Item = typeof inventory[number]
@@ -14,6 +14,9 @@ type Loan = {
   handover?: string
   returned?: string
   note: string
+  borrower?: string
+  identity?: string
+  purpose?: string
 }
 const profile = { name: "Nadia Putri", nim: "K3522051" }
 const initialLoans: Loan[] = [
@@ -73,9 +76,16 @@ function StageBadge({ status }: { status: Stage }) {
   )
 }
 
-export default function Portal({ Admin }: { Admin: ComponentType<{ onLogout: () => void }> }) {
-  const [session, setSession] = useState<"Admin" | "Mahasiswa" | null>(null)
-  const [role, setRole] = useState<"Admin" | "Mahasiswa">("Mahasiswa")
+export default function Portal({
+  Admin,
+}: {
+  Admin: ComponentType<{
+    onLogout: () => void
+    pendingRequests?: AdminRequest[]
+  }>
+}) {
+  const [session, setSession] = useState<"Admin" | "Peminjam" | null>(null)
+  const [role, setRole] = useState<"Admin" | "Peminjam">("Peminjam")
   const [visible, setVisible] = useState(false)
   const [loginError, setLoginError] = useState("")
   const [page, setPage] = useState("dashboard")
@@ -92,6 +102,8 @@ export default function Portal({ Admin }: { Admin: ComponentType<{ onLogout: () 
   const [start, setStart] = useState("2025-06-19")
   const [due, setDue] = useState("")
   const [purpose, setPurpose] = useState("")
+  const [borrowerName, setBorrowerName] = useState(profile.name)
+  const [borrowerIdentity, setBorrowerIdentity] = useState(profile.nim)
   const navigate = (target: string) => {
     setPage(target)
     setTab("Semua")
@@ -106,11 +118,11 @@ export default function Portal({ Admin }: { Admin: ComponentType<{ onLogout: () 
     e.preventDefault()
     const form = new FormData(e.currentTarget)
     if (
-      form.get("identity") !== (role === "Mahasiswa" ? profile.nim : "admin") ||
+      form.get("identity") !== (role === "Peminjam" ? profile.nim : "admin") ||
       form.get("password") !== "ptik123"
     ) {
       setLoginError(
-        "NIM/ID atau kata sandi tidak sesuai. Gunakan akun demo yang tercantum di bawah.",
+        "NIM/NIP atau ID pengguna maupun kata sandi tidak sesuai. Gunakan akun demo yang tercantum di bawah.",
       )
       return
     }
@@ -119,8 +131,17 @@ export default function Portal({ Admin }: { Admin: ComponentType<{ onLogout: () 
   }
   function apply(e: FormEvent) {
     e.preventDefault()
-    if (!item || !start || !due || !purpose.trim()) {
-      setFormError("Lengkapi tanggal dan tujuan peminjaman.")
+    if (
+      !item ||
+      !borrowerName.trim() ||
+      !borrowerIdentity.trim() ||
+      !start ||
+      !due ||
+      !purpose.trim()
+    ) {
+      setFormError(
+        "Lengkapi nama, NIM/NIP, barang, tanggal, dan keperluan peminjaman.",
+      )
       return
     }
     if (start < "2025-06-18" || due < start) {
@@ -137,6 +158,9 @@ export default function Portal({ Admin }: { Admin: ComponentType<{ onLogout: () 
       start,
       due,
       note: `Keperluan: ${purpose}. Menunggu pemeriksaan dan persetujuan admin.`,
+      borrower: borrowerName,
+      identity: borrowerIdentity,
+      purpose,
     }
     setLoans([loan, ...loans])
     setSuccess(loan)
@@ -196,7 +220,7 @@ export default function Portal({ Admin }: { Admin: ComponentType<{ onLogout: () 
             <form onSubmit={login} className="form-grid">
               <fieldset className="wide role-picker">
                 <legend>Masuk sebagai</legend>
-                {(["Mahasiswa", "Admin"] as const).map((r) => (
+                {(["Peminjam", "Admin"] as const).map((r) => (
                   <button
                     type="button"
                     key={r}
@@ -211,12 +235,14 @@ export default function Portal({ Admin }: { Admin: ComponentType<{ onLogout: () 
                 ))}
               </fieldset>
               <label className="wide">
-                NIM atau ID pengguna <span>*</span>
+                NIM/NIP atau ID pengguna <span>*</span>
                 <input
                   name="identity"
                   required
                   placeholder={
-                    role === "Mahasiswa" ? "Masukkan NIM" : "Masukkan ID admin"
+                    role === "Peminjam"
+                      ? "Masukkan NIM atau NIP"
+                      : "Masukkan ID admin"
                   }
                   autoComplete="username"
                   aria-invalid={!!loginError}
@@ -256,7 +282,9 @@ export default function Portal({ Admin }: { Admin: ComponentType<{ onLogout: () 
             <div className="demo-note">
               <strong>Akun demo · bukan autentikasi sungguhan</strong>
               <p>
-                {role === "Mahasiswa" ? "NIM: K3522051" : "ID pengguna: admin"}
+                {role === "Peminjam"
+                  ? "NIM/NIP: K3522051"
+                  : "ID pengguna: admin"}
                 <br />
                 Kata sandi: ptik123
               </p>
@@ -272,7 +300,25 @@ export default function Portal({ Admin }: { Admin: ComponentType<{ onLogout: () 
       </div>
     )
   if (session === "Admin")
-    return <Admin onLogout={logout} />
+    return (
+      <Admin
+        onLogout={logout}
+        pendingRequests={loans
+          .filter((loan) => loan.status === "Menunggu Persetujuan")
+          .map((loan) => ({
+            id: loan.id,
+            borrower: loan.borrower || profile.name,
+            identity: loan.identity || profile.nim,
+            item: loan.item.name,
+            code: loan.item.code,
+            start: date(loan.start),
+            due: date(loan.due),
+            purpose:
+              loan.purpose ||
+              loan.note.replace("Keperluan: ", "").split(". Menunggu")[0],
+          }))}
+      />
+    )
 
   const rows = inventory.filter(
     (i) =>
@@ -288,6 +334,13 @@ export default function Portal({ Admin }: { Admin: ComponentType<{ onLogout: () 
     )
     .filter((l) => tab === "Semua" || l.status === tab)
   const openApply = () => {
+    setApplying(true)
+    setFormError("")
+  }
+  const startApplication = () => {
+    setItem(
+      inventory.find((candidate) => candidate.status === "Tersedia") || null,
+    )
     setApplying(true)
     setFormError("")
   }
@@ -463,11 +516,11 @@ export default function Portal({ Admin }: { Admin: ComponentType<{ onLogout: () 
           <div className="brand-mark">P</div>
           <div>
             <strong>PTIK</strong>
-            <span>Inventaris · Mahasiswa</span>
+            <span>Inventaris · Peminjam</span>
           </div>
         </div>
-        <nav aria-label="Navigasi mahasiswa">
-          <span className="nav-label">MENU MAHASISWA</span>
+        <nav aria-label="Navigasi peminjam">
+          <span className="nav-label">MENU PEMINJAM</span>
           {([
             ["dashboard", "grid", "Dashboard"],
             ["inventory", "box", "Cari Inventaris"],
@@ -542,9 +595,18 @@ export default function Portal({ Admin }: { Admin: ComponentType<{ onLogout: () 
                 title="Selamat datang, Nadia"
                 subtitle="Temukan barang yang Anda butuhkan dan pantau peminjaman Anda."
                 actions={
-                  <Button icon="search" onClick={() => navigate("inventory")}>
-                    Cari Inventaris
-                  </Button>
+                  <>
+                    <Button
+                      variant="secondary"
+                      icon="search"
+                      onClick={() => navigate("inventory")}
+                    >
+                      Cari Inventaris
+                    </Button>
+                    <Button icon="plus" onClick={startApplication}>
+                      Ajukan Peminjaman
+                    </Button>
+                  </>
                 }
               />
               <section className="stats">
@@ -630,7 +692,14 @@ export default function Portal({ Admin }: { Admin: ComponentType<{ onLogout: () 
                 title={
                   page === "history" ? "Riwayat Peminjaman" : "Peminjaman Saya"
                 }
-                subtitle="Hanya pengajuan dan transaksi milik Nadia Putri yang ditampilkan."
+                subtitle="Hanya pengajuan dan transaksi milik akun ini yang ditampilkan."
+                actions={
+                  page === "loans" ? (
+                    <Button icon="plus" onClick={startApplication}>
+                      Ajukan Peminjaman
+                    </Button>
+                  ) : undefined
+                }
               />
               <div className="tabs student-tabs">
                 {[
@@ -661,7 +730,7 @@ export default function Portal({ Admin }: { Admin: ComponentType<{ onLogout: () 
           {page === "profile" && (
             <>
               <PageTitle
-                eyebrow="AKUN MAHASISWA"
+                eyebrow="AKUN PEMINJAM"
                 title="Profil Saya"
                 subtitle="Identitas peminjam digunakan otomatis pada setiap pengajuan."
               />
@@ -671,7 +740,7 @@ export default function Portal({ Admin }: { Admin: ComponentType<{ onLogout: () 
                   <div>
                     <h2>{profile.name}</h2>
                     <p>
-                      Mahasiswa · Pendidikan Teknik Informatika dan Komputer
+                      Peminjam · Mahasiswa / Dosen PTIK
                     </p>
                   </div>
                 </div>
@@ -681,7 +750,7 @@ export default function Portal({ Admin }: { Admin: ComponentType<{ onLogout: () 
                     <dd>{profile.name}</dd>
                   </div>
                   <div>
-                    <dt>NIM</dt>
+                    <dt>NIM/NIP</dt>
                     <dd>{profile.nim}</dd>
                   </div>
                   <div>
@@ -694,7 +763,7 @@ export default function Portal({ Admin }: { Admin: ComponentType<{ onLogout: () 
                   </div>
                   <div>
                     <dt>Peran akun</dt>
-                    <dd>Mahasiswa</dd>
+                    <dd>Peminjam</dd>
                   </div>
                 </dl>
                 <div className="info-note">
@@ -772,16 +841,45 @@ export default function Portal({ Admin }: { Admin: ComponentType<{ onLogout: () 
             <form onSubmit={apply}>
               <div className="form-grid">
                 <label>
-                  Nama mahasiswa
-                  <input readOnly value={profile.name} />
+                  Nama peminjam <span>*</span>
+                  <input
+                    required
+                    value={borrowerName}
+                    onChange={(e) => setBorrowerName(e.target.value)}
+                    placeholder="Nama lengkap mahasiswa atau dosen"
+                  />
                 </label>
                 <label>
-                  NIM
-                  <input readOnly value={profile.nim} />
+                  NIM/NIP <span>*</span>
+                  <input
+                    required
+                    value={borrowerIdentity}
+                    onChange={(e) => setBorrowerIdentity(e.target.value)}
+                    placeholder="Masukkan NIM atau NIP"
+                  />
                 </label>
                 <label className="wide">
-                  Barang
-                  <input readOnly value={`${item.code} — ${item.name}`} />
+                  Barang tersedia <span>*</span>
+                  <select
+                    required
+                    value={item.code}
+                    onChange={(e) =>
+                      setItem(
+                        inventory.find(
+                          (candidate) => candidate.code === e.target.value,
+                        ) || null,
+                      )
+                    }
+                  >
+                    {inventory
+                      .filter((candidate) => candidate.status === "Tersedia")
+                      .map((candidate) => (
+                        <option key={candidate.code} value={candidate.code}>
+                          {candidate.code} — {candidate.name} ·{" "}
+                          {candidate.location}
+                        </option>
+                      ))}
+                  </select>
                 </label>
                 <label>
                   Tanggal pinjam <span>*</span>

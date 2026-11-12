@@ -3,6 +3,16 @@ import { FormEvent, ReactNode, useMemo, useState } from "react"
 type Page = "dashboard" | "inventory" | "transactions"
 type Status = "Tersedia" | "Dipinjam" | "Terlambat" | "Rusak" | "Hilang"
 type IconName = "grid" | "box" | "swap" | "report" | "search" | "bell" | "plus" | "arrow" | "check" | "close" | "return" | "chevron"
+export type AdminRequest = {
+  id: string
+  borrower: string
+  identity: string
+  item: string
+  code: string
+  start: string
+  due: string
+  purpose: string
+}
 
 const inventory: {
   code: string
@@ -255,7 +265,13 @@ function Modal({
 
 export { Icon, Button, Badge, Modal, PageTitle, inventory }
 
-export default function AdminApp({ onLogout }: { onLogout: () => void }) {
+export default function AdminApp({
+  onLogout,
+  pendingRequests = [],
+}: {
+  onLogout: () => void
+  pendingRequests?: AdminRequest[]
+}) {
   const [page, setPage] = useState<Page>("dashboard")
   const [query, setQuery] = useState("")
   const [modal, setModal] = useState<"borrow" | "return" | null>(null)
@@ -263,6 +279,7 @@ export default function AdminApp({ onLogout }: { onLogout: () => void }) {
   const [submitted, setSubmitted] = useState(false)
   const [condition, setCondition] = useState("Baik dan lengkap")
   const [role, setRole] = useState("Administrator")
+  const [verifiedRequests, setVerifiedRequests] = useState<string[]>([])
 
   const filtered = useMemo(
     () =>
@@ -398,7 +415,19 @@ export default function AdminApp({ onLogout }: { onLogout: () => void }) {
             />
           )}
           {page === "transactions" && (
-            <Transactions onReturn={() => setModal("return")} role={role} />
+            <Transactions
+              onReturn={() => setModal("return")}
+              role={role}
+              requests={pendingRequests.filter(
+                (request) => !verifiedRequests.includes(request.id),
+              )}
+              onVerify={(request) => {
+                setVerifiedRequests([...verifiedRequests, request.id])
+                notify(
+                  `${request.id} disetujui. Peminjaman baru telah dicatat dan menunggu penyerahan barang.`,
+                )
+              }}
+            />
           )}
         </div>
       </main>
@@ -837,9 +866,13 @@ function Inventory({
 function Transactions({
   onReturn,
   role,
+  requests,
+  onVerify,
 }: {
   onReturn: () => void
   role: string
+  requests: AdminRequest[]
+  onVerify: (request: AdminRequest) => void
 }) {
   return (
     <>
@@ -855,9 +888,64 @@ function Transactions({
         </button>
         <button>Riwayat</button>
         <button>
-          Menunggu Verifikasi <span>1</span>
+          Menunggu Verifikasi <span>{requests.length}</span>
         </button>
       </div>
+      {requests.length > 0 && (
+        <div className="panel admin-requests">
+          <div className="panel-head">
+            <div>
+              <h2>Pengajuan Peminjam</h2>
+              <p>
+                Periksa identitas, ketersediaan barang, periode, dan keperluan
+                sebelum menyetujui.
+              </p>
+            </div>
+          </div>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>PEMINJAM</th>
+                  <th>BARANG</th>
+                  <th>PERIODE</th>
+                  <th>KEPERLUAN</th>
+                  <th>AKSI</th>
+                </tr>
+              </thead>
+              <tbody>
+                {requests.map((request) => (
+                  <tr key={request.id}>
+                    <td>
+                      <strong>{request.borrower}</strong>
+                      <small>
+                        {request.identity} · {request.id}
+                      </small>
+                    </td>
+                    <td>
+                      <strong>{request.item}</strong>
+                      <small>{request.code}</small>
+                    </td>
+                    <td>
+                      {request.start}
+                      <small>s.d. {request.due}</small>
+                    </td>
+                    <td>{request.purpose}</td>
+                    <td>
+                      <button
+                        className="row-action"
+                        onClick={() => onVerify(request)}
+                      >
+                        Verifikasi & Catat <Icon name="check" size={15} />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
       <div className="panel">
         <div className="toolbar">
           <div className="result-count">

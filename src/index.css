@@ -46,3 +46,27 @@ main { grid-column: 2; min-width: 0; }.topbar { height: 74px; padding: 0 34px; d
 .info-note,.checklist,.warning-note { margin: 17px 0 0; padding: 11px 13px; display: flex; align-items: center; gap: 8px; border-radius: 8px; color: #285083; background: #eff5ff; font-size: 9px; }.modal form .info-note { margin-left: 0; margin-right: 0; }.modal-actions { padding: 18px 23px 22px; display: flex; justify-content: flex-end; gap: 9px; }.return-summary { margin: 20px 23px 3px; padding: 14px; display: grid; grid-template-columns: 1fr 1fr; border-radius: 9px; background: #f6f8fb; }.return-summary span,.return-summary strong { display: block; }.return-summary span { color: var(--muted); font-size: 8px; }.return-summary strong { margin-top: 4px; color: var(--navy); font-size: 10px; }.return-summary div:last-child { text-align: right; }.danger-text { color: var(--red) !important; }.modal > .checklist,.modal > .warning-note { margin: 16px 23px 0; }.checklist { color: var(--green); background: var(--green-soft); }.warning-note { color: var(--amber); background: var(--amber-soft); }
 .toast { position: fixed; right: 24px; bottom: 24px; z-index: 30; min-width: 340px; padding: 14px; display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 11px; border: 1px solid #cbe9db; border-radius: 11px; background: #fff; box-shadow: var(--shadow); }.toast > span { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: var(--green); background: var(--green-soft); }.toast strong { color: var(--navy); font-size: 10px; }.toast p { margin: 3px 0 0; color: var(--muted); font-size: 9px; }.toast button { border: 0; color: var(--muted); background: transparent; }
 @media (max-width: 1240px) { .content { padding-left: 25px; padding-right: 25px; }.stats { gap: 9px; }.stats article { padding: 14px; }.dashboard-grid { grid-template-columns: minmax(0, 1fr) 260px; } }
+
+/* Peningkatan keterbacaan tanpa mengubah struktur visual utama. */
+.page-title > div > span { font-size: 11px; }
+.page-title h1 { font-size: 28px; }
+.page-title p, .global-search input { font-size: 13px; }
+.btn { min-height: 41px; font-size: 13px; }
+.panel-head h2 { font-size: 15px; }
+.panel-head p, .result-count span { font-size: 11px; }
+.result-count strong { font-size: 14px; }
+th { font-size: 10px; }
+td, td strong { font-size: 12px; }
+td small { font-size: 10px; }
+.badge { font-size: 10px; }
+.link-btn, .row-action { font-size: 11px; }
+.stats article span { font-size: 12px; }
+.stats article small { font-size: 10px; }
+.quick-panel strong { font-size: 12px; }
+.quick-panel small { font-size: 10px; }
+.toolbar select, .tabs + .panel select, .tabs button { font-size: 12px; }
+.form-grid label, .form-grid input, .form-grid select, .form-grid textarea { font-size: 12px; }
+.form-grid small, .info-note, .checklist, .warning-note { font-size: 10px; }
+.modal-head h2 { font-size: 19px; }
+.modal-head p { font-size: 12px; }
+.admin-requests { margin-bottom: 18px; border-color: #cfdcf2; }
