@@ -35,6 +35,20 @@ type Loan = {
 const profile = { name: "Nadia Putri", nim: "K3522051" }
 const initialLoans: Loan[] = [
   {
+    id: "TRX-2025-00812",
+    item: inventory[1],
+    status: "Terlambat",
+    submitted: "2025-06-07",
+    start: "2025-06-08",
+    due: "2025-06-12",
+    handover: "2025-06-08",
+    borrower: "Nadia Putri",
+    identity: "K3522051",
+    purpose: "Dokumentasi kegiatan workshop mahasiswa PTIK.",
+    note: "Batas pengembalian telah lewat. Segera kembalikan barang ke Ruang Peralatan.",
+    photoName: "foto-sony-a6400-nadia.jpg",
+  },
+  {
     id: "TRX-2025-00845",
     item: inventory[0],
     status: "Sedang Dipinjam",
@@ -72,13 +86,6 @@ const dummyPublicBorrowingActivity = [
     item: "Sony Alpha A6400",
     due: "13 Jun 2025",
     status: "Terlambat",
-  },
-  {
-    borrower: "Dimas Pratama",
-    identity: "K3522019",
-    item: "Proyektor Epson EB-X06",
-    due: "22 Jun 2025",
-    status: "Sedang Dipinjam",
   },
   {
     borrower: "Dr. Maya Lestari",
