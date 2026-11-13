@@ -50,3 +50,41 @@ body:has(.portal) { min-width: 320px; }
 .photo-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; padding: 16px; color: var(--muted); background: var(--bg); text-align: center; font-size: 11px; }
 .admin-detail { padding-bottom: 4px; }
 @media(max-width: 600px) { .evidence-grid { grid-template-columns: 1fr; } }
+
+/* Penyelarasan portal peminjam dengan breakpoint responsif aplikasi utama. */
+.student-app .student-user small { font-size: 12px; }
+.student-app .student-reminder strong { font-size: 14px; }
+.student-app .student-reminder p { font-size: 13px; }
+.profile-heading p, .detail-list > div { font-size: 13px; }
+
+@media (max-width: 820px) {
+  .login-page { grid-template-columns: 1fr; }
+  .login-story { padding: 22px 24px; gap: 16px; }
+  .login-story > div:nth-child(2) { display: none; }
+  .login-story .brand { padding-bottom: 14px; }
+  .login-main { padding: 34px 20px; }
+  .public-activity { max-width: 620px; width: 100%; }
+}
+
+@media (max-width: 700px) {
+  .student-app .sidebar nav button { font-size: 13px; padding: 10px 12px; }
+  .student-app .global-search input { font-size: 13px; }
+  .student-app .page-title h1 { font-size: 25px; }
+  .student-app .stats article small { font-size: 11px; }
+  .login-story > div.public-activity { display: block; }
+  .login-main { padding: 28px 16px; }
+}
+
+@media (max-width: 440px) {
+  .login-story { padding: 18px 16px; }
+  .public-activity-head { align-items: flex-start; }
+  .public-activity-head small { max-width: 115px; text-align: right; line-height: 1.5; }
+  .activity-ticker { height: 108px; }
+  .public-loan { grid-template-columns: 36px minmax(0, 1fr); align-content: center; }
+  .public-loan-status { grid-column: 2; display: flex; align-items: center; gap: 8px; text-align: left; }
+  .public-loan-status small { margin-top: 0; }
+  .login-card { padding: 22px 18px; }
+  .login-card h2 { font-size: 21px; }
+  .role-picker { flex-direction: column; }
+  .role-picker button { width: 100%; }
+}

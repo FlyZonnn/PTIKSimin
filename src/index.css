@@ -72,3 +72,116 @@ td small { font-size: 10px; }
 .admin-requests { margin-bottom: 18px; border-color: #cfdcf2; }
 .btn-danger { color: #fff; background: var(--red); }
 .btn-danger:hover { background: #8f1d14; }
+
+/* Skala tipografi yang lebih nyaman dibaca. */
+.sidebar nav button { font-size: 14px; }
+.brand span { font-size: 12px; }
+.page-title p, .global-search input { font-size: 14px; }
+.btn { font-size: 14px; }
+.panel-head h2 { font-size: 16px; }
+.panel-head p, .result-count span { font-size: 12px; }
+.result-count strong { font-size: 15px; }
+th { font-size: 11px; }
+td, td strong { font-size: 13px; }
+td small { font-size: 11px; }
+.badge, .link-btn, .row-action { font-size: 11px; }
+.form-grid label, .form-grid input, .form-grid select, .form-grid textarea { font-size: 13px; }
+.info-note, .checklist, .warning-note { font-size: 11px; line-height: 1.55; }
+
+/* Tablet landscape dan ukuran desktop kecil. */
+@media (max-width: 1180px) {
+  body { min-width: 320px; }
+  .app { grid-template-columns: 220px minmax(0, 1fr); }
+  .sidebar { width: 220px; padding-left: 14px; padding-right: 14px; }
+  .sidebar nav button.active::before { left: -14px; }
+  .content { padding: 28px 24px 40px; }
+  .topbar { padding: 0 24px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+  .quick-panel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .quick-panel .panel-head { grid-column: 1 / -1; }
+  .quick-panel > button { border-right: 1px solid var(--line); }
+}
+
+/* Tablet portrait dan handphone: navigasi berpindah ke bagian atas. */
+@media (max-width: 900px) {
+  .app, .student-app { display: block; min-height: 100vh; }
+  .app .sidebar, .student-app .sidebar {
+    position: static;
+    width: 100%;
+    padding: 16px 18px 12px;
+  }
+  .app .sidebar .brand, .student-app .sidebar .brand {
+    padding: 0 0 13px;
+    border-bottom-color: rgba(255,255,255,.14);
+  }
+  .app .sidebar nav, .student-app .sidebar nav {
+    display: flex;
+    gap: 7px;
+    padding-top: 11px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .app .sidebar nav button, .student-app .sidebar nav button {
+    width: auto;
+    min-height: 42px;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 9px 12px;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+  .app .sidebar nav button.active::before,
+  .student-app .sidebar nav button.active::before { display: none; }
+  .app .nav-label, .student-app .nav-label,
+  .app .sidebar-foot, .student-app .sidebar-foot { display: none; }
+  .app main, .student-app main { width: 100%; }
+  .topbar { height: 68px; padding: 0 18px; gap: 12px; }
+  .global-search { width: auto; min-width: 0; flex: 1; }
+  .global-search kbd { display: none; }
+  .content { width: 100%; padding: 25px 18px 40px; }
+  .page-title { align-items: flex-start; }
+  .page-title h1 { font-size: 27px; }
+  .title-actions { flex-wrap: wrap; justify-content: flex-end; }
+  .table-wrap { max-width: 100%; overflow-x: auto; }
+  .table-wrap table { min-width: 760px; }
+  .toolbar { align-items: flex-start; flex-wrap: wrap; }
+  .tabs { max-width: 100%; overflow-x: auto; }
+  .tabs button { flex: 0 0 auto; white-space: nowrap; }
+  .modal { width: min(640px, calc(100vw - 28px)); }
+}
+
+/* Handphone. */
+@media (max-width: 620px) {
+  .topbar { height: auto; min-height: 66px; padding: 10px 14px; }
+  .topbar .user { padding-left: 9px; }
+  .topbar .user > div:not(.avatar), .topbar .user > span { display: none; }
+  .topbar .notification { margin-left: 0; }
+  .content { padding: 22px 14px 34px; }
+  .page-title { flex-direction: column; gap: 16px; margin-bottom: 22px; }
+  .page-title h1 { font-size: 25px; }
+  .page-title p { line-height: 1.6; }
+  .title-actions { width: 100%; justify-content: flex-start; }
+  .title-actions .btn { flex: 1 1 auto; }
+  .stats { grid-template-columns: 1fr; }
+  .stats article { min-height: 104px; }
+  .quick-panel { display: block; }
+  .toolbar { padding: 14px; }
+  .toolbar > div:not(.result-count) { width: 100%; flex-wrap: wrap; }
+  .toolbar select { flex: 1; min-width: 140px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-grid .wide { grid-column: auto; }
+  .modal-backdrop { padding: 8px; align-items: end; }
+  .modal {
+    width: 100%;
+    max-height: 94vh;
+    border-radius: 16px 16px 8px 8px;
+  }
+  .modal-head { padding: 18px; }
+  .modal form, .modal > .form-grid { padding: 18px 18px 0; }
+  .modal-actions { padding: 17px 18px 20px; flex-wrap: wrap; }
+  .modal-actions .btn { flex: 1 1 auto; }
+  .return-summary { margin-left: 18px; margin-right: 18px; }
+  .toast { left: 12px; right: 12px; bottom: 12px; min-width: 0; }
+  .evidence-grid { grid-template-columns: 1fr; }
+}
