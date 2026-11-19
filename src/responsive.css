@@ -1,0 +1,293 @@
+/* Skala dari panduan: desktop >1024, tablet 600–1024, mobile <600.
+   Ukuran input tetap 16px di semua perangkat agar tidak memicu zoom mobile. */
+:root {
+  --type-hero: 56px;
+  --leading-hero: 64px;
+  --type-h1: 40px;
+  --leading-h1: 48px;
+  --type-h2: 32px;
+  --leading-h2: 40px;
+  --type-h3: 24px;
+  --leading-h3: 32px;
+  --type-subtitle: 20px;
+  --leading-subtitle: 28px;
+  --type-large: 18px;
+  --leading-large: 28px;
+  --type-body: 16px;
+  --leading-body: 24px;
+  --type-small: 14px;
+  --leading-small: 20px;
+  --type-overline: 12px;
+  --leading-overline: 16px;
+  --type-button: 16px;
+  --leading-button: 24px;
+  --type-nav: 14px;
+  --leading-nav: 20px;
+  --content-inset: 20px;
+  --card-inset: 16px;
+  --section-gap: 12px;
+}
+
+@layer base {
+  body { min-width: 320px; font-size: var(--type-body); line-height: var(--leading-body); }
+}
+
+/* Hierarki yang sama untuk kedua peran; warna dan mekanisme tidak berubah. */
+.app .content { max-width: none; padding: 18px var(--content-inset) 24px; }
+.app .topbar { padding-inline: var(--content-inset); gap: 12px; }
+.app .page-title { gap: 12px; margin-bottom: var(--section-gap); }
+.app .page-title h1 { font-size: var(--type-h1); line-height: var(--leading-h1); margin: 2px 0 4px; }
+.app .page-title p,
+.login-card > p,
+.student-modal-body > p,
+.login-story p { font-size: var(--type-body); line-height: var(--leading-body); }
+.app .page-title > div > span,
+.portal .section-eyebrow,
+.login-eyebrow,
+.nav-label { font-size: var(--type-overline); line-height: var(--leading-overline); }
+.app .panel-head h2,
+.modal-head h2,
+.profile-heading h2,
+.empty h2 { font-size: var(--type-h3); line-height: var(--leading-h3); }
+.student-modal-body h3 { font-size: var(--type-subtitle); line-height: var(--leading-subtitle); }
+.app .panel-head p,
+.app .result-count span,
+.modal-head p,
+.profile-heading p,
+.app .stats article span,
+.app .quick-panel small,
+.student-app .student-reminder p,
+.help span { font-size: var(--type-small); line-height: var(--leading-small); }
+.app .result-count strong,
+.app .quick-panel strong,
+.student-app .student-reminder strong { font-size: var(--type-body); line-height: var(--leading-body); }
+.app .stats article strong { font-size: var(--type-h2); line-height: var(--leading-h2); }
+.app .stats article small,
+.brand span,
+.login-story .brand span,
+.version,
+.demo-note span,
+.login-footer,
+.login-story > small,
+.form-grid small,
+.global-search kbd { font-size: 12px; line-height: 16px; }
+.brand strong, .login-story .brand strong { font-size: 17px; line-height: 24px; }
+.app .sidebar nav button,
+.app .tabs button { font-size: var(--type-nav); line-height: var(--leading-nav); }
+.nav-count, .tabs button span { font-size: 12px; line-height: 16px; }
+.btn,
+.login-card .btn,
+.role-picker button,
+.login-card .role-picker button { font-size: var(--type-button); line-height: var(--leading-button); min-height: 44px; padding: 8px 12px; }
+.link-btn, .row-action,
+.app .row-action,
+.help button,
+.password-field button { font-size: var(--type-small); line-height: var(--leading-small); }
+.row-action, .link-btn { min-height: 36px; }
+.app td, .app td strong { font-size: var(--type-body); line-height: var(--leading-body); }
+.app th, .app td small { font-size: var(--type-small); line-height: var(--leading-small); }
+.app .badge { font-size: 12px; line-height: 16px; }
+.app .global-search input,
+.form-grid input,
+.form-grid select,
+.form-grid textarea,
+.login-card .form-grid input,
+.app .toolbar select,
+.app .tabs + .panel select,
+.user select { font-size: 16px; line-height: 24px; }
+.global-search input { min-width: 0; width: 100%; }
+.form-grid input::placeholder,
+.form-grid textarea::placeholder,
+.global-search input::placeholder { font-size: 14px; line-height: 20px; }
+.form-grid label,
+.login-card .form-grid label,
+.login-card .role-picker legend,
+.detail-list > div { font-size: var(--type-body); line-height: var(--leading-body); }
+.info-note, .checklist, .warning-note,
+.form-error, .empty p, .return-summary strong,
+.evidence-grid strong, .photo-placeholder,
+.demo-note, .toast p { font-size: var(--type-small); line-height: var(--leading-small); }
+.return-summary span { font-size: 12px; line-height: 16px; }
+.user strong, .student-app .student-user small,
+.student-app-name, .help strong, .toast strong { font-size: var(--type-small); line-height: var(--leading-small); }
+.user select { width: 125px; }
+
+/* Rapatkan ruang, bukan area sentuh atau keterbacaan teks. */
+.sidebar { padding-top: 20px; }
+.sidebar .brand { padding-bottom: 18px; }
+.sidebar nav { padding-top: 14px; }
+.nav-label:not(:first-child) { margin-top: 16px; }
+.app .stats { gap: var(--section-gap); margin-bottom: var(--section-gap); }
+.app .stats article { min-width: 0; min-height: 0; padding: 14px; gap: 10px; }
+.stat-icon { flex-shrink: 0; }
+.app .dashboard-grid { gap: var(--section-gap); }
+.app .panel-head { min-height: 0; padding: 12px var(--card-inset); gap: 12px; }
+.panel-head > div, .page-title > div, .user > div { min-width: 0; }
+.app th, .app td { padding: 10px 12px; }
+.app .toolbar { min-height: 0; padding: 12px var(--card-inset); gap: 12px; flex-wrap: wrap; }
+.app .toolbar > div { flex-wrap: wrap; }
+.app .toolbar select { min-height: 44px; }
+.app .quick-panel > button { padding: 12px var(--card-inset); gap: 10px; }
+.app .tabs { gap: 18px; margin: 0 0 var(--section-gap); }
+.app .tabs button { padding-block: 10px; }
+.admin-requests { margin-bottom: var(--section-gap); }
+.student-app .section-gap { margin-top: var(--section-gap); }
+.student-reminder { padding: 12px var(--card-inset); margin-bottom: var(--section-gap); gap: 10px; }
+.student-reminder > svg { flex-shrink: 0; }
+.profile-panel { padding: var(--card-inset); }
+.profile-heading { margin-bottom: 12px; gap: 12px; }
+.detail-list { margin: 12px 0; }
+.detail-list > div { grid-template-columns: minmax(0, 43fr) minmax(0, 57fr); padding-block: 9px; }
+.profile-panel > .btn { margin-top: 12px; }
+.modal { width: min(680px, calc(100vw - 28px)); }
+.modal-head { padding: 14px var(--card-inset); gap: 12px; }
+.modal-head .icon-btn { flex-shrink: 0; }
+.modal form, .modal > .form-grid { padding: 14px var(--card-inset) 0; }
+.form-grid { gap: 12px; }
+.form-grid input, .form-grid select, .form-grid textarea { margin-top: 5px; padding: 9px 10px; }
+.form-grid textarea { min-height: 88px; }
+.info-note, .checklist, .warning-note { margin-top: 12px; padding: 10px 12px; }
+.info-note > svg, .checklist > svg, .warning-note > svg { flex-shrink: 0; }
+.modal-actions { padding: 14px var(--card-inset) 16px; gap: 8px; }
+.modal > .checklist, .modal > .warning-note { margin-inline: var(--card-inset); }
+.return-summary { margin: 14px var(--card-inset) 0; padding: 12px; gap: 12px; }
+.student-modal-body { padding: 14px var(--card-inset) 0; }
+.item-visual { height: 80px; margin-bottom: 12px; }
+.success-symbol { margin-bottom: 12px; }
+.evidence-grid { margin-top: 12px; gap: 12px; }
+.empty { padding: 32px var(--card-inset); }
+.toast { max-width: calc(100vw - 24px); }
+
+/* Login dan ticker mengikuti skala yang sama, tanpa menghilangkan branding. */
+.login-page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.login-story { padding: 24px 28px; gap: 16px; justify-content: center; }
+.login-story .brand { padding-bottom: 16px; }
+.login-story h1 { font-size: var(--type-hero); line-height: var(--leading-hero); }
+.login-story p { max-width: 100%; margin-bottom: 10px; }
+.login-feature { font-size: var(--type-small); line-height: var(--leading-small); margin-block: 4px; }
+.login-main { padding: 24px; }
+.login-card { width: min(100%, 500px); padding: 24px; }
+.login-card h2 { font-size: var(--type-h2); line-height: var(--leading-h2); margin: 6px 0; }
+.login-card > p { margin-bottom: 16px; }
+.role-picker { gap: 8px; }
+.password-field input { padding-right: 98px; }
+.password-field button { top: 50%; transform: translateY(-50%); min-height: 36px; }
+.demo-note { margin-top: 16px; padding: 10px 12px; }
+.login-footer { margin-top: 16px; text-align: center; }
+.public-activity { padding: 12px; }
+.public-activity-head { gap: 10px; padding-bottom: 10px; flex-wrap: wrap; }
+.public-activity-head strong,
+.public-loan-main strong { font-size: var(--type-small); line-height: var(--leading-small); }
+.public-activity-head small,
+.public-loan-main span,
+.public-loan-status small,
+.public-status,
+.public-activity > p { font-size: 12px; line-height: 16px; }
+.activity-ticker { height: 100px; margin-block: 4px; }
+.public-loan { gap: 8px; }
+.public-loan-main { min-width: 0; }
+.public-loan-main span { white-space: normal; overflow-wrap: anywhere; }
+.public-avatar { font-size: 12px; line-height: 16px; }
+
+@media (max-width: 1439px) {
+  .app .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+  .quick-panel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .quick-panel .panel-head { grid-column: 1 / -1; }
+}
+
+@media (min-width: 1025px) and (max-width: 1280px) {
+  .app .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .page-title { flex-wrap: wrap; }
+  .login-story { padding-inline: 20px; }
+  .public-loan { grid-template-columns: 36px minmax(0, 1fr); align-content: center; }
+  .public-loan-status { grid-column: 2; display: flex; gap: 8px; align-items: center; text-align: left; }
+  .public-loan-status small { margin-top: 0; }
+  .activity-ticker { height: 126px; }
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --type-hero: 44px; --leading-hero: 52px;
+    --type-h1: 36px; --leading-h1: 44px;
+    --type-h2: 30px; --leading-h2: 38px;
+    --type-overline: 11px;
+    --content-inset: 16px;
+  }
+  .app, .student-app { display: block; }
+  .app .sidebar { position: static; width: 100%; padding: 12px var(--content-inset) 10px; }
+  .app .sidebar .brand { padding: 0 0 10px; }
+  .app .sidebar nav { display: flex; gap: 6px; padding-top: 8px; overflow-x: auto; }
+  .app .sidebar nav button { width: auto; flex: 0 0 auto; min-height: 44px; padding: 8px 12px; margin: 0; white-space: nowrap; }
+  .app .sidebar nav button.active::before { display: none; }
+  .app .nav-label, .app .sidebar-foot { display: none; }
+  .app main { width: 100%; }
+  .app .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app .table-wrap { max-width: 100%; overflow-x: auto; }
+  .app .table-wrap table { min-width: 760px; }
+  .app .page-title { align-items: flex-start; flex-wrap: wrap; }
+  .app .title-actions { flex-wrap: wrap; }
+  .app .tabs { overflow-x: auto; }
+  .app .tabs button { flex-shrink: 0; white-space: nowrap; }
+  .student-app-name { display: none; }
+  .login-page { grid-template-columns: 1fr; }
+  .login-story { padding: 16px 20px; gap: 12px; }
+  .login-story > div:nth-child(2), .login-story > small { display: none; }
+  .login-story .brand { padding: 0; border: 0; }
+  .login-story > div.public-activity { display: block; max-width: none; }
+  .login-main { padding: 20px; }
+}
+
+@media (max-width: 599px) {
+  :root {
+    --type-hero: 32px; --leading-hero: 40px;
+    --type-h1: 28px; --leading-h1: 36px;
+    --type-h2: 24px; --leading-h2: 32px;
+    --type-h3: 20px; --leading-h3: 28px;
+    --type-subtitle: 18px; --leading-subtitle: 24px;
+    --type-large: 16px; --leading-large: 24px;
+    --type-body: 14px; --leading-body: 20px;
+    --type-small: 13px; --leading-small: 18px;
+    --type-overline: 10px; --leading-overline: 14px;
+    --type-button: 14px; --leading-button: 20px;
+    --type-nav: 12px; --leading-nav: 16px;
+    --content-inset: 12px; --card-inset: 12px; --section-gap: 10px;
+  }
+  .app .content { padding-top: 14px; }
+  .app .page-title { flex-direction: column; gap: 10px; }
+  .app .topbar { min-height: 60px; height: auto; padding-block: 8px; gap: 8px; }
+  .app .topbar .user { padding-left: 8px; gap: 0; }
+  .app .topbar .user > div:not(.avatar), .app .topbar .user > span { display: none; }
+  .app .topbar .notification { margin-left: 0; }
+  .global-search kbd { display: none; }
+  .global-search { flex: 1; width: auto; min-width: 0; }
+  .app .stats { grid-template-columns: minmax(0, 1fr); }
+  .app .stats article { padding: 12px; align-items: center; }
+  .app .stats article small { margin-top: 3px; }
+  .app .quick-panel { display: block; }
+  .app .panel-head { flex-wrap: wrap; gap: 8px; }
+  .app .toolbar { flex-direction: column; gap: 10px; }
+  .app .toolbar > div:not(.result-count) { width: 100%; gap: 8px; }
+  .app .toolbar select { flex: 1; min-width: 0; max-width: 100%; }
+  .student-reminder { flex-wrap: wrap; }
+  .student-reminder > div { flex: 1; min-width: 0; }
+  .student-reminder .link-btn { margin-left: 0; }
+  .modal-backdrop, .student-app .modal-backdrop { padding: 8px; align-items: end; }
+  .modal { width: 100%; max-height: 94dvh; border-radius: 16px 16px 8px 8px; }
+  .form-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .form-grid .wide { grid-column: auto; }
+  .modal-actions { flex-wrap: wrap; }
+  .modal-actions .btn { flex: 1 1 auto; }
+  .evidence-grid { grid-template-columns: minmax(0, 1fr); }
+  .login-story { padding: 14px 12px; gap: 10px; }
+  .login-main { padding: 14px 12px; }
+  .login-card { padding: 16px; }
+  .login-card > p { margin-bottom: 12px; }
+  .login-footer { margin-top: 12px; }
+  .role-picker { flex-direction: row; }
+  .role-picker button { width: 50%; padding-inline: 8px; }
+  .public-activity-head small { max-width: none; text-align: left; }
+  .activity-ticker { height: 126px; }
+  .public-loan { grid-template-columns: 36px minmax(0, 1fr); align-content: center; }
+  .public-loan-status { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; text-align: left; }
+  .public-loan-status small { margin-top: 0; }
+}
