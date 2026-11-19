@@ -1,8 +1,16 @@
-import { FormEvent, ReactNode, useMemo, useState } from "react"
+import { FormEvent, ReactNode, useEffect, useRef, useState } from "react"
+import { useDemo } from "./DemoContext"
+import { AppIdentity, CredentialImport } from "./PrototypeUI"
+import InventoryManager from "./InventoryManager"
 
-type Page = "dashboard" | "inventory" | "transactions"
-type Status = "Tersedia" | "Dipinjam" | "Terlambat" | "Rusak" | "Hilang"
-type IconName = "grid" | "box" | "swap" | "report" | "search" | "bell" | "plus" | "arrow" | "check" | "close" | "return" | "chevron"
+type Page = "dashboard" | "inventory" | "transactions" | "users" | "reports"
+export type Status = "Tersedia" | "Dipinjam" | "Terlambat" | "Rusak" | "Hilang" | "Dipesan"
+type IconName = "grid" | "box" | "swap" | "report" | "search" | "bell" | "plus" | "arrow" | "check" | "close" | "return" | "chevron" | "camera" | "qr" | "upload" | "download" | "print"
+export type ProcessEvent = {
+  status: string
+  note: string
+  time: string
+}
 export type AdminRequest = {
   id: string
   borrower: string
@@ -19,15 +27,24 @@ export type AdminRequest = {
   returnNote?: string
   returnPhotoName?: string
   returnPhotoUrl?: string
+  history?: ProcessEvent[]
+  additional?: string
 }
 
-const inventory: {
+export type InventoryItem = {
   code: string
   name: string
   category: string
   location: string
   status: Status
-}[] = [
+  brand?: string
+  specification?: string
+  quantity?: number
+  condition?: string
+  description?: string
+  photoUrl?: string
+}
+const inventory: InventoryItem[] = [
   {
     code: "PTIK-LAP-024",
     name: "MacBook Pro 14” M2",
@@ -72,41 +89,39 @@ const inventory: {
   },
 ]
 
-const transactions = [
-  {
-    id: "TRX-2025-00841",
-    borrower: "Rizky Aditya",
-    nim: "K3522068",
-    item: "Sony Alpha A6400",
-    code: "PTIK-CAM-011",
-    start: "10 Jun 2025",
-    due: "13 Jun 2025",
-    status: "Terlambat" as Status,
-  },
-  {
-    id: "TRX-2025-00845",
-    borrower: "Nadia Putri",
-    nim: "K3522051",
-    item: "MacBook Pro 14” M2",
-    code: "PTIK-LAP-024",
-    start: "16 Jun 2025",
-    due: "20 Jun 2025",
-    status: "Dipinjam" as Status,
-  },
-  {
-    id: "TRX-2025-00837",
-    borrower: "Dimas Pratama",
-    nim: "K3522019",
-    item: "Proyektor Epson EB-X06",
-    code: "PTIK-PRO-008",
-    start: "12 Jun 2025",
-    due: "14 Jun 2025",
-    status: "Tersedia" as Status,
-  },
-]
-
-function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
+type IconProps = {
+  name: IconName
+  size?: number
+}
+function Icon({ name, size = 18 }: IconProps) {
   const paths: Record<IconName, ReactNode> = {
+    camera: (
+      <>
+        <path d="M3 7h5l2-3h4l2 3h5v13H3z" />
+        <circle cx="12" cy="13" r="4" />
+      </>
+    ),
+    qr: (
+      <>
+        <path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" />
+        <path d="M7 7h3v3H7zM14 7h3v3h-3zM7 14h3v3H7zM14 14h3v3h-3z" />
+      </>
+    ),
+    upload: (
+      <>
+        <path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5" />
+      </>
+    ),
+    download: (
+      <>
+        <path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4" />
+      </>
+    ),
+    print: (
+      <>
+        <path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6z" />
+      </>
+    ),
     grid: (
       <>
         <rect x="3" y="3" width="7" height="7" rx="1" />
@@ -242,10 +257,55 @@ function Modal({
   children: ReactNode
   onClose: () => void
 }) {
+  const dialog = useRef<HTMLElement>(null)
+  const close = useRef(onClose)
+  close.current = onClose
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null
+    const frame = requestAnimationFrame(() => dialog.current?.focus())
+    const keydown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault()
+        close.current()
+        return
+      }
+      if (event.key !== "Tab" || !dialog.current) return
+      const focusable = [
+        ...dialog.current.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), input:not([hidden]), select, textarea, [tabindex="0"]',
+        ),
+      ].filter((e) => e.offsetParent !== null)
+      const first = focusable[0],
+        last = focusable[focusable.length - 1]
+      if (
+        event.shiftKey &&
+        (document.activeElement === first ||
+          document.activeElement === dialog.current)
+      ) {
+        event.preventDefault()
+        last?.focus()
+      } else if (
+        !event.shiftKey &&
+        (document.activeElement === last ||
+          document.activeElement === dialog.current)
+      ) {
+        event.preventDefault()
+        first?.focus()
+      }
+    }
+    document.addEventListener("keydown", keydown)
+    return () => {
+      cancelAnimationFrame(frame)
+      document.removeEventListener("keydown", keydown)
+      previous?.focus()
+    }
+  }, [])
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
       <section
         className="modal"
+        ref={dialog}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
@@ -276,29 +336,36 @@ export default function AdminApp({
   onLogout,
   pendingRequests = [],
   onUpdateRequest,
+  onCreateRequest,
 }: {
   onLogout: () => void
   pendingRequests?: AdminRequest[]
   onUpdateRequest?: (id: string, status: string, note?: string) => void
+  onCreateRequest?: (
+    borrower: string,
+    code: string,
+    due: string,
+    purpose: string,
+  ) => void
 }) {
+  const { items: inventory } = useDemo()
   const [page, setPage] = useState<Page>("dashboard")
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [transactionTab, setTransactionTab] =
+    useState<"active" | "verify" | "history">("active")
   const [query, setQuery] = useState("")
-  const [modal, setModal] = useState<"borrow" | "return" | null>(null)
+  const [modal, setModal] = useState<"borrow" | null>(null)
+  const [borrowCode, setBorrowCode] = useState("")
   const [toast, setToast] = useState("")
   const [submitted, setSubmitted] = useState(false)
-  const [condition, setCondition] = useState("Baik dan lengkap")
   const [role, setRole] = useState("Administrator")
 
-  const filtered = useMemo(
-    () =>
-      inventory.filter((x) =>
-        `${x.code} ${x.name} ${x.category}`
-          .toLowerCase()
-          .includes(query.toLowerCase()),
-      ),
-    [query],
-  )
-  const navigate = (next: Page) => {
+  const navigate = (
+    next: Page,
+    tab: "active" | "verify" | "history" = "active",
+  ) => {
+    setMenuOpen(false)
+    setTransactionTab(tab)
     setPage(next)
     setQuery("")
   }
@@ -312,281 +379,357 @@ export default function AdminApp({
     setSubmitted(true)
     const data = new FormData(e.currentTarget)
     if (!data.get("borrower") || !data.get("item") || !data.get("due")) return
-    notify("Peminjaman TRX-2025-00846 berhasil dicatat.")
+    const code = String(data.get("item"))
+    const due = String(data.get("due"))
+    if (due < "2025-06-18") {
+      setToast("Gagal: tanggal pengembalian tidak valid.")
+      return
+    }
+    if (
+      !inventory.some(
+        (item) => item.code === code && item.status === "Tersedia",
+      )
+    ) {
+      setToast("Gagal: barang tidak tersedia.")
+      return
+    }
+    onCreateRequest?.(
+      String(data.get("borrower")),
+      code,
+      due,
+      String(data.get("purpose") || "Kegiatan akademik"),
+    )
+    notify(
+      "Pengajuan petugas dicatat. Lanjutkan persetujuan dan pencatatan penyerahan di halaman transaksi.",
+    )
   }
 
   return (
-    <div className="app">
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-mark">P</div>
-          <div>
-            <strong>PTIK</strong>
-            <span>Inventaris</span>
+    <>
+      <AppIdentity />
+      <div className="app">
+        <aside className="sidebar">
+          <div className="brand">
+            <div className="brand-mark">P</div>
+            <div>
+              <strong>Portal Admin</strong>
+              <span>Pengelolaan inventaris</span>
+            </div>
           </div>
-        </div>
-        <nav aria-label="Navigasi utama">
-          <span className="nav-label">MENU UTAMA</span>
           <button
-            className={page === "dashboard" ? "active" : ""}
-            onClick={() => navigate("dashboard")}
+            className="mobile-nav-toggle"
+            aria-expanded={menuOpen}
+            aria-controls="admin-navigation"
+            onClick={() => setMenuOpen(!menuOpen)}
           >
-            <Icon name="grid" />
-            Dasbor
+            <span>
+              <Icon name="grid" />
+              Menu Admin
+            </span>
+            <Icon name={menuOpen ? "close" : "chevron"} />
           </button>
-          <button
-            className={page === "inventory" ? "active" : ""}
-            onClick={() => navigate("inventory")}
+          <nav
+            id="admin-navigation"
+            className={menuOpen ? "mobile-open" : ""}
+            aria-label="Navigasi utama"
           >
-            <Icon name="box" />
-            Data Inventaris
-          </button>
-          <button
-            className={page === "transactions" ? "active" : ""}
-            onClick={() => navigate("transactions")}
-          >
-            <Icon name="swap" />
-            Peminjaman & Pengembalian <span className="nav-count">3</span>
-          </button>
-          <span className="nav-label">PELAPORAN</span>
-          <button>
-            <Icon name="report" />
-            Laporan
-          </button>
-          <span className="nav-label">AKUN</span>
-          <button onClick={onLogout}>
-            <Icon name="return" />
-            Keluar
-          </button>
-        </nav>
-        <div className="sidebar-foot">
-          <div className="help">
-            <strong>Butuh bantuan?</strong>
-            <span>Panduan pengelolaan inventaris</span>
-            <button>
-              Pusat Bantuan <Icon name="arrow" size={14} />
+            <span className="nav-label">MENU UTAMA</span>
+            <button
+              className={page === "dashboard" ? "active" : ""}
+              onClick={() => navigate("dashboard")}
+            >
+              <Icon name="grid" />
+              Dasbor
             </button>
-          </div>
-          <div className="version">
-            Sistem Inventaris PTIK <span>v2.4</span>
-          </div>
-        </div>
-      </aside>
-
-      <main>
-        <header className="topbar">
-          <div className="global-search">
-            <Icon name="search" />
-            <input
-              aria-label="Pencarian global"
-              placeholder="Cari kode, nama barang, atau peminjam..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            <kbd>⌘ K</kbd>
-          </div>
-          <button className="icon-btn notification" aria-label="Notifikasi">
-            <Icon name="bell" />
-            <i />
-          </button>
-          <div className="user">
-            <div className="avatar">AS</div>
-            <div>
-              <strong>Andi Saputra</strong>
-              <select
-                aria-label="Pilih peran"
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-              >
-                <option>Administrator</option>
-                <option>Petugas</option>
-              </select>
-            </div>
-            <span>⌄</span>
-          </div>
-        </header>
-
-        <div className="content">
-          {page === "dashboard" && (
-            <Dashboard
-              onPage={navigate}
-              onBorrow={() => setModal("borrow")}
-              onReturn={() => setModal("return")}
-              role={role}
-            />
-          )}
-          {page === "inventory" && (
-            <Inventory
-              rows={filtered}
-              query={query}
-              onBorrow={() => setModal("borrow")}
-            />
-          )}
-          {page === "transactions" && (
-            <Transactions
-              onReturn={() => setModal("return")}
-              role={role}
-              requests={pendingRequests}
-              onUpdate={(id, status, note) => {
-                onUpdateRequest?.(id, status, note)
-                notify(`${id} berhasil diperbarui menjadi ${status}.`)
-              }}
-            />
-          )}
-        </div>
-      </main>
-
-      {modal === "borrow" && (
-        <Modal
-          title="Catat Peminjaman Baru"
-          subtitle="Pastikan identitas peminjam dan barang sudah sesuai."
-          onClose={() => setModal(null)}
-        >
-          <form onSubmit={submitBorrow}>
-            <div className="form-grid">
-              <label className="wide">
-                Peminjam <span>*</span>
-                <input
-                  name="borrower"
-                  placeholder="Cari NIM atau nama mahasiswa"
-                  aria-invalid={submitted}
-                />
-                {submitted && <small>Data peminjam wajib dipilih.</small>}
-              </label>
-              <label className="wide">
-                Barang <span>*</span>
-                <select name="item" defaultValue="" aria-invalid={submitted}>
-                  <option value="" disabled>
-                    Pilih barang yang tersedia
-                  </option>
-                  <option>PTIK-PRO-008 — Proyektor Epson EB-X06</option>
-                  <option>PTIK-LAP-019 — Lenovo ThinkPad E14</option>
-                </select>
-                {submitted && <small>Pilih satu barang tersedia.</small>}
-              </label>
-              <label>
-                Tanggal pinjam
-                <input value="18 Juni 2025" readOnly />
-              </label>
-              <label>
-                Batas kembali <span>*</span>
-                <input name="due" type="date" min="2025-06-18" />
-              </label>
-              <label className="wide">
-                Keperluan
-                <textarea
-                  name="purpose"
-                  placeholder="Contoh: Dokumentasi kegiatan seminar"
-                />
-              </label>
-            </div>
-            <div className="info-note">
-              <Icon name="check" />
-              <span>
-                Hanya barang berstatus <strong>Tersedia</strong> yang dapat
-                dipinjam.
+            <button
+              className={page === "inventory" ? "active" : ""}
+              onClick={() => navigate("inventory")}
+            >
+              <Icon name="box" />
+              Data Inventaris
+            </button>
+            <button
+              className={page === "transactions" ? "active" : ""}
+              onClick={() => navigate("transactions")}
+            >
+              <Icon name="swap" />
+              Peminjaman & Pengembalian{" "}
+              <span className="nav-count">
+                {
+                  pendingRequests.filter((r) =>
+                    [
+                      "Menunggu Persetujuan",
+                      "Menunggu Verifikasi Pengembalian",
+                    ].includes(r.status),
+                  ).length
+                }
               </span>
-            </div>
-            <div className="modal-actions">
-              <Button variant="secondary" onClick={() => setModal(null)}>
-                Batal
-              </Button>
-              <Button type="submit" icon="check">
-                Konfirmasi Peminjaman
-              </Button>
-            </div>
-          </form>
-        </Modal>
-      )}
-
-      {modal === "return" && (
-        <Modal
-          title="Verifikasi Pengembalian"
-          subtitle="TRX-2025-00841 · PTIK-CAM-011"
-          onClose={() => setModal(null)}
-        >
-          <div className="return-summary">
-            <div>
-              <span>Peminjam</span>
-              <strong>
-                {role === "Administrator"
-                  ? "Rizky Aditya · K3522068"
-                  : "Rizky A. · Identitas terbatas"}
-              </strong>
-            </div>
-            <div>
-              <span>Terlambat</span>
-              <strong className="danger-text">5 hari</strong>
-            </div>
-          </div>
-          <div className="form-grid">
-            <label className="wide">
-              Kondisi saat dikembalikan <span>*</span>
-              <select
-                value={condition}
-                onChange={(e) => setCondition(e.target.value)}
+            </button>
+            <span className="nav-label">PELAPORAN</span>
+            <button
+              className={page === "reports" ? "active" : ""}
+              onClick={() => navigate("reports")}
+            >
+              <Icon name="report" />
+              Laporan
+            </button>
+            <button
+              className={page === "users" ? "active" : ""}
+              onClick={() => navigate("users")}
+            >
+              <Icon name="upload" />
+              Data Pengguna
+            </button>
+            <span className="nav-label">AKUN</span>
+            <button onClick={onLogout}>
+              <Icon name="return" />
+              Keluar
+            </button>
+          </nav>
+          <div className="sidebar-foot">
+            <div className="help">
+              <strong>Butuh bantuan?</strong>
+              <span>Panduan pengelolaan inventaris</span>
+              <button
+                onClick={() =>
+                  setToast(
+                    "Alur demo: kelola barang, ajukan peminjaman, verifikasi, catat penyerahan, lalu verifikasi pengembalian.",
+                  )
+                }
               >
-                <option>Baik dan lengkap</option>
-                <option>Rusak ringan</option>
-                <option>Rusak berat</option>
-                <option>Komponen tidak lengkap</option>
-              </select>
-            </label>
-            {condition !== "Baik dan lengkap" && (
-              <label className="wide">
-                Catatan pemeriksaan <span>*</span>
-                <textarea placeholder="Jelaskan kerusakan atau komponen yang tidak lengkap" />
-              </label>
+                Pusat Bantuan <Icon name="arrow" size={14} />
+              </button>
+            </div>
+            <div className="version">PTIK UNIMA</div>
+          </div>
+        </aside>
+
+        <main>
+          <header className="topbar">
+            <div className="global-search">
+              <Icon name="search" />
+              <input
+                aria-label="Pencarian global"
+                placeholder="Cari kode atau nama inventaris..."
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value)
+                  setPage("inventory")
+                }}
+              />
+              <kbd>⌘ K</kbd>
+            </div>
+            <button
+              className="icon-btn notification"
+              aria-label="Notifikasi"
+              onClick={() => navigate("transactions")}
+            >
+              <Icon name="bell" />
+              <i />
+            </button>
+            <div className="user">
+              <div className="avatar">AS</div>
+              <div>
+                <strong>Andi Saputra</strong>
+                <select
+                  aria-label="Pilih peran"
+                  value={role}
+                  onChange={(e) => setRole(e.target.value)}
+                >
+                  <option>Administrator</option>
+                  <option>Petugas</option>
+                </select>
+              </div>
+              <span>⌄</span>
+            </div>
+          </header>
+
+          <div className="content">
+            {page === "dashboard" && (
+              <Dashboard
+                onPage={navigate}
+                onBorrow={() => {
+                  setBorrowCode("")
+                  setModal("borrow")
+                }}
+                onReturn={() => navigate("transactions", "verify")}
+                requests={pendingRequests}
+                role={role}
+              />
+            )}
+            {page === "inventory" && (
+              <InventoryManager
+                query={query}
+                onQuery={setQuery}
+                requests={pendingRequests}
+                notify={setToast}
+                onBorrow={(code) => {
+                  setBorrowCode(code)
+                  setModal("borrow")
+                }}
+              />
+            )}
+            {page === "transactions" && (
+              <Transactions
+                key={transactionTab}
+                initialTab={transactionTab}
+                onBorrow={() => {
+                  setBorrowCode("")
+                  setModal("borrow")
+                }}
+                requests={pendingRequests}
+                onUpdate={(id, status, note) => {
+                  onUpdateRequest?.(id, status, note)
+                  notify(`${id} berhasil diperbarui menjadi ${status}.`)
+                }}
+              />
+            )}
+            {page === "users" && (
+              <>
+                <PageTitle
+                  eyebrow="DATA DEMO"
+                  title="Data Pengguna"
+                  subtitle="Impor simulasi profil peminjam untuk mengisi identitas otomatis."
+                />
+                <div className="panel padded-panel">
+                  <CredentialImport />
+                </div>
+              </>
+            )}
+            {page === "reports" && (
+              <>
+                <PageTitle
+                  eyebrow="PELAPORAN"
+                  title="Laporan Inventaris"
+                  subtitle="Ringkasan data demo yang sama dengan katalog dan transaksi."
+                />
+                <div className="report-cards">
+                  <article className="panel">
+                    <span>Unit inventaris</span>
+                    <strong>{inventory.length}</strong>
+                  </article>
+                  <article className="panel">
+                    <span>Pengajuan / transaksi</span>
+                    <strong>{pendingRequests.length}</strong>
+                  </article>
+                  <article className="panel">
+                    <span>Selesai</span>
+                    <strong>
+                      {
+                        pendingRequests.filter((r) => r.status === "Selesai")
+                          .length
+                      }
+                    </strong>
+                  </article>
+                </div>
+                <Button
+                  variant="secondary"
+                  onClick={() =>
+                    setToast(
+                      "Simulasi laporan berhasil disiapkan dari data frontend.",
+                    )
+                  }
+                >
+                  Unduh Laporan Demo
+                </Button>
+              </>
             )}
           </div>
-          <div
-            className={
-              condition === "Baik dan lengkap" ? "checklist" : "warning-note"
-            }
+          <footer className="app-footer">PTIK UNIMA</footer>
+        </main>
+
+        {modal === "borrow" && (
+          <Modal
+            title="Catat Peminjaman Baru"
+            subtitle="Pastikan identitas peminjam dan barang sudah sesuai."
+            onClose={() => setModal(null)}
           >
-            <Icon
-              name={condition === "Baik dan lengkap" ? "check" : "report"}
-            />
+            <form onSubmit={submitBorrow}>
+              <div className="form-grid">
+                <label className="wide">
+                  Peminjam <span>*</span>
+                  <input
+                    name="borrower"
+                    placeholder="Cari NIM atau nama mahasiswa"
+                    aria-invalid={submitted}
+                  />
+                  {submitted && <small>Data peminjam wajib dipilih.</small>}
+                </label>
+                <label className="wide">
+                  Barang <span>*</span>
+                  <select
+                    name="item"
+                    defaultValue={borrowCode}
+                    aria-invalid={submitted}
+                  >
+                    <option value="" disabled>
+                      Pilih barang yang tersedia
+                    </option>
+                    {inventory
+                      .filter((item) => item.status === "Tersedia")
+                      .map((item) => (
+                        <option key={item.code} value={item.code}>
+                          {item.code} — {item.name}
+                        </option>
+                      ))}
+                  </select>
+                  {submitted && <small>Pilih satu barang tersedia.</small>}
+                </label>
+                <label>
+                  Tanggal pinjam
+                  <input value="18 Juni 2025" readOnly />
+                </label>
+                <label>
+                  Batas kembali <span>*</span>
+                  <input name="due" type="date" min="2025-06-18" />
+                </label>
+                <label className="wide">
+                  Keperluan
+                  <textarea
+                    name="purpose"
+                    placeholder="Contoh: Dokumentasi kegiatan seminar"
+                  />
+                </label>
+              </div>
+              <div className="info-note">
+                <Icon name="check" />
+                <span>
+                  Hanya barang berstatus <strong>Tersedia</strong> yang dapat
+                  dipinjam.
+                </span>
+              </div>
+              <div className="modal-actions">
+                <Button variant="secondary" onClick={() => setModal(null)}>
+                  Batal
+                </Button>
+                <Button type="submit" icon="check">
+                  Konfirmasi Peminjaman
+                </Button>
+              </div>
+            </form>
+          </Modal>
+        )}
+
+        {toast && (
+          <div className="toast" role="status">
             <span>
-              {condition === "Baik dan lengkap"
-                ? "Barang dan kelengkapan telah diperiksa petugas."
-                : "Status barang akan otomatis diubah menjadi Rusak dan ditandai untuk tindak lanjut."}
+              <Icon name="check" />
             </span>
+            <div>
+              <strong>
+                {toast.startsWith("Gagal")
+                  ? "Periksa Kembali"
+                  : "Simulasi Berhasil"}
+              </strong>
+              <p>{toast}</p>
+            </div>
+            <button aria-label="Tutup pesan" onClick={() => setToast("")}>
+              <Icon name="close" size={16} />
+            </button>
           </div>
-          <div className="modal-actions">
-            <Button variant="secondary" onClick={() => setModal(null)}>
-              Batal
-            </Button>
-            <Button
-              icon="return"
-              onClick={() =>
-                notify(
-                  condition === "Baik dan lengkap"
-                    ? "Pengembalian berhasil diverifikasi. Barang kini tersedia."
-                    : "Pengembalian dicatat dan laporan kerusakan dibuat.",
-                )
-              }
-            >
-              Selesaikan Pengembalian
-            </Button>
-          </div>
-        </Modal>
-      )}
-      {toast && (
-        <div className="toast" role="status">
-          <span>
-            <Icon name="check" />
-          </span>
-          <div>
-            <strong>Berhasil</strong>
-            <p>{toast}</p>
-          </div>
-          <button aria-label="Tutup pesan" onClick={() => setToast("")}>
-            <Icon name="close" size={16} />
-          </button>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </>
   )
 }
 
@@ -618,12 +761,15 @@ function Dashboard({
   onBorrow,
   onReturn,
   role,
+  requests,
 }: {
   onPage: (p: Page) => void
   onBorrow: () => void
   onReturn: () => void
   role: string
+  requests: AdminRequest[]
 }) {
+  const { items: inventory } = useDemo()
   return (
     <>
       <PageTitle
@@ -643,13 +789,43 @@ function Dashboard({
       />
       <section className="stats">
         {[
-          ["Total Inventaris", "248", "12 kategori", "box", "navy"],
-          ["Tersedia", "186", "75% dari total", "check", "green"],
-          ["Sedang Dipinjam", "42", "8 jatuh tempo hari ini", "swap", "blue"],
+          [
+            "Total Inventaris",
+            String(inventory.length),
+            "Unit dengan kode unik",
+            "box",
+            "navy",
+          ],
+          [
+            "Tersedia",
+            String(inventory.filter((i) => i.status === "Tersedia").length),
+            "Siap diajukan",
+            "check",
+            "green",
+          ],
+          [
+            "Sedang Dipinjam",
+            String(
+              requests.filter((r) =>
+                ["Sedang Dipinjam", "Terlambat"].includes(r.status),
+              ).length,
+            ),
+            "Sudah diserahkan",
+            "swap",
+            "blue",
+          ],
           [
             "Perlu Tindakan",
-            "20",
-            "5 terlambat · 15 rusak/hilang",
+            String(
+              requests.filter((r) =>
+                [
+                  "Menunggu Persetujuan",
+                  "Menunggu Verifikasi Pengembalian",
+                  "Terlambat",
+                ].includes(r.status),
+              ).length,
+            ),
+            "Verifikasi dan tindak lanjut",
             "report",
             "red",
           ],
@@ -689,37 +865,45 @@ function Dashboard({
                 </tr>
               </thead>
               <tbody>
-                {transactions.slice(0, 2).map((t, i) => (
-                  <tr key={t.id}>
-                    <td>
-                      <strong>
-                        {role === "Administrator"
-                          ? t.borrower
-                          : `${t.borrower.split(" ")[0]} ${t.borrower.split(" ")[1][0]}.`}
-                      </strong>
-                      <small>
-                        {role === "Administrator" ? t.nim : "Data terbatas"}
-                      </small>
-                    </td>
-                    <td>
-                      <strong>{t.item}</strong>
-                      <small>{t.code}</small>
-                    </td>
-                    <td>
-                      {t.due}
-                      <small>{i === 0 ? "5 hari lalu" : "2 hari lagi"}</small>
-                    </td>
-                    <td>
-                      <Badge status={t.status} />
-                    </td>
-                    <td>
-                      <button className="row-action" onClick={onReturn}>
-                        {i === 0 ? "Proses" : "Detail"}{" "}
-                        <Icon name="chevron" size={15} />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {requests
+                  .filter((r) => !["Selesai", "Ditolak"].includes(r.status))
+                  .slice(0, 3)
+                  .map((t) => (
+                    <tr key={t.id}>
+                      <td data-label="Peminjam">
+                        <strong>
+                          {role === "Administrator"
+                            ? t.borrower
+                            : `${t.borrower.split(" ")[0]} ${t.borrower.split(" ")[1][0]}.`}
+                        </strong>
+                        <small>
+                          {role === "Administrator"
+                            ? t.identity
+                            : "Data terbatas"}
+                        </small>
+                      </td>
+                      <td data-label="Barang">
+                        <strong>{t.item}</strong>
+                        <small>{t.code}</small>
+                      </td>
+                      <td data-label="Batas Kembali">
+                        {t.due}
+                        <small>
+                          {t.status === "Terlambat"
+                            ? "Lewat tenggat"
+                            : "Periksa status proses"}
+                        </small>
+                      </td>
+                      <td data-label="Status">
+                        <span className="badge badge-dipinjam">{t.status}</span>
+                      </td>
+                      <td data-label="Aksi">
+                        <button className="row-action" onClick={onReturn}>
+                          Detail <Icon name="chevron" size={15} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
               </tbody>
             </table>
           </div>
@@ -767,120 +951,18 @@ function Dashboard({
   )
 }
 
-function Inventory({
-  rows,
-  query,
-  onBorrow,
-}: {
-  rows: typeof inventory
-  query: string
-  onBorrow: () => void
-}) {
-  return (
-    <>
-      <PageTitle
-        eyebrow="MANAJEMEN ASET"
-        title="Data Inventaris"
-        subtitle="Pantau ketersediaan, kondisi, dan lokasi seluruh barang."
-        actions={<Button icon="plus">Tambah Inventaris</Button>}
-      />
-      <div className="panel">
-          <div className="toolbar">
-            <div className="result-count">
-              <strong>{rows.length || 0} barang</strong>
-              <span>
-                {query
-                  ? `Hasil pencarian “${query}”`
-                  : "Diperbarui 5 menit lalu"}
-              </span>
-            </div>
-            <div>
-              <select aria-label="Filter status">
-                <option>Semua status</option>
-                <option>Tersedia</option>
-                <option>Dipinjam</option>
-                <option>Terlambat</option>
-                <option>Rusak</option>
-                <option>Hilang</option>
-              </select>
-              <Button variant="secondary">Ekspor</Button>
-            </div>
-          </div>
-          {rows.length ? (
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>KODE INVENTARIS</th>
-                    <th>NAMA BARANG</th>
-                    <th>KATEGORI</th>
-                    <th>LOKASI</th>
-                    <th>STATUS</th>
-                    <th>AKSI</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((r) => (
-                    <tr key={r.code}>
-                      <td>
-                        <strong className="code">{r.code}</strong>
-                      </td>
-                      <td>
-                        <strong>{r.name}</strong>
-                      </td>
-                      <td>{r.category}</td>
-                      <td>{r.location}</td>
-                      <td>
-                        <Badge status={r.status} />
-                      </td>
-                      <td>
-                        {r.status === "Tersedia" ? (
-                          <button className="row-action" onClick={onBorrow}>
-                            Pinjamkan <Icon name="chevron" size={15} />
-                          </button>
-                        ) : (
-                          <button className="row-action">
-                            Lihat detail <Icon name="chevron" size={15} />
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="empty">
-              <div>
-                <Icon name="search" size={28} />
-              </div>
-              <h2>Barang tidak ditemukan</h2>
-              <p>
-                Coba gunakan kode atau kata kunci lain, lalu periksa kembali
-                filter.
-              </p>
-              <Button variant="secondary" onClick={() => location.reload()}>
-                Atur Ulang Pencarian
-              </Button>
-            </div>
-          )}
-        </div>
-    </>
-  )
-}
-
 function Transactions({
-  onReturn,
-  role,
+  initialTab,
+  onBorrow,
   requests,
   onUpdate,
 }: {
-  onReturn: () => void
-  role: string
+  initialTab: "active" | "verify" | "history"
+  onBorrow: () => void
   requests: AdminRequest[]
   onUpdate: (id: string, status: string, note?: string) => void
 }) {
-  const [tab, setTab] = useState<"active" | "verify" | "history">("active")
+  const [tab, setTab] = useState<"active" | "verify" | "history">(initialTab)
   const [selected, setSelected] = useState<AdminRequest | null>(null)
   const verify = requests.filter((request) =>
     ["Menunggu Persetujuan", "Menunggu Verifikasi Pengembalian"].includes(
@@ -903,14 +985,18 @@ function Transactions({
         eyebrow="SIRKULASI BARANG"
         title="Peminjaman & Pengembalian"
         subtitle="Kelola transaksi aktif dan riwayat penggunaan inventaris."
-        actions={<Button icon="plus">Peminjaman Baru</Button>}
+        actions={
+          <Button icon="plus" onClick={onBorrow}>
+            Peminjaman Baru
+          </Button>
+        }
       />
       <div className="tabs">
         <button
           className={tab === "active" ? "active" : ""}
           onClick={() => setTab("active")}
         >
-          Transaksi Aktif <span>{active.length + 3}</span>
+          Transaksi Aktif <span>{active.length}</span>
         </button>
         <button
           className={tab === "history" ? "active" : ""}
@@ -955,27 +1041,27 @@ function Transactions({
               <tbody>
                 {visible.map((request) => (
                   <tr key={request.id}>
-                    <td>
+                    <td data-label="Peminjam">
                       <strong>{request.borrower}</strong>
                       <small>
                         {request.identity} · {request.id}
                       </small>
                     </td>
-                    <td>
+                    <td data-label="Barang">
                       <strong>{request.item}</strong>
                       <small>{request.code}</small>
                     </td>
-                    <td>
+                    <td data-label="Periode">
                       {request.start}
                       <small>s.d. {request.due}</small>
                     </td>
-                    <td>
+                    <td data-label="Status Proses">
                       <span className="badge badge-dipinjam">
                         <i />
                         {request.status}
                       </span>
                     </td>
-                    <td>
+                    <td data-label="Aksi">
                       <button
                         className="row-action"
                         onClick={() => setSelected(request)}
@@ -997,76 +1083,6 @@ function Transactions({
           <p>Transaksi akan muncul otomatis sesuai tahap prosesnya.</p>
         </div>
       )}
-      {tab === "active" && <div className="panel">
-        <div className="toolbar">
-          <div className="result-count">
-            <strong>3 transaksi aktif</strong>
-            <span>Diurutkan berdasarkan urgensi</span>
-          </div>
-          <select aria-label="Filter transaksi">
-            <option>Semua status</option>
-            <option>Terlambat</option>
-            <option>Dipinjam</option>
-          </select>
-        </div>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>ID TRANSAKSI</th>
-                <th>PEMINJAM</th>
-                <th>BARANG</th>
-                <th>PERIODE</th>
-                <th>STATUS</th>
-                <th>AKSI</th>
-              </tr>
-            </thead>
-            <tbody>
-              {transactions.map((t) => (
-                <tr key={t.id}>
-                  <td>
-                    <strong className="code">{t.id}</strong>
-                  </td>
-                  <td>
-                    <strong>
-                      {role === "Administrator"
-                        ? t.borrower
-                        : `${t.borrower.split(" ")[0]} ${t.borrower.split(" ")[1][0]}.`}
-                    </strong>
-                    <small>
-                      {role === "Administrator"
-                        ? t.nim
-                        : "Data pribadi dibatasi"}
-                    </small>
-                  </td>
-                  <td>
-                    <strong>{t.item}</strong>
-                    <small>{t.code}</small>
-                  </td>
-                  <td>
-                    {t.start}
-                    <small>s.d. {t.due}</small>
-                  </td>
-                  <td>
-                    <Badge status={t.status} />
-                  </td>
-                  <td>
-                    {t.status !== "Tersedia" ? (
-                      <button className="row-action" onClick={onReturn}>
-                        Proses kembali <Icon name="chevron" size={15} />
-                      </button>
-                    ) : (
-                      <button className="row-action">
-                        Lihat bukti <Icon name="chevron" size={15} />
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>}
       {selected && (
         <Modal
           title={
@@ -1120,6 +1136,24 @@ function Transactions({
                 </div>
               )}
             </dl>
+            {selected.additional && (
+              <div className="info-note">
+                Catatan peminjam: {selected.additional}
+              </div>
+            )}
+            <div className="process-history">
+              <h3>Riwayat Proses</h3>
+              {(selected.history || []).map((event, index) => (
+                <article key={index}>
+                  <span className="history-dot" />
+                  <div>
+                    <strong>{event.status}</strong>
+                    <small>{event.time}</small>
+                    <p>{event.note}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
             <div className="evidence-grid">
               <div>
                 <strong>Foto saat pengajuan</strong>
