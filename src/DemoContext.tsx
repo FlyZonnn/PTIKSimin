@@ -35,6 +35,8 @@ export const demoUsers: DemoUser[] = [
 ]
 
 type DemoState = {
+  adminAccount: AdminAccount
+  setAdminAccount: React.Dispatch<React.SetStateAction<AdminAccount>>
   items: InventoryItem[]
   setItems: React.Dispatch<React.SetStateAction<InventoryItem[]>>
   users: DemoUser[]
@@ -45,7 +47,18 @@ type DemoState = {
 }
 const DemoContext = createContext<DemoState | null>(null)
 
+export type AdminAccount = {
+  name: string
+  username: string
+  email: string
+}
+
 export default function DemoProvider({ children }: { children: ReactNode }) {
+  const [adminAccount, setAdminAccount] = useState<AdminAccount>({
+    name: "Andi Saputra",
+    username: "admin",
+    email: "admin@unima.ac.id",
+  })
   const [items, setItems] = useState<InventoryItem[]>(() => [
     ...initialInventory.map((item) => ({
       ...item,
@@ -117,6 +130,8 @@ export default function DemoProvider({ children }: { children: ReactNode }) {
   return (
     <DemoContext.Provider
       value={{
+        adminAccount,
+        setAdminAccount,
         items,
         setItems,
         users,

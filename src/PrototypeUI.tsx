@@ -1,6 +1,33 @@
 import { useEffect, useId, useRef, useState } from "react"
 import { Button, Icon, Modal, type InventoryItem } from "./App"
 import { useDemo } from "./DemoContext"
+import { importColumns } from "./importTemplate"
+
+export function SearchField({
+  label,
+  placeholder,
+  value,
+  onChange,
+}: {
+  label: string
+  placeholder: string
+  value: string
+  onChange: (value: string) => void
+}) {
+  return (
+    <label className="search-field">
+      <Icon name="search" size={19} />
+      <span className="sr-only">{label}</span>
+      <input
+        type="search"
+        aria-label={label}
+        placeholder={placeholder}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </label>
+  )
+}
 
 export function AppIdentity() {
   return (
@@ -220,10 +247,13 @@ export function CredentialImport() {
     if (!candidate) return
     if (
       !/\.(xlsx|xls)$/i.test(candidate.name) ||
-      candidate.size > 10 * 1024 * 1024
+      candidate.size > 10 * 1024 * 1024 ||
+      candidate.size === 0
     ) {
       setFile(null)
-      setError("Gunakan file .xlsx atau .xls maksimal 10 MB.")
+      setError(
+        "Gunakan file .xlsx atau .xls yang tidak kosong, maksimal 10 MB.",
+      )
       return
     }
     setFile(candidate)
@@ -318,8 +348,8 @@ export function CredentialImport() {
         </div>
       )}
       <p className="field-hint">
-        <strong>Struktur kolom:</strong> Email · Password · Nama pengguna ·
-        NIM/NIP · Role (Mahasiswa/Dosen).
+        <strong>Struktur kolom:</strong>{" "}
+        {importColumns.map((column) => column.name).join(" · ")}.
       </p>
       <p className="info-note">
         Isi Excel tidak dibaca dan kata sandi tidak disimpan. Simulasi memuat 3
@@ -330,19 +360,6 @@ export function CredentialImport() {
           <Icon name="check" />
           {users.length} profil dummy tersedia dan terhubung dengan identitas
           peminjam.
-        </div>
-      )}
-      {imported && (
-        <div className="import-roster">
-          {users.map((user) => (
-            <article key={user.email}>
-              <strong>{user.name}</strong>
-              <span>{user.email}</span>
-              <small>
-                {user.nim} · {user.kind}
-              </small>
-            </article>
-          ))}
         </div>
       )}
     </section>
@@ -382,14 +399,15 @@ export function SimulatedScanner({
         </p>
         {!scanning && (
           <>
-            <label className="scanner-search">
-              Cari label inventaris
-              <input
+            <div className="scanner-search">
+              <span>Cari label inventaris</span>
+              <SearchField
+                label="Cari label inventaris"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={setQuery}
                 placeholder="Nama atau kode barang"
               />
-            </label>
+            </div>
             <div className="scan-options">
               {items
                 .filter((i) =>

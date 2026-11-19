@@ -13,11 +13,11 @@ import "./portal.css"
 import { useDemo, demoUsers } from "./DemoContext"
 import {
   AppIdentity,
-  CredentialImport,
   ItemOverview,
   PhotoUpload,
   type Photo,
 } from "./PrototypeUI"
+import AppNavigation, { usePageScroll } from "./AppNavigation"
 import LoanApplication, { type ApplicationData } from "./LoanApplication"
 
 type Item = typeof inventory[number]
@@ -173,9 +173,15 @@ export default function Portal({
     ) => void
   }>
 }) {
-  const { items: inventory, setItems, users, profile, setProfile } = useDemo()
+  const {
+    items: inventory,
+    setItems,
+    users,
+    profile,
+    setProfile,
+    adminAccount,
+  } = useDemo()
   const [campusLogin, setCampusLogin] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
   const [notice, setNotice] = useState("")
   const [applicationItem, setApplicationItem] = useState<Item | null>(null)
   const [session, setSession] = useState<"Admin" | "Peminjam" | null>(null)
@@ -212,11 +218,11 @@ export default function Portal({
     )
   }, [])
   const navigate = (target: string) => {
-    setMenuOpen(false)
     setPage(target)
     setTab("Semua")
     setQuery("")
   }
+  usePageScroll(page)
   const logout = () => {
     setSession(null)
     navigate("dashboard")
@@ -231,7 +237,7 @@ export default function Portal({
     const user = users.find((candidate) => candidate.email === email)
     if (
       form.get("password") !== "ptik123" ||
-      (role === "Admin" ? email !== "admin@unima.ac.id" : !user)
+      (role === "Admin" ? email !== adminAccount.email : !user)
     ) {
       setLoginError(
         "Email atau kata sandi demo tidak sesuai. Gunakan akun contoh di bawah atau simulasikan impor pengguna terlebih dahulu.",
@@ -503,7 +509,7 @@ export default function Portal({
                   </Button>
                 </div>
               </form>
-              {role === "Peminjam" ? (
+              {role === "Peminjam" && (
                 <div className="campus-signin">
                   <div className="login-divider">
                     <span>atau gunakan akun kampus</span>
@@ -519,8 +525,6 @@ export default function Portal({
                     <strong>@unima.ac.id</strong>. Hanya simulasi, bukan SSO.
                   </p>
                 </div>
-              ) : (
-                <CredentialImport />
               )}
               <div className="demo-note">
                 <strong>Akun demo · bukan autentikasi sungguhan</strong>
@@ -580,8 +584,8 @@ export default function Portal({
                 ))}
               </div>
               <p className="info-note">
-                Impor Excel pada tab Admin untuk menambahkan contoh profil dosen
-                dan mahasiswa lainnya.
+                Admin dapat menambahkan profil contoh melalui menu Import Excel
+                setelah masuk ke dashboard admin.
               </p>
               <div className="modal-actions">
                 <Button
@@ -913,69 +917,34 @@ export default function Portal({
     <>
       <AppIdentity />
       <div className="app portal student-app">
-        <aside className="sidebar">
-          <div className="brand">
-            <div className="brand-mark">P</div>
-            <div>
-              <strong>Portal Peminjam</strong>
-              <span>Layanan mahasiswa & dosen</span>
-            </div>
-          </div>
-          <button
-            className="mobile-nav-toggle"
-            aria-expanded={menuOpen}
-            aria-controls="borrower-navigation"
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
-            <span>
-              <Icon name="grid" />
-              Menu Peminjam
-            </span>
-            <Icon name={menuOpen ? "close" : "chevron"} />
-          </button>
-          <nav
-            id="borrower-navigation"
-            className={menuOpen ? "mobile-open" : ""}
-            aria-label="Navigasi peminjam"
-          >
-            <span className="nav-label">MENU PEMINJAM</span>
-            {([
-              ["dashboard", "grid", "Dashboard"],
-              ["inventory", "box", "Cari Inventaris"],
-              ["apply", "qr", "Ajukan Peminjaman"],
-              ["loans", "swap", "Peminjaman Saya"],
-              ["history", "report", "Riwayat Peminjaman"],
-              ["profile", "grid", "Profil Saya"],
-            ] as const).map(([key, icon, label]) => (
-              <button
-                key={key}
-                className={page === key ? "active" : ""}
-                onClick={() => navigate(key)}
-              >
-                <Icon name={icon} />
-                {label}
-              </button>
-            ))}
-            <button onClick={logout}>
-              <Icon name="return" />
-              Keluar
-            </button>
-          </nav>
-          <div className="sidebar-foot">
-            <div className="help">
-              <strong>Alur peminjaman</strong>
-              <span>Ajukan → Persetujuan → Penyerahan → Pengembalian</span>
-            </div>
-            <div className="version">PTIK UNIMA</div>
-          </div>
-        </aside>
-        <main>
+        <AppNavigation
+          role="Peminjam"
+          active={page}
+          primaryKeys={["dashboard", "inventory", "apply", "loans"]}
+          entries={[
+            { key: "dashboard", label: "Dashboard", icon: "home" },
+            { key: "inventory", label: "Cari Inventaris", icon: "box" },
+            { key: "apply", label: "Ajukan Peminjaman", icon: "qr" },
+            { key: "loans", label: "Peminjaman Saya", icon: "swap" },
+            { key: "history", label: "Riwayat Peminjaman", icon: "history" },
+            {
+              key: "profile",
+              label: "Profil Saya",
+              icon: "user",
+              account: true,
+            },
+          ]}
+          onNavigate={navigate}
+          onLogout={logout}
+        />
+
+        <main id="main-content" aria-label="Konten utama Peminjam">
           <header className="topbar">
-            <div className="global-search">
+            <div className="global-search search-field">
               <Icon name="search" />
               <input
                 aria-label="Cari nama atau kode inventaris"
-                placeholder="Cari nama atau kode barang..."
+                placeholder="Cari barang…"
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value)
@@ -993,7 +962,9 @@ export default function Portal({
               <i />
             </button>
             <button
-              className="user student-user"
+              className="user student-user account-trigger"
+              aria-label="Buka Profil Saya"
+              title="Profil Saya"
               onClick={() => navigate("profile")}
             >
               <div className="avatar">

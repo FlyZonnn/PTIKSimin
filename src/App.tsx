@@ -1,11 +1,14 @@
 import { FormEvent, ReactNode, useEffect, useRef, useState } from "react"
 import { useDemo } from "./DemoContext"
-import { AppIdentity, CredentialImport } from "./PrototypeUI"
+import { AppIdentity, SearchField } from "./PrototypeUI"
 import InventoryManager from "./InventoryManager"
+import AppNavigation, { usePageScroll } from "./AppNavigation"
+import ImportPage from "./ImportPage"
+import AdminProfile from "./AdminProfile"
 
-type Page = "dashboard" | "inventory" | "transactions" | "users" | "reports"
+type Page = "dashboard" | "inventory" | "transactions" | "users" | "reports" | "import" | "profile"
 export type Status = "Tersedia" | "Dipinjam" | "Terlambat" | "Rusak" | "Hilang" | "Dipesan"
-type IconName = "grid" | "box" | "swap" | "report" | "search" | "bell" | "plus" | "arrow" | "check" | "close" | "return" | "chevron" | "camera" | "qr" | "upload" | "download" | "print"
+export type IconName = "grid" | "box" | "swap" | "report" | "search" | "bell" | "plus" | "arrow" | "check" | "close" | "return" | "chevron" | "camera" | "qr" | "upload" | "download" | "print" | "user" | "users" | "logout" | "more" | "home" | "history"
 export type ProcessEvent = {
   status: string
   note: string
@@ -95,6 +98,40 @@ type IconProps = {
 }
 function Icon({ name, size = 18 }: IconProps) {
   const paths: Record<IconName, ReactNode> = {
+    user: (
+      <>
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+      </>
+    ),
+    users: (
+      <>
+        <circle cx="9" cy="8" r="3" />
+        <path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6M18 15a5 5 0 0 1 3 5v1" />
+      </>
+    ),
+    logout: (
+      <>
+        <path d="M9 3H4v18h5M10 12h11m-4-4 4 4-4 4" />
+      </>
+    ),
+    more: (
+      <>
+        <circle cx="5" cy="12" r="1.3" />
+        <circle cx="12" cy="12" r="1.3" />
+        <circle cx="19" cy="12" r="1.3" />
+      </>
+    ),
+    home: (
+      <>
+        <path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3z" />
+      </>
+    ),
+    history: (
+      <>
+        <path d="M3 11a9 9 0 1 1 2 7M3 4v7h7M12 7v5l3 2" />
+      </>
+    ),
     camera: (
       <>
         <path d="M3 7h5l2-3h4l2 3h5v13H3z" />
@@ -348,9 +385,9 @@ export default function AdminApp({
     purpose: string,
   ) => void
 }) {
-  const { items: inventory } = useDemo()
+  const { items: inventory, adminAccount, users, imported } = useDemo()
   const [page, setPage] = useState<Page>("dashboard")
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [logoutOpen, setLogoutOpen] = useState(false)
   const [transactionTab, setTransactionTab] =
     useState<"active" | "verify" | "history">("active")
   const [query, setQuery] = useState("")
@@ -359,12 +396,12 @@ export default function AdminApp({
   const [toast, setToast] = useState("")
   const [submitted, setSubmitted] = useState(false)
   const [role, setRole] = useState("Administrator")
+  usePageScroll(page)
 
   const navigate = (
     next: Page,
     tab: "active" | "verify" | "history" = "active",
   ) => {
-    setMenuOpen(false)
     setTransactionTab(tab)
     setPage(next)
     setQuery("")
@@ -408,116 +445,56 @@ export default function AdminApp({
     <>
       <AppIdentity />
       <div className="app">
-        <aside className="sidebar">
-          <div className="brand">
-            <div className="brand-mark">P</div>
-            <div>
-              <strong>Portal Admin</strong>
-              <span>Pengelolaan inventaris</span>
-            </div>
-          </div>
-          <button
-            className="mobile-nav-toggle"
-            aria-expanded={menuOpen}
-            aria-controls="admin-navigation"
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
-            <span>
-              <Icon name="grid" />
-              Menu Admin
-            </span>
-            <Icon name={menuOpen ? "close" : "chevron"} />
-          </button>
-          <nav
-            id="admin-navigation"
-            className={menuOpen ? "mobile-open" : ""}
-            aria-label="Navigasi utama"
-          >
-            <span className="nav-label">MENU UTAMA</span>
-            <button
-              className={page === "dashboard" ? "active" : ""}
-              onClick={() => navigate("dashboard")}
-            >
-              <Icon name="grid" />
-              Dasbor
-            </button>
-            <button
-              className={page === "inventory" ? "active" : ""}
-              onClick={() => navigate("inventory")}
-            >
-              <Icon name="box" />
-              Data Inventaris
-            </button>
-            <button
-              className={page === "transactions" ? "active" : ""}
-              onClick={() => navigate("transactions")}
-            >
-              <Icon name="swap" />
-              Peminjaman & Pengembalian{" "}
-              <span className="nav-count">
-                {
-                  pendingRequests.filter((r) =>
-                    [
-                      "Menunggu Persetujuan",
-                      "Menunggu Verifikasi Pengembalian",
-                    ].includes(r.status),
-                  ).length
-                }
-              </span>
-            </button>
-            <span className="nav-label">PELAPORAN</span>
-            <button
-              className={page === "reports" ? "active" : ""}
-              onClick={() => navigate("reports")}
-            >
-              <Icon name="report" />
-              Laporan
-            </button>
-            <button
-              className={page === "users" ? "active" : ""}
-              onClick={() => navigate("users")}
-            >
-              <Icon name="upload" />
-              Data Pengguna
-            </button>
-            <span className="nav-label">AKUN</span>
-            <button onClick={onLogout}>
-              <Icon name="return" />
-              Keluar
-            </button>
-          </nav>
-          <div className="sidebar-foot">
-            <div className="help">
-              <strong>Butuh bantuan?</strong>
-              <span>Panduan pengelolaan inventaris</span>
-              <button
-                onClick={() =>
-                  setToast(
-                    "Alur demo: kelola barang, ajukan peminjaman, verifikasi, catat penyerahan, lalu verifikasi pengembalian.",
-                  )
-                }
-              >
-                Pusat Bantuan <Icon name="arrow" size={14} />
-              </button>
-            </div>
-            <div className="version">PTIK UNIMA</div>
-          </div>
-        </aside>
+        <AppNavigation
+          role="Admin"
+          active={page}
+          primaryKeys={["dashboard", "inventory", "transactions", "import"]}
+          entries={[
+            { key: "dashboard", label: "Dasbor", icon: "home" },
+            { key: "inventory", label: "Data Inventaris", icon: "box" },
+            {
+              key: "transactions",
+              label: "Peminjaman & Pengembalian",
+              icon: "swap",
+              count: pendingRequests.filter((request) =>
+                [
+                  "Menunggu Persetujuan",
+                  "Menunggu Verifikasi Pengembalian",
+                ].includes(request.status),
+              ).length,
+            },
+            { key: "import", label: "Import Excel", icon: "upload" },
+            { key: "reports", label: "Laporan", icon: "report" },
+            { key: "users", label: "Data Pengguna", icon: "users" },
+            {
+              key: "profile",
+              label: "Profil Saya",
+              icon: "user",
+              account: true,
+            },
+          ]}
+          onNavigate={(key) => navigate(key as Page)}
+          onLogout={() => setLogoutOpen(true)}
+          onHelp={() =>
+            setToast(
+              "Kelola barang, impor profil demo, verifikasi pengajuan, catat penyerahan, lalu verifikasi pengembalian.",
+            )
+          }
+        />
 
-        <main>
+        <main id="main-content" aria-label="Konten utama Admin">
           <header className="topbar">
-            <div className="global-search">
+            <div className="global-search search-field">
               <Icon name="search" />
               <input
                 aria-label="Pencarian global"
-                placeholder="Cari kode atau nama inventaris..."
+                placeholder="Cari barang…"
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value)
                   setPage("inventory")
                 }}
               />
-              <kbd>⌘ K</kbd>
             </div>
             <button
               className="icon-btn notification"
@@ -527,21 +504,22 @@ export default function AdminApp({
               <Icon name="bell" />
               <i />
             </button>
-            <div className="user">
-              <div className="avatar">AS</div>
-              <div>
-                <strong>Andi Saputra</strong>
-                <select
-                  aria-label="Pilih peran"
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                >
-                  <option>Administrator</option>
-                  <option>Petugas</option>
-                </select>
-              </div>
-              <span>⌄</span>
-            </div>
+            <button
+              type="button"
+              className="user account-trigger"
+              aria-label="Buka Profil Saya"
+              title="Profil Saya"
+              onClick={() => navigate("profile")}
+            >
+              <span className="avatar">
+                <Icon name="user" size={22} />
+              </span>
+              <span className="account-trigger-text">
+                <strong>{adminAccount.name}</strong>
+                <small>{role}</small>
+              </span>
+              <Icon name="chevron" size={16} />
+            </button>
           </header>
 
           <div className="content">
@@ -584,16 +562,82 @@ export default function AdminApp({
                 }}
               />
             )}
+            {page === "import" && <ImportPage />}
+            {page === "profile" && (
+              <AdminProfile
+                role={role}
+                onRoleChange={setRole}
+                onLogout={() => setLogoutOpen(true)}
+                notify={setToast}
+              />
+            )}
             {page === "users" && (
               <>
                 <PageTitle
-                  eyebrow="DATA DEMO"
+                  eyebrow="ADMINISTRASI AKUN"
                   title="Data Pengguna"
-                  subtitle="Impor simulasi profil peminjam untuk mengisi identitas otomatis."
+                  subtitle="Profil peminjam yang tersedia pada data demo, terhubung dengan identitas pengajuan."
+                  actions={
+                    <Button icon="upload" onClick={() => navigate("import")}>
+                      Import Excel
+                    </Button>
+                  }
                 />
-                <div className="panel padded-panel">
-                  <CredentialImport />
-                </div>
+                <section className="panel user-directory">
+                  <div className="toolbar">
+                    <div className="result-count">
+                      <strong>{users.length} pengguna demo</strong>
+                      <span>
+                        {imported
+                          ? "Profil hasil simulasi impor tersedia"
+                          : "Profil awal prototipe tersedia"}
+                      </span>
+                    </div>
+                    <SearchField
+                      label="Cari pengguna"
+                      placeholder="Cari nama, email, atau NIM/NIP…"
+                      value={query}
+                      onChange={setQuery}
+                    />
+                  </div>
+                  <div className="user-directory-grid">
+                    {users
+                      .filter((user) =>
+                        `${user.name} ${user.email} ${user.nim}`
+                          .toLowerCase()
+                          .includes(query.toLowerCase()),
+                      )
+                      .map((user) => (
+                        <article key={user.email}>
+                          <span className="directory-avatar">
+                            <Icon name="user" size={26} />
+                          </span>
+                          <div>
+                            <h2>{user.name}</h2>
+                            <p>{user.email}</p>
+                            <span>{user.nim}</span>
+                            <span className="badge badge-dipinjam">
+                              {user.kind}
+                            </span>
+                          </div>
+                        </article>
+                      ))}
+                  </div>
+                  {!users.some((user) =>
+                    `${user.name} ${user.email} ${user.nim}`
+                      .toLowerCase()
+                      .includes(query.toLowerCase()),
+                  ) && (
+                    <div className="empty">
+                      <Icon name="search" size={28} />
+                      <h2>Pengguna tidak ditemukan</h2>
+                      <p>Coba nama, email, atau identitas lainnya.</p>
+                      <Button variant="secondary" onClick={() => setQuery("")}>
+                        Atur Ulang Pencarian
+                      </Button>
+                    </div>
+                  )}
+                </section>
               </>
             )}
             {page === "reports" && (
@@ -638,6 +682,43 @@ export default function AdminApp({
           <footer className="app-footer">PTIK UNIMA</footer>
         </main>
 
+        {logoutOpen && (
+          <Modal
+            title="Keluar dari Sesi Admin?"
+            subtitle="Konfirmasi akhir sesi · PTIK INVENTARIS"
+            onClose={() => setLogoutOpen(false)}
+          >
+            <div className="student-modal-body">
+              <div className="logout-illustration">
+                <Icon name="logout" size={30} />
+              </div>
+              <p>
+                Anda akan mengakhiri sesi admin{" "}
+                <strong>{adminAccount.name}</strong> dan kembali ke halaman
+                login. Data demo dalam memori tetap tersedia selama halaman
+                tidak dimuat ulang.
+              </p>
+              <div className="modal-actions">
+                <Button
+                  variant="secondary"
+                  onClick={() => setLogoutOpen(false)}
+                >
+                  Batal
+                </Button>
+                <Button
+                  variant="danger"
+                  icon="logout"
+                  onClick={() => {
+                    setLogoutOpen(false)
+                    onLogout()
+                  }}
+                >
+                  Keluar
+                </Button>
+              </div>
+            </div>
+          </Modal>
+        )}
         {modal === "borrow" && (
           <Modal
             title="Catat Peminjaman Baru"
@@ -769,12 +850,12 @@ function Dashboard({
   role: string
   requests: AdminRequest[]
 }) {
-  const { items: inventory } = useDemo()
+  const { items: inventory, adminAccount } = useDemo()
   return (
     <>
       <PageTitle
         eyebrow="RABU, 18 JUNI 2025"
-        title="Selamat datang, Andi"
+        title={`Selamat datang, ${adminAccount.name.split(" ")[0]}`}
         subtitle="Berikut ringkasan inventaris dan aktivitas hari ini."
         actions={
           <>

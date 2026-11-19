@@ -9,7 +9,13 @@ import {
   type InventoryItem,
 } from "./App"
 import { useDemo } from "./DemoContext"
-import { DummyQR, ItemOverview, PhotoUpload, type Photo } from "./PrototypeUI"
+import {
+  DummyQR,
+  ItemOverview,
+  PhotoUpload,
+  SearchField,
+  type Photo,
+} from "./PrototypeUI"
 
 const emptyItem: InventoryItem = {
   name: "",
@@ -170,11 +176,11 @@ export default function InventoryManager({
             <span>Setiap unit memiliki kode unik · data demo bersama</span>
           </div>
           <div className="inventory-filters">
-            <input
-              aria-label="Cari inventaris admin"
+            <SearchField
+              label="Cari inventaris admin"
               placeholder="Cari nama atau kode…"
               value={query}
-              onChange={(e) => onQuery(e.target.value)}
+              onChange={onQuery}
             />
             <select
               aria-label="Filter kategori admin"
