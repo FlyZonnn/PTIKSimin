@@ -567,3 +567,40 @@ body:has(.modal-backdrop) .app .sidebar { overflow-y: hidden; }
   .modal-backdrop { padding-inline: 8px; align-items: end; }
   .modal { max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px)); }
 }
+
+/* Dua kelompok tetap berbagi ruang agar tinggi panel tidak melompat. */
+.activity-viewport { display: grid; min-width: 0; overflow: hidden; }
+.activity-carousel .activity-slide {
+  grid-area: 1 / 1; grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(3, minmax(0, 1fr)); align-self: stretch;
+  opacity: 0; visibility: hidden; transform: translateX(16px); pointer-events: none;
+  transition: opacity .6s ease, transform .6s ease, visibility 0s .6s;
+}
+.activity-carousel .activity-slide.is-active {
+  opacity: 1; visibility: visible; transform: translateX(0); pointer-events: auto;
+  transition: opacity .6s ease, transform .6s ease, visibility 0s;
+}
+.activity-carousel .activity-list .public-loan { animation: none; min-width: 0; min-height: 112px; }
+.activity-carousel .public-loan-main,
+.activity-carousel .public-loan-status { min-width: 0; overflow-wrap: anywhere; }
+.activity-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; padding-bottom: 10px; }
+.activity-controls > span { color: #d4e2f6; font-size: 13px; line-height: 20px; }
+.activity-pagination { display: flex; align-items: center; gap: 2px; }
+.activity-pagination button {
+  display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px;
+  border: 1px solid transparent; border-radius: 9px; padding: 0;
+  color: #e4edfc; background: transparent; cursor: pointer;
+}
+.activity-pagination button:hover { background: #355681; border-color: #7292bc; }
+.activity-pagination button:focus-visible { outline: 2px solid #c1d7fa; outline-offset: -2px; }
+.activity-page > span { width: 8px; height: 8px; border-radius: 8px; background: #9eb3d0; transition: width .3s ease, background .3s ease; }
+.activity-page.is-active > span { width: 24px; background: #fff; }
+.activity-pagination .activity-pause { border-color: #6682a8; margin-left: 4px; }
+@media (max-width: 599px) {
+  .activity-carousel .activity-slide { gap: 8px; }
+  .activity-carousel .activity-list .public-loan { padding: 12px 10px; gap: 4px 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .activity-carousel .activity-slide,
+  .activity-carousel .activity-page > span { transition: none; transform: none; }
+}

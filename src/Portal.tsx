@@ -19,6 +19,9 @@ import {
 } from "./PrototypeUI"
 import AppNavigation, { usePageScroll } from "./AppNavigation"
 import LoanApplication, { type ApplicationData } from "./LoanApplication"
+import PublicActivityCarousel, {
+  type PublicActivity,
+} from "./PublicActivityCarousel"
 
 type Item = typeof inventory[number]
 type Stage = "Menunggu Persetujuan" | "Menunggu Penyerahan" | "Sedang Dipinjam" | "Menunggu Verifikasi Pengembalian" | "Terlambat" | "Selesai" | "Ditolak"
@@ -338,7 +341,7 @@ export default function Portal({
         list.findIndex((candidate) => candidate.identity === loan.identity) ===
         index,
     )
-    .map((loan) => ({
+    .map<PublicActivity>((loan) => ({
       borrower: loan.borrower || demoUsers[0].name,
       identity: loan.identity || demoUsers[0].nim,
       item: loan.item.name,
@@ -380,62 +383,7 @@ export default function Portal({
                 <span>Status transaksi transparan</span>
               </div>
             </div>
-            <div
-              className="public-activity"
-              aria-label="Transparansi peminjaman aktif"
-            >
-              <div className="public-activity-head">
-                <div>
-                  <span className="live-indicator" />
-                  <strong>Transparansi Peminjaman</strong>
-                </div>
-                <small>DATA SIMULASI · DIPERBARUI HARI INI</small>
-              </div>
-              <div className="activity-list" aria-live="off">
-                {publicBorrowingActivity.map((activity, index) => (
-                  <article
-                    className="public-loan"
-                    key={`${activity.identity}-${activity.code}`}
-                    data-order={index + 1}
-                  >
-                    <div className="public-avatar">
-                      {activity.borrower
-                        .split(" ")
-                        .slice(0, 2)
-                        .map((name) => name[0])
-                        .join("")}
-                    </div>
-                    <div className="public-loan-main">
-                      <strong>{activity.borrower}</strong>
-                      <span>
-                        {activity.item} · {activity.code}
-                      </span>
-                    </div>
-                    <div className="public-loan-status">
-                      <span
-                        className={
-                          activity.status === "Terlambat"
-                            ? "public-status late"
-                            : "public-status active"
-                        }
-                      >
-                        {activity.status}
-                      </span>
-                      <small>
-                        {activity.status === "Terlambat"
-                          ? `Seharusnya kembali ${activity.due}`
-                          : `Kembali ${activity.due}`}
-                      </small>
-                    </div>
-                  </article>
-                ))}
-              </div>
-              <p>
-                Tenggat terdekat per peminjam. Peminjaman tercatat secara
-                terbuka untuk menjaga tanggung jawab dan kondisi inventaris
-                bersama.
-              </p>
-            </div>
+            <PublicActivityCarousel entries={publicBorrowingActivity} />
           </section>
           <section className="login-main">
             <div className="login-card">
