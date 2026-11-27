@@ -61,6 +61,8 @@ const examples: PublicActivity[] = [
   },
 ]
 
+const ROTATION_INTERVAL_MS = 5000
+
 export default function PublicActivityCarousel({
   entries,
 }: {
@@ -98,7 +100,7 @@ export default function PublicActivityCarousel({
     if (paused || hovered || focused || hidden || reducedMotion) return
     const timer = window.setTimeout(
       () => setPage((current) => 1 - current),
-      8000,
+      ROTATION_INTERVAL_MS,
     )
     return () => window.clearTimeout(timer)
   }, [page, paused, hovered, focused, hidden, reducedMotion])
@@ -228,9 +230,8 @@ export default function PublicActivityCarousel({
         </div>
       </div>
       <p>
-        Tenggat terdekat per peminjam. Daftar berganti setiap 8 detik dan
-        berhenti sementara saat diarahkan atau digunakan. Transaksi akun
-        mengikuti data pengajuan; peminjam lain dilengkapi contoh demo.
+        Tenggat terdekat per peminjam. Berganti setiap 5 detik; jeda saat
+        diarahkan atau digunakan. Data transaksi akun disertai contoh demo.
       </p>
     </section>
   )
