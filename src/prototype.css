@@ -712,3 +712,45 @@ body:has(.modal-backdrop) .app .sidebar { overflow-y: hidden; }
   .app .table-wrap tbody tr { padding: 10px 12px; }
   .logout-account { padding: 12px; gap: 10px; }
 }
+
+/* Filter proses Peminjam terisolasi dari aturan tab lama agar label tidak bertumpuk. */
+.loan-status-filter { padding: 20px; margin-bottom: 18px; border: 1px solid #d6e1ed; border-radius: 16px; background: #fff; box-shadow: 0 2px 6px #172d4c04; min-width: 0; }
+.loan-filter-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.loan-filter-heading > div { min-width: 0; }
+.loan-filter-heading-icon { display: grid; place-items: center; flex: 0 0 44px; height: 44px; background: #edf3fa; color: #42658e; border: 1px solid #dde7f3; border-radius: 13px; }
+.loan-filter-heading h2 { margin: 0; font-size: var(--type-h3); line-height: var(--leading-h3); color: var(--navy); font-weight: 750; }
+.loan-filter-heading p { margin-top: 3px; color: #677b94; font-size: var(--type-small); line-height: var(--leading-small); }
+.loan-status-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 10px; min-width: 0; }
+.loan-status-option, .loan-status-toggle { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-width: 0; min-height: 84px; padding: 12px; border: 1px solid #dbe4ef; border-radius: 13px; color: #536a86; background: #fbfcfe; font-size: var(--type-nav); line-height: var(--leading-nav); text-align: left; transition: background-color .18s, border-color .18s, box-shadow .18s; }
+.loan-filter-symbol { width: 32px; height: 36px; display: grid; place-items: center; color: #7186a1; flex-shrink: 0; }
+.loan-status-label { min-width: 0; white-space: normal; word-break: normal; overflow-wrap: anywhere; font-weight: 650; }
+.loan-status-count { display: grid; place-items: center; min-width: 30px; min-height: 30px; padding: 3px 7px; background: #edf2f8; color: #627c9d; border-radius: 9px; font-size: var(--type-overline); line-height: var(--leading-overline); font-weight: 800; }
+.loan-status-option:hover { border-color: #aac1dd; background: #f3f7fd; }
+.loan-status-option.is-active { background: #edf4fe; border-color: #8daed6; box-shadow: 0 0 0 1px #8daed622; color: #2c5488; }
+.loan-status-option.is-active .loan-filter-symbol { color: #345f96; }
+.loan-status-option.is-active .loan-status-count { background: #345f96; color: #fff; }
+.loan-status-option:focus-visible, .loan-status-toggle:focus-visible { outline: 3px solid #9cb9de; outline-offset: 2px; }
+.loan-filter-result { margin-top: 16px; padding-top: 14px; border-top: 1px solid #edf1f6; color: #61758e; font-size: var(--type-small); line-height: var(--leading-small); }
+.loan-filter-result > span { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #6c89ac; vertical-align: middle; margin-right: 8px; }
+.loan-filter-result strong { color: #36577f; font-weight: 800; }
+.loan-status-toggle { display: none; scroll-margin-top: 100px; }
+@media (max-width: 599px) {
+  .loan-status-filter { padding: 16px 12px; margin-bottom: 14px; }
+  .loan-filter-heading { gap: 10px; margin-bottom: 14px; }
+  .loan-filter-heading p { display: none; }
+  .loan-status-toggle { display: grid; grid-template-columns: 32px minmax(0, 1fr) 20px; background: #f2f6fc; border-color: #afc4de; }
+  .loan-status-toggle-text { min-width: 0; }
+  .loan-status-toggle small, .loan-status-toggle strong { display: block; white-space: normal; }
+  .loan-status-toggle small { color: #6a819e; font-size: var(--type-overline); line-height: var(--leading-overline); margin-bottom: 3px; font-weight: 500; }
+  .loan-status-toggle strong { font-size: var(--type-nav); line-height: var(--leading-nav); color: #2f5585; font-weight: 750; }
+  .loan-status-toggle > svg { transform: rotate(90deg); transition: transform .18s ease; }
+  .loan-status-filter.is-expanded .loan-status-toggle > svg { transform: rotate(-90deg); }
+  .loan-status-options { display: none; grid-template-columns: minmax(0, 1fr); margin-top: 12px; gap: 8px; }
+  .loan-status-filter.is-expanded .loan-status-options { display: grid; }
+  .loan-status-option { min-height: 64px; }
+  .loan-status-option.is-active { background: #eaf2fd; }
+  .loan-filter-result { margin-top: 12px; padding-top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loan-status-option, .loan-status-toggle, .loan-status-toggle > svg { transition: none; }
+}

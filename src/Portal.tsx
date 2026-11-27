@@ -21,6 +21,7 @@ import AppNavigation, { usePageScroll } from "./AppNavigation"
 import LoanApplication, { type ApplicationData } from "./LoanApplication"
 import AccountProfile, { ProfileTrigger } from "./AccountProfile"
 import LogoutDialog from "./LogoutDialog"
+import LoanStatusFilter from "./LoanStatusFilter"
 import PublicActivityCarousel, {
   type PublicActivity,
 } from "./PublicActivityCarousel"
@@ -679,13 +680,14 @@ export default function Portal({
       (!category || i.category === category) &&
       (!status || i.status === status),
   )
-  const activeLoans = myLoans
-    .filter((l) =>
-      page === "history"
-        ? l.status === "Selesai" || l.status === "Ditolak"
-        : true,
-    )
-    .filter((l) => tab === "Semua" || l.status === tab)
+  const pageLoans = myLoans.filter((l) =>
+    page === "history"
+      ? l.status === "Selesai" || l.status === "Ditolak"
+      : true,
+  )
+  const activeLoans = pageLoans.filter(
+    (l) => tab === "Semua" || l.status === tab,
+  )
   const openApply = () => {
     setApplicationItem(item)
     setItem(null)
@@ -1049,30 +1051,13 @@ export default function Portal({
                     ) : undefined
                   }
                 />
-                <div className="tabs student-tabs">
-                  {[
-                    "Semua",
-                    ...(page === "history"
-                      ? ["Selesai", "Ditolak"]
-                      : [
-                          "Menunggu Persetujuan",
-                          "Menunggu Penyerahan",
-                          "Sedang Dipinjam",
-                          "Menunggu Verifikasi Pengembalian",
-                          "Terlambat",
-                          "Selesai",
-                          "Ditolak",
-                        ]),
-                  ].map((s) => (
-                    <button
-                      key={s}
-                      className={tab === s ? "active" : ""}
-                      onClick={() => setTab(s)}
-                    >
-                      {s}
-                    </button>
-                  ))}
-                </div>
+                <LoanStatusFilter
+                  key={page}
+                  loans={pageLoans}
+                  value={tab}
+                  onChange={setTab}
+                  history={page === "history"}
+                />
                 {loanTable(activeLoans)}
               </>
             )}
