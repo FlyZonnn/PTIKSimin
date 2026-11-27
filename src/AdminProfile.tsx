@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react"
-import { Button, Icon, Modal, PageTitle } from "./App"
+import { Button, Modal } from "./App"
+import AccountProfile from "./AccountProfile"
 import { useDemo } from "./DemoContext"
 
 export default function AdminProfile({
@@ -39,10 +40,19 @@ export default function AdminProfile({
   }
   return (
     <>
-      <PageTitle
-        eyebrow="AKUN SAYA"
-        title="Profil Saya"
-        subtitle="Informasi akun yang digunakan pada sesi admin saat ini."
+      <AccountProfile
+        name={adminAccount.name}
+        email={adminAccount.email}
+        role={role}
+        fields={[
+          { label: "Nama lengkap", value: adminAccount.name },
+          { label: "Username", value: adminAccount.username },
+          { label: "Email", value: adminAccount.email },
+          { label: "Role / hak akses", value: role },
+          { label: "Lingkungan", value: "Prototipe frontend · data demo" },
+        ]}
+        note="Perubahan nama dan username hanya berlaku dalam memori prototipe. Email dan kata sandi login tidak diubah."
+        onLogout={onLogout}
         actions={
           <Button
             variant="secondary"
@@ -56,77 +66,23 @@ export default function AdminProfile({
             Edit Profil
           </Button>
         }
-      />
-      <div className="admin-profile-layout">
-        <section className="panel account-profile-card">
-          <div className="profile-cover" />
-          <div className="account-profile-body">
-            <div className="person-avatar">
-              <Icon name="user" size={42} />
-            </div>
-            <h2>{adminAccount.name}</h2>
-            <p>{adminAccount.email}</p>
-            <span className="badge badge-dipinjam">{role}</span>
-            <div className="profile-separator" />
-            <span className="section-kicker">PTIK INVENTARIS</span>
-            <p>Universitas Negeri Manado</p>
-          </div>
-        </section>
-        <section className="panel account-details-card">
-          <div className="panel-head">
-            <div>
-              <h2>Detail akun</h2>
-              <p>Identitas profil dan tampilan hak akses.</p>
-            </div>
-            <Icon name="user" size={24} />
-          </div>
-          <div className="account-details-body">
-            <dl className="detail-list">
-              {[
-                ["Nama lengkap", adminAccount.name],
-                ["Username", adminAccount.username],
-                ["Email", adminAccount.email],
-                ["Role / hak akses", role],
-                ["Lingkungan", "Prototipe frontend · data demo"],
-              ].map(([label, value]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-            <label className="role-setting">
-              Tampilan peran demo
-              <select
-                aria-label="Pilih peran"
-                value={role}
-                onChange={(event) => onRoleChange(event.target.value)}
-              >
-                <option>Administrator</option>
-                <option>Petugas</option>
-              </select>
-              <span>
-                Pilihan peran demo yang sudah tersedia; tidak mengubah akun atau
-                autentikasi.
-              </span>
-            </label>
-            <div className="info-note">
-              <Icon name="check" />
-              Perubahan nama dan username hanya berlaku dalam memori prototipe.
-              Email dan kata sandi login tidak diubah.
-            </div>
-            <div className="account-logout">
-              <div>
-                <h3>Akhiri sesi admin</h3>
-                <p>Anda akan kembali ke halaman login.</p>
-              </div>
-              <Button variant="danger" icon="logout" onClick={onLogout}>
-                Keluar
-              </Button>
-            </div>
-          </div>
-        </section>
-      </div>
+      >
+        <label className="role-setting">
+          Tampilan peran demo
+          <select
+            aria-label="Pilih peran"
+            value={role}
+            onChange={(event) => onRoleChange(event.target.value)}
+          >
+            <option>Administrator</option>
+            <option>Petugas</option>
+          </select>
+          <span>
+            Pilihan peran demo yang sudah tersedia; tidak mengubah akun atau
+            autentikasi.
+          </span>
+        </label>
+      </AccountProfile>
       {editing && (
         <Modal
           title="Edit Profil Admin"

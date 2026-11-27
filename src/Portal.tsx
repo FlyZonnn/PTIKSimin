@@ -19,6 +19,8 @@ import {
 } from "./PrototypeUI"
 import AppNavigation, { usePageScroll } from "./AppNavigation"
 import LoanApplication, { type ApplicationData } from "./LoanApplication"
+import AccountProfile, { ProfileTrigger } from "./AccountProfile"
+import LogoutDialog from "./LogoutDialog"
 import PublicActivityCarousel, {
   type PublicActivity,
 } from "./PublicActivityCarousel"
@@ -185,6 +187,7 @@ export default function Portal({
     adminAccount,
   } = useDemo()
   const [campusLogin, setCampusLogin] = useState(false)
+  const [logoutOpen, setLogoutOpen] = useState(false)
   const [notice, setNotice] = useState("")
   const [applicationItem, setApplicationItem] = useState<Item | null>(null)
   const [session, setSession] = useState<"Admin" | "Peminjam" | null>(null)
@@ -227,6 +230,7 @@ export default function Portal({
   }
   usePageScroll(page)
   const logout = () => {
+    setLogoutOpen(false)
     setSession(null)
     navigate("dashboard")
     setLoginError("")
@@ -883,7 +887,7 @@ export default function Portal({
             },
           ]}
           onNavigate={navigate}
-          onLogout={logout}
+          onLogout={() => setLogoutOpen(true)}
         />
 
         <main id="main-content" aria-label="Konten utama Peminjam">
@@ -909,24 +913,11 @@ export default function Portal({
               <Icon name="bell" />
               <i />
             </button>
-            <button
-              className="user student-user account-trigger"
-              aria-label="Buka Profil Saya"
-              title="Profil Saya"
+            <ProfileTrigger
+              name={profile.name}
+              detail={profile.nim}
               onClick={() => navigate("profile")}
-            >
-              <div className="avatar">
-                {profile.name
-                  .split(" ")
-                  .map((n) => n[0])
-                  .slice(0, 2)
-                  .join("")}
-              </div>
-              <div>
-                <strong>{profile.name}</strong>
-                <small>{profile.nim}</small>
-              </div>
-            </button>
+            />
           </header>
           <div className="content">
             {page === "dashboard" && (
@@ -1094,66 +1085,47 @@ export default function Portal({
               />
             )}
             {page === "profile" && (
-              <>
-                <PageTitle
-                  eyebrow="AKUN PEMINJAM"
-                  title="Profil Saya"
-                  subtitle="Identitas peminjam digunakan otomatis pada setiap pengajuan."
-                />
-                <section className="panel profile-panel">
-                  <div className="profile-heading">
-                    <div className="avatar">
-                      {profile.name
-                        .split(" ")
-                        .map((n) => n[0])
-                        .slice(0, 2)
-                        .join("")}
-                    </div>
-                    <div>
-                      <h2>{profile.name}</h2>
-                      <p>Peminjam · {profile.kind} PTIK</p>
-                    </div>
-                  </div>
-                  <dl className="detail-list">
-                    <div>
-                      <dt>Nama lengkap</dt>
-                      <dd>{profile.name}</dd>
-                    </div>
-                    <div>
-                      <dt>NIM/NIP</dt>
-                      <dd>{profile.nim}</dd>
-                    </div>
-                    <div>
-                      <dt>Universitas</dt>
-                      <dd>Universitas Negeri Manado</dd>
-                    </div>
-                    <div>
-                      <dt>Program studi</dt>
-                      <dd>PTIK</dd>
-                    </div>
-                    <div>
-                      <dt>Email kampus</dt>
-                      <dd>{profile.email}</dd>
-                    </div>
-                    <div>
-                      <dt>Peran akun</dt>
-                      <dd>Peminjam</dd>
-                    </div>
-                  </dl>
-                  <div className="info-note">
-                    <Icon name="check" />
-                    Profil simulasi untuk presentasi. Tidak terhubung ke data
-                    akademik.
-                  </div>
-                  <Button variant="secondary" onClick={logout}>
-                    Keluar
+              <AccountProfile
+                name={profile.name}
+                email={profile.email}
+                role={`Peminjam · ${profile.kind}`}
+                fields={[
+                  { label: "Nama lengkap", value: profile.name },
+                  { label: "NIM/NIP", value: profile.nim },
+                  { label: "Email kampus", value: profile.email },
+                  { label: "Jenis pengguna", value: profile.kind },
+                  { label: "Role / hak akses", value: "Peminjam" },
+                  { label: "Program studi", value: "PTIK" },
+                  { label: "Universitas", value: "Universitas Negeri Manado" },
+                  {
+                    label: "Lingkungan",
+                    value: "Prototipe frontend · data demo",
+                  },
+                ]}
+                note="Identitas mengikuti profil demo yang dikelola Admin dan terisi otomatis pada pengajuan. Tidak terhubung ke sistem akademik."
+                onLogout={() => setLogoutOpen(true)}
+                actions={
+                  <Button
+                    variant="secondary"
+                    icon="history"
+                    onClick={() => navigate("loans")}
+                  >
+                    Lihat Peminjaman
                   </Button>
-                </section>
-              </>
+                }
+              />
             )}
           </div>
           <footer className="app-footer">PTIK UNIMA</footer>
         </main>
+        {logoutOpen && (
+          <LogoutDialog
+            name={profile.name}
+            email={profile.email}
+            onCancel={() => setLogoutOpen(false)}
+            onConfirm={logout}
+          />
+        )}
         {notice && (
           <div className="toast" role="status">
             <span>

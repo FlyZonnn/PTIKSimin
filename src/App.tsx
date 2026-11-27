@@ -5,6 +5,8 @@ import InventoryManager from "./InventoryManager"
 import AppNavigation, { usePageScroll } from "./AppNavigation"
 import ImportPage from "./ImportPage"
 import AdminProfile from "./AdminProfile"
+import { ProfileTrigger } from "./AccountProfile"
+import LogoutDialog from "./LogoutDialog"
 
 type Page = "dashboard" | "inventory" | "transactions" | "users" | "reports" | "import" | "profile"
 export type Status = "Tersedia" | "Dipinjam" | "Terlambat" | "Rusak" | "Hilang" | "Dipesan"
@@ -504,22 +506,11 @@ export default function AdminApp({
               <Icon name="bell" />
               <i />
             </button>
-            <button
-              type="button"
-              className="user account-trigger"
-              aria-label="Buka Profil Saya"
-              title="Profil Saya"
+            <ProfileTrigger
+              name={adminAccount.name}
+              detail={role}
               onClick={() => navigate("profile")}
-            >
-              <span className="avatar">
-                <Icon name="user" size={22} />
-              </span>
-              <span className="account-trigger-text">
-                <strong>{adminAccount.name}</strong>
-                <small>{role}</small>
-              </span>
-              <Icon name="chevron" size={16} />
-            </button>
+            />
           </header>
 
           <div className="content">
@@ -683,41 +674,15 @@ export default function AdminApp({
         </main>
 
         {logoutOpen && (
-          <Modal
-            title="Keluar dari Sesi Admin?"
-            subtitle="Konfirmasi akhir sesi · PTIK INVENTARIS"
-            onClose={() => setLogoutOpen(false)}
-          >
-            <div className="student-modal-body">
-              <div className="logout-illustration">
-                <Icon name="logout" size={30} />
-              </div>
-              <p>
-                Anda akan mengakhiri sesi admin{" "}
-                <strong>{adminAccount.name}</strong> dan kembali ke halaman
-                login. Data demo dalam memori tetap tersedia selama halaman
-                tidak dimuat ulang.
-              </p>
-              <div className="modal-actions">
-                <Button
-                  variant="secondary"
-                  onClick={() => setLogoutOpen(false)}
-                >
-                  Batal
-                </Button>
-                <Button
-                  variant="danger"
-                  icon="logout"
-                  onClick={() => {
-                    setLogoutOpen(false)
-                    onLogout()
-                  }}
-                >
-                  Keluar
-                </Button>
-              </div>
-            </div>
-          </Modal>
+          <LogoutDialog
+            name={adminAccount.name}
+            email={adminAccount.email}
+            onCancel={() => setLogoutOpen(false)}
+            onConfirm={() => {
+              setLogoutOpen(false)
+              onLogout()
+            }}
+          />
         )}
         {modal === "borrow" && (
           <Modal

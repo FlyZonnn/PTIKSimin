@@ -465,7 +465,7 @@ body:has(.modal-backdrop) .app .sidebar { overflow-y: hidden; }
 .user-directory-grid .badge { margin-top: 10px; }
 
 /* Profil admin memakai data akun yang sama dengan sesi login. */
-.admin-profile-layout { display: grid; grid-template-columns: minmax(260px, .65fr) minmax(0, 1.35fr); gap: 18px; align-items: start; }
+.account-profile-layout { display: grid; grid-template-columns: minmax(260px, .65fr) minmax(0, 1.35fr); gap: 18px; align-items: start; }
 .profile-cover { height: 88px; background: #e8eef8; border-bottom: 1px solid #d9e3f2; }
 .account-profile-body { padding: 0 24px 24px; text-align: center; }
 .person-avatar { position: relative; width: 88px; height: 88px; margin: -44px auto 16px; display: grid; place-items: center; background: #fff; border: 1px solid #d7e2f1; box-shadow: 0 0 0 5px #fff; border-radius: 24px; color: var(--blue); }
@@ -487,7 +487,7 @@ body:has(.modal-backdrop) .app .sidebar { overflow-y: hidden; }
 @media (max-width: 1199px) {
   .import-workspace { grid-template-columns: minmax(0, 1fr); }
   .import-panel-body .dropzone { min-height: 220px; justify-content: center; }
-  .admin-profile-layout { grid-template-columns: minmax(0, 1fr); }
+  .account-profile-layout { grid-template-columns: minmax(0, 1fr); }
   .account-profile-body { padding-bottom: 20px; }
 }
 @media (max-width: 899px) {
@@ -640,4 +640,75 @@ body:has(.modal-backdrop) .app .sidebar { overflow-y: hidden; }
 }
 @media (max-width: 1024px) {
   .portal.login-page { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Profil bersama untuk Admin dan Peminjam. */
+.account-profile-layout { gap: 20px; }
+.account-profile-layout > .panel { border: 1px solid #d5dfeb; border-radius: 18px; }
+.profile-cover { height: 96px; background: #edf3fa; }
+.profile-cover-label { display: inline-flex; align-items: center; gap: 8px; margin: 14px 16px; color: #5e7798; font-size: var(--type-overline); line-height: var(--leading-overline); font-weight: 700; }
+.account-profile-body .person-avatar { border-radius: 26px; border-color: #cfddec; color: #345f96; }
+.account-profile-body > .badge { max-width: 100%; white-space: normal; }
+.profile-session-state { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; color: #396c56; font-size: var(--type-small); line-height: var(--leading-small); }
+.profile-session-state > i { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: #54896a; }
+.account-details-card .panel-head { flex-wrap: nowrap; align-items: center; background: #fbfcfe; }
+.profile-section-icon { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; color: #41658e; background: #edf3fa; border: 1px solid #dce6f2; border-radius: 13px; }
+.account-details-body .detail-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+.account-details-body .detail-list > div { display: flex; flex-direction: column; min-width: 0; gap: 6px; padding: 14px; border: 1px solid #dfe7f0; border-radius: 12px; background: #f8fafd; }
+.account-details-body .detail-list > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.account-details-body .detail-list dt { color: #657994; font-weight: 500; }
+.account-details-body .detail-list dd { color: #263d5b; font-weight: 700; }
+.account-details-body .role-setting { margin-top: 20px; padding: 16px; border: 1px solid #dfe7f0; border-radius: 12px; background: #fff; }
+.profile-note { align-items: flex-start; background: #f0f5fc; border: 1px solid #dbe6f4; line-height: var(--leading-small); }
+.profile-note > span { min-width: 0; }
+.account-logout { padding: 18px; border: 1px solid #ecdcd9; border-radius: 14px; background: #fdf9f8; }
+.account-logout > div { min-width: 0; flex: 1 1 250px; }
+.account-logout .btn { flex-shrink: 0; }
+.logout-dialog-body { padding-top: 20px; }
+.logout-dialog-body .logout-illustration { border: 1px solid #ecd5d0; background: #fbf0ed; }
+.logout-account { display: flex; align-items: center; gap: 12px; padding: 14px; margin: 16px 0; border: 1px solid #dce5f0; border-radius: 13px; background: #f6f9fd; }
+.logout-account > div { min-width: 0; }
+.logout-account strong, .logout-account > div > span { display: block; overflow-wrap: anywhere; }
+.logout-account strong { color: var(--navy); }
+.logout-account > div > span { margin-top: 3px; color: #60748f; font-size: var(--type-small); line-height: var(--leading-small); }
+.logout-dialog-body .modal-actions { gap: 10px; padding-top: 20px; }
+
+/* Batas tiap data jelas, tetapi tidak memakai grid kotak yang berat. */
+.app .table-wrap { padding: 0 10px 10px; background: #f8fafd; }
+@media (min-width: 1280px) {
+  .app .table-wrap table { border-collapse: separate; border-spacing: 0 10px; }
+  .app .table-wrap thead th { border: 0; background: #eff4f9; }
+  .app .table-wrap thead th:first-child { border-radius: 10px 0 0 10px; }
+  .app .table-wrap thead th:last-child { border-radius: 0 10px 10px 0; }
+  .app .table-wrap tbody td { border-top: 1px solid #d7e2ee; border-bottom: 1px solid #d7e2ee; background: white; }
+  .app .table-wrap tbody td + td { border-left: 1px solid #edf1f6; }
+  .app .table-wrap tbody td:first-child { border-left: 1px solid #d7e2ee; border-radius: 12px 0 0 12px; }
+  .app .table-wrap tbody td:last-child { border-right: 1px solid #d7e2ee; border-radius: 0 12px 12px 0; }
+  .app .table-wrap tbody tr:hover td, .app .table-wrap tbody tr:focus-within td { background: #f6faff; border-top-color: #b9cde4; border-bottom-color: #b9cde4; }
+}
+@media (max-width: 1279px) {
+  .app .table-wrap { padding: 12px; }
+  .app .table-wrap tbody { display: grid; gap: 12px; }
+  .app .table-wrap tbody tr { padding: 12px 14px; border: 1px solid #d5e0ed; border-radius: 14px; background: #fff; }
+  .app .table-wrap tbody tr:hover, .app .table-wrap tbody tr:focus-within { background: #f9fbff; border-color: #b8cde5; }
+  .app .table-wrap tbody td { padding-block: 10px; }
+  .app .table-wrap tbody td + td { border-top: 1px solid #edf1f6; }
+}
+.user-directory-grid article, .scan-options > button, .campus-profiles > button, .more-menu > button { border-color: #d6e1ee; border-radius: 14px; background: #fff; }
+.scan-options > button:hover, .campus-profiles > button:hover, .more-menu > button:hover { background: #f4f8fe; border-color: #a9c0dd; }
+.user-directory-grid article { box-shadow: 0 1px 3px #172d4c03; }
+.process-history article + article { border-top: 1px solid #e7edf5; padding-top: 14px; }
+@media (max-width: 767px) {
+  .account-details-body .detail-list { grid-template-columns: minmax(0, 1fr); }
+  .account-profile-layout { gap: 16px; }
+}
+@media (max-width: 599px) {
+  .account-details-body .detail-list { gap: 10px; margin-top: 14px; }
+  .account-details-body .detail-list > div { padding: 12px; }
+  .account-details-body .role-setting { padding: 12px; }
+  .account-logout { padding: 14px; }
+  .account-logout .btn { width: 100%; }
+  .app .table-wrap { padding: 10px; }
+  .app .table-wrap tbody tr { padding: 10px 12px; }
+  .logout-account { padding: 12px; gap: 10px; }
 }
