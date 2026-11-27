@@ -1,28 +1,28 @@
 /* Skala dari panduan: desktop >1024, tablet 600–1024, mobile <600.
-   Ukuran input tetap 16px di semua perangkat agar tidak memicu zoom mobile. */
+   Seluruh ukuran teks dinaikkan 3px; input login minimal 19px agar tidak memicu zoom mobile. */
 :root {
-  --type-hero: 56px;
-  --leading-hero: 64px;
-  --type-h1: 40px;
-  --leading-h1: 48px;
-  --type-h2: 32px;
-  --leading-h2: 40px;
-  --type-h3: 24px;
-  --leading-h3: 32px;
-  --type-subtitle: 20px;
-  --leading-subtitle: 28px;
-  --type-large: 18px;
-  --leading-large: 28px;
-  --type-body: 16px;
-  --leading-body: 24px;
-  --type-small: 14px;
-  --leading-small: 20px;
-  --type-overline: 12px;
-  --leading-overline: 16px;
-  --type-button: 16px;
-  --leading-button: 24px;
-  --type-nav: 14px;
-  --leading-nav: 20px;
+  --type-hero: 59px;
+  --leading-hero: 68px;
+  --type-h1: 43px;
+  --leading-h1: 52px;
+  --type-h2: 35px;
+  --leading-h2: 44px;
+  --type-h3: 27px;
+  --leading-h3: 36px;
+  --type-subtitle: 23px;
+  --leading-subtitle: 32px;
+  --type-large: 21px;
+  --leading-large: 32px;
+  --type-body: 19px;
+  --leading-body: 28px;
+  --type-small: 17px;
+  --leading-small: 24px;
+  --type-overline: 15px;
+  --leading-overline: 20px;
+  --type-button: 19px;
+  --leading-button: 28px;
+  --type-nav: 17px;
+  --leading-nav: 24px;
   --content-inset: 20px;
   --card-inset: 16px;
   --section-gap: 12px;
@@ -70,11 +70,11 @@
 .login-footer,
 .login-story > small,
 .form-grid small,
-.global-search kbd { font-size: 12px; line-height: 16px; }
-.brand strong, .login-story .brand strong { font-size: 17px; line-height: 24px; }
+.global-search kbd { font-size: 15px; line-height: 20px; }
+.brand strong, .login-story .brand strong { font-size: 20px; line-height: 28px; }
 .app .sidebar nav button,
 .app .tabs button { font-size: var(--type-nav); line-height: var(--leading-nav); }
-.nav-count, .tabs button span { font-size: 12px; line-height: 16px; }
+.nav-count, .tabs button span { font-size: 15px; line-height: 20px; }
 .btn,
 .login-card .btn,
 .role-picker button,
@@ -86,7 +86,7 @@
 .row-action, .link-btn { min-height: 36px; }
 .app td, .app td strong { font-size: var(--type-body); line-height: var(--leading-body); }
 .app th, .app td small { font-size: var(--type-small); line-height: var(--leading-small); }
-.app .badge { font-size: 12px; line-height: 16px; }
+.app .badge { font-size: 15px; line-height: 20px; }
 .app .global-search input,
 .form-grid input,
 .form-grid select,
@@ -94,11 +94,11 @@
 .login-card .form-grid input,
 .app .toolbar select,
 .app .tabs + .panel select,
-.user select { font-size: 16px; line-height: 24px; }
+.user select { font-size: 19px; line-height: 28px; }
 .global-search input { min-width: 0; width: 100%; }
 .form-grid input::placeholder,
 .form-grid textarea::placeholder,
-.global-search input::placeholder { font-size: 14px; line-height: 20px; }
+.global-search input::placeholder { font-size: 17px; line-height: 24px; }
 .form-grid label,
 .login-card .form-grid label,
 .login-card .role-picker legend,
@@ -107,7 +107,7 @@
 .form-error, .empty p, .return-summary strong,
 .evidence-grid strong, .photo-placeholder,
 .demo-note, .toast p { font-size: var(--type-small); line-height: var(--leading-small); }
-.return-summary span { font-size: 12px; line-height: 16px; }
+.return-summary span { font-size: 15px; line-height: 20px; }
 .user strong, .student-app .student-user small,
 .student-app-name, .help strong, .toast strong { font-size: var(--type-small); line-height: var(--leading-small); }
 .user select { width: 125px; }
@@ -182,12 +182,12 @@
 .public-loan-main span,
 .public-loan-status small,
 .public-status,
-.public-activity > p { font-size: 12px; line-height: 16px; }
+.public-activity > p { font-size: 15px; line-height: 20px; }
 .activity-ticker { height: 100px; margin-block: 4px; }
 .public-loan { gap: 8px; }
 .public-loan-main { min-width: 0; }
 .public-loan-main span { white-space: normal; overflow-wrap: anywhere; }
-.public-avatar { font-size: 12px; line-height: 16px; }
+.public-avatar { font-size: 15px; line-height: 20px; }
 
 @media (max-width: 1439px) {
   .app .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
@@ -207,10 +207,10 @@
 
 @media (max-width: 1024px) {
   :root {
-    --type-hero: 44px; --leading-hero: 52px;
-    --type-h1: 36px; --leading-h1: 44px;
-    --type-h2: 30px; --leading-h2: 38px;
-    --type-overline: 11px;
+    --type-hero: 47px; --leading-hero: 56px;
+    --type-h1: 39px; --leading-h1: 48px;
+    --type-h2: 33px; --leading-h2: 42px;
+    --type-overline: 14px;
     --content-inset: 16px;
   }
   .app, .student-app { display: block; }
@@ -239,17 +239,17 @@
 
 @media (max-width: 599px) {
   :root {
-    --type-hero: 32px; --leading-hero: 40px;
-    --type-h1: 28px; --leading-h1: 36px;
-    --type-h2: 24px; --leading-h2: 32px;
-    --type-h3: 20px; --leading-h3: 28px;
-    --type-subtitle: 18px; --leading-subtitle: 24px;
-    --type-large: 16px; --leading-large: 24px;
-    --type-body: 14px; --leading-body: 20px;
-    --type-small: 13px; --leading-small: 18px;
-    --type-overline: 10px; --leading-overline: 14px;
-    --type-button: 14px; --leading-button: 20px;
-    --type-nav: 12px; --leading-nav: 16px;
+    --type-hero: 35px; --leading-hero: 44px;
+    --type-h1: 31px; --leading-h1: 40px;
+    --type-h2: 27px; --leading-h2: 36px;
+    --type-h3: 23px; --leading-h3: 32px;
+    --type-subtitle: 21px; --leading-subtitle: 28px;
+    --type-large: 19px; --leading-large: 28px;
+    --type-body: 17px; --leading-body: 24px;
+    --type-small: 16px; --leading-small: 22px;
+    --type-overline: 13px; --leading-overline: 18px;
+    --type-button: 17px; --leading-button: 24px;
+    --type-nav: 15px; --leading-nav: 20px;
     --content-inset: 12px; --card-inset: 12px; --section-gap: 10px;
   }
   .app .content { padding-top: 14px; }
