@@ -397,7 +397,7 @@ export default function AdminApp({
   const [borrowCode, setBorrowCode] = useState("")
   const [toast, setToast] = useState("")
   const [submitted, setSubmitted] = useState(false)
-  const [role, setRole] = useState("Administrator")
+  const role = "Administrator"
   usePageScroll(page)
 
   const navigate = (
@@ -557,7 +557,6 @@ export default function AdminApp({
             {page === "profile" && (
               <AdminProfile
                 role={role}
-                onRoleChange={setRole}
                 onLogout={() => setLogoutOpen(true)}
                 notify={setToast}
               />

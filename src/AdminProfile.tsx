@@ -5,12 +5,10 @@ import { useDemo } from "./DemoContext"
 
 export default function AdminProfile({
   role,
-  onRoleChange,
   onLogout,
   notify,
 }: {
   role: string
-  onRoleChange: (value: string) => void
   onLogout: () => void
   notify: (message: string) => void
 }) {
@@ -51,7 +49,7 @@ export default function AdminProfile({
           { label: "Role / hak akses", value: role },
           { label: "Lingkungan", value: "Prototipe frontend · data demo" },
         ]}
-        note="Perubahan nama dan username hanya berlaku dalam memori prototipe. Email dan kata sandi login tidak diubah."
+        showSessionState={false}
         onLogout={onLogout}
         actions={
           <Button
@@ -66,23 +64,7 @@ export default function AdminProfile({
             Edit Profil
           </Button>
         }
-      >
-        <label className="role-setting">
-          Tampilan peran demo
-          <select
-            aria-label="Pilih peran"
-            value={role}
-            onChange={(event) => onRoleChange(event.target.value)}
-          >
-            <option>Administrator</option>
-            <option>Petugas</option>
-          </select>
-          <span>
-            Pilihan peran demo yang sudah tersedia; tidak mengubah akun atau
-            autentikasi.
-          </span>
-        </label>
-      </AccountProfile>
+      />
       {editing && (
         <Modal
           title="Edit Profil Admin"
