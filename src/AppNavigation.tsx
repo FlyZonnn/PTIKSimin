@@ -77,12 +77,7 @@ export default function AppNavigation({
           </button>
         </nav>
         <div className="sidebar-foot">
-          {role === "Peminjam" && (
-            <div className="help">
-              <strong>Alur peminjaman</strong>
-              <span>Ajukan → Persetujuan → Penyerahan → Pengembalian</span>
-            </div>
-          )}
+          {role === "Peminjam" && <div className="help" />}
           <div className="version">PTIK UNIMA</div>
         </div>
       </aside>
