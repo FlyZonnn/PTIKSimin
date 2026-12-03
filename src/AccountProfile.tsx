@@ -12,6 +12,7 @@ export default function AccountProfile({
   role,
   fields,
   note,
+  showSessionState = true,
   actions,
   children,
   onLogout,
@@ -20,7 +21,8 @@ export default function AccountProfile({
   email: string
   role: string
   fields: ProfileField[]
-  note: string
+  note?: string
+  showSessionState?: boolean
   actions?: ReactNode
   children?: ReactNode
   onLogout: () => void
@@ -54,10 +56,12 @@ export default function AccountProfile({
             <div className="profile-separator" />
             <span className="section-kicker">PTIK INVENTARIS</span>
             <p>Universitas Negeri Manado</p>
-            <span className="profile-session-state">
-              <i />
-              Sesi demo aktif
-            </span>
+            {showSessionState && (
+              <span className="profile-session-state">
+                <i />
+                Sesi demo aktif
+              </span>
+            )}
           </div>
         </section>
         <section
@@ -83,10 +87,12 @@ export default function AccountProfile({
               ))}
             </dl>
             {children}
-            <div className="info-note profile-note">
-              <Icon name="check" />
-              <span>{note}</span>
-            </div>
+            {note && (
+              <div className="info-note profile-note">
+                <Icon name="check" />
+                <span>{note}</span>
+              </div>
+            )}
             <div className="account-logout">
               <div>
                 <h3>Akhiri sesi</h3>

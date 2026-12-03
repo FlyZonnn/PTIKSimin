@@ -1084,10 +1084,10 @@ export default function Portal({
                   { label: "Universitas", value: "Universitas Negeri Manado" },
                   {
                     label: "Lingkungan",
-                    value: "Prototipe frontend · data demo",
+                    value: "Prototipe frontend\u00a0\u00a0\u00a0",
                   },
                 ]}
-                note="Identitas mengikuti profil demo yang dikelola Admin dan terisi otomatis pada pengajuan. Tidak terhubung ke sistem akademik."
+                showSessionState={false}
                 onLogout={() => setLogoutOpen(true)}
                 actions={
                   <Button
