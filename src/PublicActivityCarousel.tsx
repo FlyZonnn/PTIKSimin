@@ -69,7 +69,6 @@ export default function PublicActivityCarousel({
   entries: PublicActivity[]
 }) {
   const [page, setPage] = useState(0)
-  const [paused, setPaused] = useState(false)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const [hidden, setHidden] = useState(document.hidden)
@@ -97,19 +96,20 @@ export default function PublicActivityCarousel({
   }, [])
 
   useEffect(() => {
-    if (paused || hovered || focused || hidden || reducedMotion) return
+    if (hovered || focused || hidden || reducedMotion) return
     const timer = window.setTimeout(
       () => setPage((current) => 1 - current),
       ROTATION_INTERVAL_MS,
     )
     return () => window.clearTimeout(timer)
-  }, [page, paused, hovered, focused, hidden, reducedMotion])
+  }, [page, hovered, focused, hidden, reducedMotion])
 
   return (
     <section
       className="public-activity activity-carousel"
       aria-label="Transparansi peminjaman aktif"
       aria-roledescription="karusel"
+      tabIndex={reducedMotion ? undefined : 0}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocusCapture={() => setFocused(true)}
@@ -132,8 +132,8 @@ export default function PublicActivityCarousel({
             className={`activity-list activity-slide ${
               page === group ? "is-active" : ""
             }`}
-            aria-hidden={page !== group}
-            inert={page !== group}
+            aria-hidden={!reducedMotion && page !== group}
+            inert={!reducedMotion && page !== group}
             role="group"
             aria-roledescription="slide"
             aria-label={`Kelompok ${group + 1} dari 2`}
@@ -175,64 +175,10 @@ export default function PublicActivityCarousel({
       </div>
       <div className="activity-controls">
         <span>
-          {page * 3 + 1}–{page * 3 + 3} dari 6 peminjam
+          {reducedMotion ? "1–6" : `${page * 3 + 1}–${page * 3 + 3}`} dari 6
+          peminjam
         </span>
-        <div
-          className="activity-pagination"
-          role="group"
-          aria-label="Kontrol transparansi peminjaman"
-        >
-          {[0, 1].map((group) => (
-            <button
-              key={group}
-              type="button"
-              className={`activity-page ${page === group ? "is-active" : ""}`}
-              aria-label={`Tampilkan peminjam ${group * 3 + 1} sampai ${group * 3 + 3}`}
-              aria-pressed={page === group}
-              onClick={() => setPage(group)}
-            >
-              <span />
-            </button>
-          ))}
-          <button
-            type="button"
-            className="activity-pause"
-            aria-label={
-              paused
-                ? "Lanjutkan pergantian otomatis"
-                : "Jeda pergantian otomatis"
-            }
-            title={
-              paused
-                ? "Lanjutkan pergantian otomatis"
-                : "Jeda pergantian otomatis"
-            }
-            aria-pressed={paused}
-            onClick={() => setPaused((current) => !current)}
-          >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              {paused ? (
-                <path d="m8 4 12 8-12 8z" />
-              ) : (
-                <>
-                  <rect x="6" y="4" width="4" height="16" rx="1" />
-                  <rect x="14" y="4" width="4" height="16" rx="1" />
-                </>
-              )}
-            </svg>
-          </button>
-        </div>
       </div>
-      <p>
-        Tenggat terdekat per peminjam. Berganti setiap 5 detik; jeda saat
-        diarahkan atau digunakan. Data transaksi akun disertai contoh demo.
-      </p>
     </section>
   )
 }

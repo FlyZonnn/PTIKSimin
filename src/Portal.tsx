@@ -479,20 +479,20 @@ export default function Portal({
                   </p>
                 </div>
               )}
-              <div className="demo-note">
-                <strong>Akun demo · bukan autentikasi sungguhan</strong>
-                <p>
-                  {role === "Peminjam"
-                    ? "Email: nadia.putri@unima.ac.id"
-                    : "Email: admin@unima.ac.id"}
-                  <br />
-                  Kata sandi: ptik123
-                </p>
-                <span>
-                  Data hanya simulasi dan akan direset saat halaman dimuat
-                  ulang.
-                </span>
-              </div>
+              {role === "Admin" && (
+                <div className="demo-note">
+                  <strong>Akun demo · bukan autentikasi sungguhan</strong>
+                  <p>
+                    Email: admin@unima.ac.id
+                    <br />
+                    Kata sandi: ptik123
+                  </p>
+                  <span>
+                    Data hanya simulasi dan akan direset saat halaman dimuat
+                    ulang.
+                  </span>
+                </div>
+              )}
             </div>
           </section>
         </div>
