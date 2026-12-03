@@ -361,7 +361,7 @@ export default function Portal({
   if (!session)
     return (
       <>
-        <AppIdentity />
+        <AppIdentity showLogo={role !== "Admin"} />
         <div className="portal login-page">
           <section className="login-story">
             <div>
@@ -477,20 +477,6 @@ export default function Portal({
                     Khusus mahasiswa dan dosen resmi UNIMA dengan email{" "}
                     <strong>@unima.ac.id</strong>. Hanya simulasi, bukan SSO.
                   </p>
-                </div>
-              )}
-              {role === "Admin" && (
-                <div className="demo-note">
-                  <strong>Akun demo · bukan autentikasi sungguhan</strong>
-                  <p>
-                    Email: admin@unima.ac.id
-                    <br />
-                    Kata sandi: ptik123
-                  </p>
-                  <span>
-                    Data hanya simulasi dan akan direset saat halaman dimuat
-                    ulang.
-                  </span>
                 </div>
               )}
             </div>

@@ -29,12 +29,14 @@ export function SearchField({
   )
 }
 
-export function AppIdentity() {
+export function AppIdentity({ showLogo = true }: { showLogo?: boolean }) {
   return (
     <header className="app-identity">
-      <div className="identity-logo">
-        <Icon name="box" size={27} />
-      </div>
+      {showLogo && (
+        <div className="identity-logo">
+          <Icon name="box" size={27} />
+        </div>
+      )}
       <div>
         <strong>PTIK INVENTARIS</strong>
         <span>UNIVERSITAS NEGERI MANADO</span>
