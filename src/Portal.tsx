@@ -1093,6 +1093,7 @@ export default function Portal({
           <LogoutDialog
             name={profile.name}
             email={profile.email}
+            compact
             onCancel={() => setLogoutOpen(false)}
             onConfirm={logout}
           />
