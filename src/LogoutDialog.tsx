@@ -3,11 +3,13 @@ import { Button, Icon, Modal } from "./App"
 export default function LogoutDialog({
   name,
   email,
+  compact = false,
   onCancel,
   onConfirm,
 }: {
   name: string
   email: string
+  compact?: boolean
   onCancel: () => void
   onConfirm: () => void
 }) {
@@ -18,13 +20,17 @@ export default function LogoutDialog({
       onClose={onCancel}
     >
       <div className="student-modal-body logout-dialog-body">
-        <div className="logout-illustration">
-          <Icon name="logout" size={30} />
-        </div>
-        <p>
-          Apakah Anda yakin ingin keluar? Sesi Anda akan diakhiri dan Anda akan
-          kembali ke halaman login.
-        </p>
+        {!compact && (
+          <>
+            <div className="logout-illustration">
+              <Icon name="logout" size={30} />
+            </div>
+            <p>
+              Apakah Anda yakin ingin keluar? Sesi Anda akan diakhiri dan Anda
+              akan kembali ke halaman login.
+            </p>
+          </>
+        )}
         <div className="logout-account">
           <span className="directory-avatar">
             <Icon name="user" size={24} />
@@ -34,10 +40,12 @@ export default function LogoutDialog({
             <span>{email}</span>
           </div>
         </div>
-        <p className="field-hint">
-          Data demo tetap tersedia selama halaman tidak dimuat ulang. Pilih
-          Batal untuk melanjutkan aktivitas Anda.
-        </p>
+        {!compact && (
+          <p className="field-hint">
+            Data demo tetap tersedia selama halaman tidak dimuat ulang. Pilih
+            Batal untuk melanjutkan aktivitas Anda.
+          </p>
+        )}
         <div className="modal-actions">
           <Button variant="secondary" onClick={onCancel}>
             Batal

@@ -671,6 +671,7 @@ export default function AdminApp({
           <LogoutDialog
             name={adminAccount.name}
             email={adminAccount.email}
+            compact
             onCancel={() => setLogoutOpen(false)}
             onConfirm={() => {
               setLogoutOpen(false)
