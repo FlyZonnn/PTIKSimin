@@ -37,14 +37,7 @@ export default function ImportPage() {
             <CredentialImport />
             <div className="import-privacy">
               <Icon name="check" />
-              <div>
-                <strong>Tetap aman dalam mode demo</strong>
-                <p>
-                  File hanya dipilih di browser. Tidak dikirim ke server, tidak
-                  dibaca sebagai kredensial, dan tidak disimpan setelah halaman
-                  dimuat ulang.
-                </p>
-              </div>
+              <div />
             </div>
           </div>
         </section>
