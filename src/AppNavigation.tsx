@@ -77,7 +77,6 @@ export default function AppNavigation({
           </button>
         </nav>
         <div className="sidebar-foot">
-          {role === "Peminjam" && <div className="help" />}
           <div className="version">PTIK UNIMA</div>
         </div>
       </aside>
