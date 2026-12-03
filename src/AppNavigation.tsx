@@ -16,7 +16,6 @@ export default function AppNavigation({
   active,
   onNavigate,
   onLogout,
-  onHelp,
 }: {
   role: "Admin" | "Peminjam"
   entries: NavigationItem[]
@@ -24,7 +23,6 @@ export default function AppNavigation({
   active: string
   onNavigate: (key: string) => void
   onLogout: () => void
-  onHelp?: () => void
 }) {
   const [moreOpen, setMoreOpen] = useState(false)
   const primary = primaryKeys
@@ -79,21 +77,12 @@ export default function AppNavigation({
           </button>
         </nav>
         <div className="sidebar-foot">
-          <div className="help">
-            <strong>
-              {role === "Admin" ? "Butuh bantuan?" : "Alur peminjaman"}
-            </strong>
-            <span>
-              {role === "Admin"
-                ? "Kelola barang dan pengguna dari satu tempat."
-                : "Ajukan → Persetujuan → Penyerahan → Pengembalian"}
-            </span>
-            {onHelp && (
-              <button onClick={onHelp}>
-                Panduan singkat <Icon name="arrow" size={14} />
-              </button>
-            )}
-          </div>
+          {role === "Peminjam" && (
+            <div className="help">
+              <strong>Alur peminjaman</strong>
+              <span>Ajukan → Persetujuan → Penyerahan → Pengembalian</span>
+            </div>
+          )}
           <div className="version">PTIK UNIMA</div>
         </div>
       </aside>

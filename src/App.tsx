@@ -477,11 +477,6 @@ export default function AdminApp({
           ]}
           onNavigate={(key) => navigate(key as Page)}
           onLogout={() => setLogoutOpen(true)}
-          onHelp={() =>
-            setToast(
-              "Kelola barang, impor profil demo, verifikasi pengajuan, catat penyerahan, lalu verifikasi pengembalian.",
-            )
-          }
         />
 
         <main id="main-content" aria-label="Konten utama Admin">
