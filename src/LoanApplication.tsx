@@ -91,7 +91,7 @@ export default function LoanApplication({
           </Button>
         }
       />
-      <ol className="process-steps">
+      <ol className="process-steps" aria-label="Tahapan pengajuan">
         {steps.map((label, i) => (
           <li
             key={label}
@@ -107,31 +107,41 @@ export default function LoanApplication({
           </li>
         ))}
       </ol>
-      <section className="panel application-panel">
-        <div className="panel-head">
-          <div>
-            <p>LANGKAH {step} DARI 6</p>
-            <h2>{steps[step - 1]}</h2>
+      <section
+        className={`panel application-panel${step === 1 ? " application-panel--scan" : ""}`}
+      >
+        {step > 1 && (
+          <div className="panel-head">
+            <div>
+              <p>LANGKAH {step} DARI 6</p>
+              <h2>{steps[step - 1]}</h2>
+            </div>
+            <span className="badge badge-dipinjam">Simulasi frontend</span>
           </div>
-          <span className="badge badge-dipinjam">Simulasi frontend</span>
-        </div>
+        )}
         <div className="application-body">
           {step === 1 && (
             <div className="scan-start">
-              <div className="scan-symbol">
-                <Icon name="qr" size={56} />
+              <div className="scan-start-intro">
+                <p className="scan-start-step">Langkah 1 dari 6</p>
+                <h2>Pindai label inventaris</h2>
+                <p>
+                  Cari dan pilih label berdasarkan nama atau kode barang untuk
+                  memulai pengajuan.
+                </p>
               </div>
-              <h2>Mulai dari label barang</h2>
-              <p>
-                Simulasikan scan QR Code untuk mengenali unit inventaris. Tidak
-                memerlukan izin kamera.
-              </p>
-              <Button icon="qr" onClick={() => setScanner(true)}>
-                Scan QR Code
-              </Button>
-              <p className="field-hint">
-                Setiap hasil scan terhubung ke satu kode inventaris unik.
-              </p>
+              <div className="scan-start-art" aria-hidden="true">
+                <span className="scan-symbol">
+                  <Icon name="qr" size={64} />
+                </span>
+                <span className="scan-art-caption">Label inventaris</span>
+              </div>
+              <div className="scan-start-actions">
+                <Button icon="qr" onClick={() => setScanner(true)}>
+                  Scan QR Code
+                </Button>
+                <span>Simulasi tanpa kamera</span>
+              </div>
             </div>
           )}
           {step === 2 && item && (
@@ -289,26 +299,22 @@ export default function LoanApplication({
             </p>
           )}
         </div>
-        <div className="modal-actions">
-          <Button
-            variant="secondary"
-            onClick={
-              step === 1
-                ? onCancel
-                : () => {
-                    setStep((current) => current - 1)
-                    setError("")
-                  }
-            }
-          >
-            {step === 1 ? "Batal" : "Sebelumnya"}
-          </Button>
-          {step > 1 && (
+        {step > 1 && (
+          <div className="modal-actions">
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setStep((current) => current - 1)
+                setError("")
+              }}
+            >
+              Sebelumnya
+            </Button>
             <Button icon={step === 6 ? "check" : "arrow"} onClick={next}>
               {step === 6 ? "Kirim Pengajuan" : "Lanjutkan"}
             </Button>
-          )}
-        </div>
+          </div>
+        )}
       </section>
       {scanner && (
         <SimulatedScanner

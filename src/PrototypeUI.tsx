@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react"
-import { Button, Icon, Modal, type InventoryItem } from "./App"
+import { Badge, Button, Icon, Modal, type InventoryItem } from "./App"
 import { useDemo } from "./DemoContext"
 import { importColumns } from "./importTemplate"
 import Pagination, { usePagination } from "./Pagination"
@@ -392,23 +392,27 @@ export function SimulatedScanner({
   return (
     <Modal
       title="Scan QR Code"
-      subtitle="Simulasi pemindaian · tidak menggunakan kamera"
+      subtitle="Pilih label barang untuk simulasi tanpa kamera."
       onClose={onClose}
     >
       <div className="student-modal-body scanner-body">
-        <div className={`scanner-window ${scanning ? "scanning" : ""}`}>
-          <DummyQR code={scanning?.code || "PTIK-SCAN-DEMO"} />
-          <div className="scan-line" />
+        <div className={scanning ? "scanner-feedback" : undefined} role="status">
+          {scanning && (
+            <>
+              <div className="scanner-window scanning" aria-hidden="true">
+                <DummyQR code={scanning.code} />
+                <div className="scan-line" />
+              </div>
+              <div>
+                <strong>Membaca label inventaris…</strong>
+                <p>{scanning.code}</p>
+              </div>
+            </>
+          )}
         </div>
-        <p role="status">
-          {scanning
-            ? `Mengenali ${scanning.code}…`
-            : "Pilih label barang untuk mensimulasikan hasil pemindaian."}
-        </p>
         {!scanning && (
           <>
             <div className="scanner-search">
-              <span>Cari label inventaris</span>
               <SearchField
                 label="Cari label inventaris"
                 value={query}
@@ -418,15 +422,22 @@ export function SimulatedScanner({
             </div>
             <div className="scan-options" {...scannerPage.listProps}>
               {scannerPage.items.map((item) => (
-                <button key={item.code} onClick={() => setScanning(item)}>
-                  <DummyQR code={item.code} />
-                  <span>
-                    <strong>{item.name}</strong>
-                    <small>
-                      {item.code} · {item.status}
-                    </small>
+                <button
+                  type="button"
+                  key={item.code}
+                  onClick={() => setScanning(item)}
+                >
+                  <span className="scan-option-qr" aria-hidden="true">
+                    <DummyQR code={item.code} />
                   </span>
-                  <Icon name="arrow" />
+                  <span className="scan-option-text">
+                    <strong>{item.name}</strong>
+                    <span className="scan-option-meta">
+                      <small>{item.code}</small>
+                      <Badge status={item.status} />
+                    </span>
+                  </span>
+                  <Icon name="chevron" />
                 </button>
               ))}
               {matches.length === 0 && (
