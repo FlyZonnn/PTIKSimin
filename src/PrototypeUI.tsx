@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react"
 import { Button, Icon, Modal, type InventoryItem } from "./App"
 import { useDemo } from "./DemoContext"
 import { importColumns } from "./importTemplate"
+import Pagination, { usePagination } from "./Pagination"
 
 export function SearchField({
   label,
@@ -378,6 +379,11 @@ export function SimulatedScanner({
   const { items } = useDemo()
   const [scanning, setScanning] = useState<InventoryItem | null>(null)
   const [query, setQuery] = useState("")
+  const search = query.trim().toLowerCase()
+  const matches = items.filter((item) =>
+    `${item.code} ${item.name}`.toLowerCase().includes(search),
+  )
+  const scannerPage = usePagination(matches, search, 3)
   useEffect(() => {
     if (!scanning) return
     const timer = window.setTimeout(() => onSelect(scanning), 1600)
@@ -410,26 +416,29 @@ export function SimulatedScanner({
                 placeholder="Nama atau kode barang"
               />
             </div>
-            <div className="scan-options">
-              {items
-                .filter((i) =>
-                  `${i.code} ${i.name}`
-                    .toLowerCase()
-                    .includes(query.toLowerCase()),
-                )
-                .map((item) => (
-                  <button key={item.code} onClick={() => setScanning(item)}>
-                    <DummyQR code={item.code} />
-                    <span>
-                      <strong>{item.name}</strong>
-                      <small>
-                        {item.code} · {item.status}
-                      </small>
-                    </span>
-                    <Icon name="arrow" />
-                  </button>
-                ))}
+            <div className="scan-options" {...scannerPage.listProps}>
+              {scannerPage.items.map((item) => (
+                <button key={item.code} onClick={() => setScanning(item)}>
+                  <DummyQR code={item.code} />
+                  <span>
+                    <strong>{item.name}</strong>
+                    <small>
+                      {item.code} · {item.status}
+                    </small>
+                  </span>
+                  <Icon name="arrow" />
+                </button>
+              ))}
+              {matches.length === 0 && (
+                <p className="field-hint">Label inventaris tidak ditemukan.</p>
+              )}
             </div>
+            <Pagination
+              controls={scannerPage.controls}
+              label="hasil pencarian QR"
+              unit="label"
+              compact
+            />
           </>
         )}
         <div className="modal-actions">

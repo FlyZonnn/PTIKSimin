@@ -16,6 +16,7 @@ import {
   SearchField,
   type Photo,
 } from "./PrototypeUI"
+import Pagination, { usePagination } from "./Pagination"
 
 const emptyItem: InventoryItem = {
   name: "",
@@ -53,13 +54,18 @@ export default function InventoryManager({
   const [draft, setDraft] = useState<InventoryItem>(emptyItem)
   const [photo, setPhoto] = useState<Photo | null>(null)
   const [error, setError] = useState("")
+  const search = query.trim().toLowerCase()
   const rows = items.filter(
     (item) =>
       `${item.name} ${item.code} ${item.brand}`
         .toLowerCase()
-        .includes(query.toLowerCase()) &&
+        .includes(search) &&
       (!status || item.status === status) &&
       (!category || item.category === category),
+  )
+  const inventoryPage = usePagination(
+    rows,
+    JSON.stringify([search, status, category]),
   )
   const inUse = (code: string) =>
     requests.some(
@@ -222,7 +228,7 @@ export default function InventoryManager({
           </div>
         </div>
         {rows.length ? (
-          <div className="table-wrap">
+          <div className="table-wrap" {...inventoryPage.listProps}>
             <table className="inventory-table">
               <thead>
                 <tr>
@@ -235,7 +241,7 @@ export default function InventoryManager({
                 </tr>
               </thead>
               <tbody>
-                {rows.map((item) => (
+                {inventoryPage.items.map((item) => (
                   <tr key={item.code}>
                     <td data-label="Kode inventaris">
                       <strong className="code">{item.code}</strong>
@@ -301,6 +307,11 @@ export default function InventoryManager({
             </Button>
           </div>
         )}
+        <Pagination
+          controls={inventoryPage.controls}
+          label="data inventaris"
+          unit="unit"
+        />
       </section>
       {mode === "edit" && (
         <Modal

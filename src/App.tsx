@@ -7,10 +7,12 @@ import ImportPage from "./ImportPage"
 import AdminProfile from "./AdminProfile"
 import { ProfileTrigger } from "./AccountProfile"
 import LogoutDialog from "./LogoutDialog"
+import Pagination, { usePagination } from "./Pagination"
+import ProcessHistory from "./ProcessHistory"
 
 type Page = "dashboard" | "inventory" | "transactions" | "users" | "reports" | "import" | "profile"
 export type Status = "Tersedia" | "Dipinjam" | "Terlambat" | "Rusak" | "Hilang" | "Dipesan"
-export type IconName = "grid" | "box" | "swap" | "report" | "search" | "bell" | "plus" | "arrow" | "check" | "close" | "return" | "chevron" | "camera" | "qr" | "upload" | "download" | "print" | "user" | "users" | "logout" | "more" | "home" | "history"
+export type IconName = "grid" | "box" | "swap" | "report" | "search" | "bell" | "plus" | "arrow" | "check" | "close" | "return" | "chevron" | "camera" | "qr" | "upload" | "download" | "print" | "user" | "users" | "logout" | "more" | "home" | "history" | "list"
 export type ProcessEvent = {
   status: string
   note: string
@@ -100,6 +102,7 @@ type IconProps = {
 }
 function Icon({ name, size = 18 }: IconProps) {
   const paths: Record<IconName, ReactNode> = {
+    list: <path d="M5 6h.01M5 12h.01M5 18h.01M9 6h10M9 12h10M9 18h10" />,
     user: (
       <>
         <circle cx="12" cy="8" r="4" />
@@ -398,6 +401,14 @@ export default function AdminApp({
   const [toast, setToast] = useState("")
   const [submitted, setSubmitted] = useState(false)
   const role = "Administrator"
+  const userQuery = query.trim().toLowerCase()
+  const matchingUsers =
+    page === "users"
+      ? users.filter((user) =>
+          `${user.name} ${user.email} ${user.nim}`.toLowerCase().includes(userQuery),
+        )
+      : []
+  const usersPage = usePagination(matchingUsers, userQuery)
   usePageScroll(page)
 
   const navigate = (
@@ -585,34 +596,24 @@ export default function AdminApp({
                       onChange={setQuery}
                     />
                   </div>
-                  <div className="user-directory-grid">
-                    {users
-                      .filter((user) =>
-                        `${user.name} ${user.email} ${user.nim}`
-                          .toLowerCase()
-                          .includes(query.toLowerCase()),
-                      )
-                      .map((user) => (
-                        <article key={user.email}>
-                          <span className="directory-avatar">
-                            <Icon name="user" size={26} />
+                  <div className="user-directory-grid" {...usersPage.listProps}>
+                    {usersPage.items.map((user) => (
+                      <article key={user.email}>
+                        <span className="directory-avatar">
+                          <Icon name="user" size={26} />
+                        </span>
+                        <div>
+                          <h2>{user.name}</h2>
+                          <p>{user.email}</p>
+                          <span>{user.nim}</span>
+                          <span className="badge badge-dipinjam">
+                            {user.kind}
                           </span>
-                          <div>
-                            <h2>{user.name}</h2>
-                            <p>{user.email}</p>
-                            <span>{user.nim}</span>
-                            <span className="badge badge-dipinjam">
-                              {user.kind}
-                            </span>
-                          </div>
-                        </article>
-                      ))}
+                        </div>
+                      </article>
+                    ))}
                   </div>
-                  {!users.some((user) =>
-                    `${user.name} ${user.email} ${user.nim}`
-                      .toLowerCase()
-                      .includes(query.toLowerCase()),
-                  ) && (
+                  {matchingUsers.length === 0 && (
                     <div className="empty">
                       <Icon name="search" size={28} />
                       <h2>Pengguna tidak ditemukan</h2>
@@ -622,6 +623,11 @@ export default function AdminApp({
                       </Button>
                     </div>
                   )}
+                  <Pagination
+                    controls={usersPage.controls}
+                    label="data pengguna"
+                    unit="pengguna"
+                  />
                 </section>
               </>
             )}
@@ -1020,6 +1026,7 @@ function Transactions({
   )
   const visible =
     tab === "verify" ? verify : tab === "history" ? history : active
+  const requestsPage = usePagination(visible, tab)
   return (
     <>
       <PageTitle
@@ -1068,7 +1075,7 @@ function Transactions({
               </p>
             </div>
           </div>
-          <div className="table-wrap">
+          <div className="table-wrap" {...requestsPage.listProps}>
             <table>
               <thead>
                 <tr>
@@ -1080,7 +1087,7 @@ function Transactions({
                 </tr>
               </thead>
               <tbody>
-                {visible.map((request) => (
+                {requestsPage.items.map((request) => (
                   <tr key={request.id}>
                     <td data-label="Peminjam">
                       <strong>{request.borrower}</strong>
@@ -1115,6 +1122,11 @@ function Transactions({
               </tbody>
             </table>
           </div>
+          <Pagination
+            controls={requestsPage.controls}
+            label="transaksi Admin"
+            unit="transaksi"
+          />
         </div>
       )}
       {visible.length === 0 && (
@@ -1182,19 +1194,7 @@ function Transactions({
                 Catatan peminjam: {selected.additional}
               </div>
             )}
-            <div className="process-history">
-              <h3>Riwayat Proses</h3>
-              {(selected.history || []).map((event, index) => (
-                <article key={index}>
-                  <span className="history-dot" />
-                  <div>
-                    <strong>{event.status}</strong>
-                    <small>{event.time}</small>
-                    <p>{event.note}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
+            <ProcessHistory key={selected.id} events={selected.history} />
             <div className="evidence-grid">
               <div>
                 <strong>Foto saat pengajuan</strong>

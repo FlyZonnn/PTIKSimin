@@ -22,6 +22,8 @@ import LoanApplication, { type ApplicationData } from "./LoanApplication"
 import AccountProfile, { ProfileTrigger } from "./AccountProfile"
 import LogoutDialog from "./LogoutDialog"
 import LoanStatusFilter from "./LoanStatusFilter"
+import Pagination, { usePagination } from "./Pagination"
+import ProcessHistory from "./ProcessHistory"
 import PublicActivityCarousel, {
   type PublicActivity,
 } from "./PublicActivityCarousel"
@@ -332,6 +334,29 @@ export default function Portal({
   }
 
   const myLoans = loans.filter((loan) => loan.identity === profile.nim)
+  const search = query.trim().toLowerCase()
+  const rows =
+    session === "Peminjam" && (page === "inventory" || page === "dashboard")
+      ? inventory.filter(
+          (i) =>
+            `${i.name} ${i.code}`.toLowerCase().includes(search) &&
+            (!category || i.category === category) &&
+            (!status || i.status === status),
+        )
+      : []
+  const isLoanPage = session === "Peminjam" && (page === "loans" || page === "history")
+  const pageLoans = !isLoanPage
+    ? []
+    : page === "history"
+      ? myLoans.filter((loan) => loan.status === "Selesai" || loan.status === "Ditolak")
+      : myLoans
+  const activeLoans =
+    tab === "Semua" ? pageLoans : pageLoans.filter((loan) => loan.status === tab)
+  const inventoryPage = usePagination(
+    rows,
+    JSON.stringify([page, search, category, status]),
+  )
+  const loansPage = usePagination(activeLoans, `${page}:${tab}`)
   const publicBorrowingActivity = loans
     .filter((loan) =>
       [
@@ -660,20 +685,6 @@ export default function Portal({
       />
     )
 
-  const rows = inventory.filter(
-    (i) =>
-      `${i.name} ${i.code}`.toLowerCase().includes(query.toLowerCase()) &&
-      (!category || i.category === category) &&
-      (!status || i.status === status),
-  )
-  const pageLoans = myLoans.filter((l) =>
-    page === "history"
-      ? l.status === "Selesai" || l.status === "Ditolak"
-      : true,
-  )
-  const activeLoans = pageLoans.filter(
-    (l) => tab === "Semua" || l.status === tab,
-  )
   const openApply = () => {
     setApplicationItem(item)
     setItem(null)
@@ -722,7 +733,7 @@ export default function Portal({
         </div>
       </div>
       {rows.length ? (
-        <div className="table-wrap">
+        <div className="table-wrap" {...inventoryPage.listProps}>
           <table>
             <thead>
               <tr>
@@ -735,7 +746,7 @@ export default function Portal({
               </tr>
             </thead>
             <tbody>
-              {rows.map((i) => (
+              {inventoryPage.items.map((i) => (
                 <tr key={i.code}>
                   <td data-label="Kode Inventaris">
                     <strong className="code">{i.code}</strong>
@@ -780,9 +791,14 @@ export default function Portal({
           </Button>
         </div>
       )}
+      <Pagination
+        controls={inventoryPage.controls}
+        label="katalog inventaris"
+        unit="barang"
+      />
     </section>
   )
-  const loanTable = (list: Loan[]) => (
+  const loanTable = (list: Loan[], showPagination = false) => (
     <section className="panel">
       <div className="panel-head">
         <div>
@@ -802,7 +818,7 @@ export default function Portal({
         )}
       </div>
       {list.length ? (
-        <div className="table-wrap">
+        <div className="table-wrap" {...(showPagination ? loansPage.listProps : {})}>
           <table>
             <thead>
               <tr>
@@ -849,6 +865,13 @@ export default function Portal({
             Cari Inventaris
           </Button>
         </div>
+      )}
+      {showPagination && (
+        <Pagination
+          controls={loansPage.controls}
+          label={page === "history" ? "riwayat peminjaman" : "peminjaman saya"}
+          unit="transaksi"
+        />
       )}
     </section>
   )
@@ -1044,7 +1067,7 @@ export default function Portal({
                   onChange={setTab}
                   history={page === "history"}
                 />
-                {loanTable(activeLoans)}
+                {loanTable(loansPage.items, true)}
               </>
             )}
             {page === "apply" && (
@@ -1255,19 +1278,11 @@ export default function Portal({
                 </div>
               </dl>
               <div className="info-note">{detail.note}</div>
-              <div className="process-history">
-                <h3>Riwayat Proses</h3>
-                {(detail.history || []).map((event, index) => (
-                  <article key={index}>
-                    <span className="history-dot" />
-                    <div>
-                      <strong>{event.status}</strong>
-                      <small>{date(event.time)}</small>
-                      <p>{event.note}</p>
-                    </div>
-                  </article>
-                ))}
-              </div>
+              <ProcessHistory
+                key={detail.id}
+                events={detail.history}
+                formatTime={date}
+              />
               <div className="evidence-grid">
                 {detail.photoUrl && (
                   <div>
