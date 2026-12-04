@@ -32,19 +32,16 @@ const emptyItem: InventoryItem = {
 }
 
 export default function InventoryManager({
-  query,
-  onQuery,
   requests,
   notify,
   onBorrow,
 }: {
-  query: string
-  onQuery: (value: string) => void
   requests: AdminRequest[]
   notify: (message: string) => void
   onBorrow: (code: string) => void
 }) {
   const { items, setItems } = useDemo()
+  const [query, setQuery] = useState("")
   const [status, setStatus] = useState("")
   const [category, setCategory] = useState("")
   const [selected, setSelected] = useState<InventoryItem | null>(null)
@@ -183,10 +180,10 @@ export default function InventoryManager({
           </div>
           <div className="inventory-filters">
             <SearchField
-              label="Cari inventaris admin"
-              placeholder="Cari nama atau kode…"
+              label="Cari barang di Data Inventaris"
+              placeholder="Cari nama, kode, atau merek…"
               value={query}
-              onChange={onQuery}
+              onChange={setQuery}
             />
             <select
               aria-label="Filter kategori admin"
@@ -298,7 +295,7 @@ export default function InventoryManager({
             <Button
               variant="secondary"
               onClick={() => {
-                onQuery("")
+                setQuery("")
                 setStatus("")
                 setCategory("")
               }}

@@ -5,6 +5,7 @@ export type NavigationItem = {
   key: string
   label: string
   icon: IconName
+  keywords?: string
   account?: boolean
   count?: number
 }

@@ -15,9 +15,11 @@ import {
   AppIdentity,
   ItemOverview,
   PhotoUpload,
+  SearchField,
   type Photo,
 } from "./PrototypeUI"
-import AppNavigation, { usePageScroll } from "./AppNavigation"
+import AppNavigation, { usePageScroll, type NavigationItem } from "./AppNavigation"
+import FeatureSearch from "./FeatureSearch"
 import LoanApplication, { type ApplicationData } from "./LoanApplication"
 import AccountProfile, { ProfileTrigger } from "./AccountProfile"
 import LogoutDialog from "./LogoutDialog"
@@ -27,6 +29,15 @@ import ProcessHistory from "./ProcessHistory"
 import PublicActivityCarousel, {
   type PublicActivity,
 } from "./PublicActivityCarousel"
+
+const borrowerNavigation: NavigationItem[] = [
+  { key: "dashboard", label: "Dashboard", icon: "home", keywords: "dasbor beranda" },
+  { key: "inventory", label: "Cari Inventaris", icon: "box", keywords: "katalog cari barang stok" },
+  { key: "apply", label: "Ajukan Peminjaman", icon: "qr", keywords: "scan qr pindai label pengajuan baru" },
+  { key: "loans", label: "Peminjaman Saya", icon: "swap", keywords: "transaksi status pengajuan pengembalian" },
+  { key: "history", label: "Riwayat Peminjaman", icon: "history", keywords: "riwayat transaksi selesai ditolak" },
+  { key: "profile", label: "Profil Saya", icon: "user", account: true, keywords: "akun pengaturan" },
+]
 
 type Item = typeof inventory[number]
 type Stage = "Menunggu Persetujuan" | "Menunggu Penyerahan" | "Sedang Dipinjam" | "Menunggu Verifikasi Pengembalian" | "Terlambat" | "Selesai" | "Ditolak"
@@ -198,7 +209,7 @@ export default function Portal({
   const [visible, setVisible] = useState(false)
   const [loginError, setLoginError] = useState("")
   const [page, setPage] = useState("dashboard")
-  const [query, setQuery] = useState("")
+  const [inventoryQuery, setInventoryQuery] = useState("")
   const [category, setCategory] = useState("")
   const [status, setStatus] = useState("")
   const [tab, setTab] = useState("Semua")
@@ -229,7 +240,7 @@ export default function Portal({
   const navigate = (target: string) => {
     setPage(target)
     setTab("Semua")
-    setQuery("")
+    setInventoryQuery("")
   }
   usePageScroll(page)
   const logout = () => {
@@ -334,16 +345,19 @@ export default function Portal({
   }
 
   const myLoans = loans.filter((loan) => loan.identity === profile.nim)
-  const search = query.trim().toLowerCase()
+  const search = inventoryQuery.trim().toLowerCase()
+  const isInventoryPage = page === "inventory"
   const rows =
-    session === "Peminjam" && (page === "inventory" || page === "dashboard")
-      ? inventory.filter(
-          (i) =>
-            `${i.name} ${i.code}`.toLowerCase().includes(search) &&
-            (!category || i.category === category) &&
-            (!status || i.status === status),
-        )
-      : []
+    session !== "Peminjam"
+      ? []
+      : isInventoryPage
+        ? inventory.filter(
+            (i) =>
+              `${i.name} ${i.code}`.toLowerCase().includes(search) &&
+              (!category || i.category === category) &&
+              (!status || i.status === status),
+          )
+        : page === "dashboard" ? inventory : []
   const isLoanPage = session === "Peminjam" && (page === "loans" || page === "history")
   const pageLoans = !isLoanPage
     ? []
@@ -354,7 +368,7 @@ export default function Portal({
     tab === "Semua" ? pageLoans : pageLoans.filter((loan) => loan.status === tab)
   const inventoryPage = usePagination(
     rows,
-    JSON.stringify([page, search, category, status]),
+    isInventoryPage ? JSON.stringify([page, search, category, status]) : page,
   )
   const loansPage = usePagination(activeLoans, `${page}:${tab}`)
   const publicBorrowingActivity = loans
@@ -702,35 +716,47 @@ export default function Portal({
           <strong>Inventaris PTIK</strong>
           <span>{rows.length} barang ditemukan · status terkini</span>
         </div>
-        <div className="student-filters">
-          <select
-            aria-label="Filter kategori"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          >
-            <option value="">Semua kategori</option>
-            {[...new Set(inventory.map((i) => i.category))].map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-          <select
-            aria-label="Filter ketersediaan"
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-          >
-            <option value="">Semua status</option>
-            {[
-              "Tersedia",
-              "Dipesan",
-              "Dipinjam",
-              "Terlambat",
-              "Rusak",
-              "Hilang",
-            ].map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-        </div>
+        {isInventoryPage ? (
+          <div className="student-filters">
+            <SearchField
+              label="Cari barang di Cari Inventaris"
+              placeholder="Cari nama atau kode barang…"
+              value={inventoryQuery}
+              onChange={setInventoryQuery}
+            />
+            <select
+              aria-label="Filter kategori"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            >
+              <option value="">Semua kategori</option>
+              {[...new Set(inventory.map((i) => i.category))].map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+            <select
+              aria-label="Filter ketersediaan"
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+            >
+              <option value="">Semua status</option>
+              {[
+                "Tersedia",
+                "Dipesan",
+                "Dipinjam",
+                "Terlambat",
+                "Rusak",
+                "Hilang",
+              ].map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </div>
+        ) : (
+          <button className="link-btn" onClick={() => navigate("inventory")}>
+            Buka Katalog <Icon name="arrow" size={14} />
+          </button>
+        )}
       </div>
       {rows.length ? (
         <div className="table-wrap" {...inventoryPage.listProps}>
@@ -777,18 +803,22 @@ export default function Portal({
       ) : (
         <div className="empty">
           <Icon name="search" size={28} />
-          <h2>Barang tidak ditemukan</h2>
-          <p>Coba kata kunci atau filter lain.</p>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setQuery("")
-              setCategory("")
-              setStatus("")
-            }}
-          >
-            Atur Ulang
-          </Button>
+          <h2>{isInventoryPage ? "Barang tidak ditemukan" : "Inventaris masih kosong"}</h2>
+          {isInventoryPage && (
+            <>
+              <p>Coba kata kunci atau filter lain.</p>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setInventoryQuery("")
+                  setCategory("")
+                  setStatus("")
+                }}
+              >
+                Atur Ulang
+              </Button>
+            </>
+          )}
         </div>
       )}
       <Pagination
@@ -884,38 +914,21 @@ export default function Portal({
           role="Peminjam"
           active={page}
           primaryKeys={["dashboard", "inventory", "apply", "loans"]}
-          entries={[
-            { key: "dashboard", label: "Dashboard", icon: "home" },
-            { key: "inventory", label: "Cari Inventaris", icon: "box" },
-            { key: "apply", label: "Ajukan Peminjaman", icon: "qr" },
-            { key: "loans", label: "Peminjaman Saya", icon: "swap" },
-            { key: "history", label: "Riwayat Peminjaman", icon: "history" },
-            {
-              key: "profile",
-              label: "Profil Saya",
-              icon: "user",
-              account: true,
-            },
-          ]}
+          entries={borrowerNavigation}
           onNavigate={navigate}
           onLogout={() => setLogoutOpen(true)}
         />
 
-        <main id="main-content" aria-label="Konten utama Peminjam">
+        <main id="main-content" tabIndex={-1} aria-label="Konten utama Peminjam">
           <header className="topbar">
-            <div className="global-search search-field">
-              <Icon name="search" />
-              <input
-                aria-label="Cari nama atau kode inventaris"
-                placeholder="Cari barang…"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value)
-                  if (page !== "inventory" && page !== "dashboard")
-                    setPage("inventory")
-                }}
-              />
-            </div>
+            <FeatureSearch
+              entries={borrowerNavigation}
+              onOpen={(key) => {
+                if (page === key) return
+                if (key === "apply") startApplication()
+                else navigate(key)
+              }}
+            />
             <button
               className="icon-btn notification"
               aria-label="Lihat status pengajuan"

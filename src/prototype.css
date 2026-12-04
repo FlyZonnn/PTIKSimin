@@ -445,6 +445,7 @@ body:has(.modal-backdrop) .app .sidebar { overflow-y: hidden; }
 .search-field input::placeholder { font-size: 20px; line-height: 31px; color: #63758d; opacity: 1; }
 .app .global-search.search-field { flex: 1; width: auto; max-width: 620px; min-width: 0; }
 .app .inventory-filters .search-field { flex: 1 1 240px; min-width: 180px; }
+.app .student-filters .search-field { flex: 1 1 220px; min-width: 0; }
 .form-grid input, .form-grid select, .form-grid textarea, .app .toolbar select, .role-setting select {
   border-color: #afbed3; min-height: 46px; font-size: 22px; line-height: 33px;
 }
@@ -588,7 +589,7 @@ body:has(.modal-backdrop) .app .sidebar { overflow-y: hidden; }
   .search-field input::placeholder { font-size: 19px; line-height: 29px; }
   .app .toolbar { padding: 14px 12px; }
   .app .toolbar > .search-field { width: 100%; }
-  .app .inventory-filters .search-field { flex: 1 1 100%; width: 100%; min-width: 0; }
+  .app .inventory-filters .search-field, .app .student-filters .search-field { flex: 1 1 100%; width: 100%; min-width: 0; }
   .app .panel-head { padding: 14px 12px; }
   .app th, .app td { font-size: 21px; line-height: 31px; }
   .app .table-wrap td { padding-block: 7px; grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); }

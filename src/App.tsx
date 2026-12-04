@@ -2,7 +2,8 @@ import { FormEvent, ReactNode, useEffect, useRef, useState } from "react"
 import { useDemo } from "./DemoContext"
 import { AppIdentity, SearchField } from "./PrototypeUI"
 import InventoryManager from "./InventoryManager"
-import AppNavigation, { usePageScroll } from "./AppNavigation"
+import AppNavigation, { usePageScroll, type NavigationItem } from "./AppNavigation"
+import FeatureSearch from "./FeatureSearch"
 import ImportPage from "./ImportPage"
 import AdminProfile from "./AdminProfile"
 import { ProfileTrigger } from "./AccountProfile"
@@ -11,6 +12,7 @@ import Pagination, { usePagination } from "./Pagination"
 import ProcessHistory from "./ProcessHistory"
 
 type Page = "dashboard" | "inventory" | "transactions" | "users" | "reports" | "import" | "profile"
+type TransactionTab = "active" | "verify" | "history"
 export type Status = "Tersedia" | "Dipinjam" | "Terlambat" | "Rusak" | "Hilang" | "Dipesan"
 export type IconName = "grid" | "box" | "swap" | "report" | "search" | "bell" | "plus" | "arrow" | "check" | "close" | "return" | "chevron" | "camera" | "qr" | "upload" | "download" | "print" | "user" | "users" | "logout" | "more" | "home" | "history" | "list"
 export type ProcessEvent = {
@@ -393,15 +395,14 @@ export default function AdminApp({
   const { items: inventory, adminAccount, users, imported } = useDemo()
   const [page, setPage] = useState<Page>("dashboard")
   const [logoutOpen, setLogoutOpen] = useState(false)
-  const [transactionTab, setTransactionTab] =
-    useState<"active" | "verify" | "history">("active")
-  const [query, setQuery] = useState("")
+  const [transactionTab, setTransactionTab] = useState<TransactionTab>("active")
+  const [userSearch, setUserSearch] = useState("")
   const [modal, setModal] = useState<"borrow" | null>(null)
   const [borrowCode, setBorrowCode] = useState("")
   const [toast, setToast] = useState("")
   const [submitted, setSubmitted] = useState(false)
   const role = "Administrator"
-  const userQuery = query.trim().toLowerCase()
+  const userQuery = userSearch.trim().toLowerCase()
   const matchingUsers =
     page === "users"
       ? users.filter((user) =>
@@ -411,13 +412,10 @@ export default function AdminApp({
   const usersPage = usePagination(matchingUsers, userQuery)
   usePageScroll(page)
 
-  const navigate = (
-    next: Page,
-    tab: "active" | "verify" | "history" = "active",
-  ) => {
+  const navigate = (next: Page, tab: TransactionTab = "active") => {
     setTransactionTab(tab)
     setPage(next)
-    setQuery("")
+    setUserSearch("")
   }
   const notify = (message: string) => {
     setModal(null)
@@ -453,6 +451,31 @@ export default function AdminApp({
       "Pengajuan petugas dicatat. Lanjutkan persetujuan dan pencatatan penyerahan di halaman transaksi.",
     )
   }
+  const navigationEntries: NavigationItem[] = [
+    { key: "dashboard", label: "Dasbor", icon: "home", keywords: "dashboard beranda" },
+    { key: "inventory", label: "Data Inventaris", icon: "box", keywords: "katalog cari barang stok aset" },
+    {
+      key: "transactions",
+      label: "Peminjaman & Pengembalian",
+      icon: "swap",
+      keywords: "transaksi aktif pinjam kembali",
+      count: pendingRequests.filter((request) =>
+        [
+          "Menunggu Persetujuan",
+          "Menunggu Verifikasi Pengembalian",
+        ].includes(request.status),
+      ).length,
+    },
+    { key: "import", label: "Import Excel", icon: "upload", keywords: "impor unggah spreadsheet template" },
+    { key: "reports", label: "Laporan", icon: "report", keywords: "laporan inventaris" },
+    { key: "users", label: "Data Pengguna", icon: "users", keywords: "akun daftar peminjam pengguna" },
+    { key: "profile", label: "Profil Saya", icon: "user", account: true, keywords: "pengaturan profil admin" },
+  ]
+  const featureEntries: NavigationItem[] = [
+    ...navigationEntries,
+    { key: "verify", label: "Antrean Verifikasi", icon: "check", keywords: "menunggu verifikasi persetujuan peminjaman pengembalian" },
+    { key: "transaction-history", label: "Riwayat Transaksi", icon: "history", keywords: "riwayat peminjaman pengembalian" },
+  ]
 
   return (
     <>
@@ -462,48 +485,21 @@ export default function AdminApp({
           role="Admin"
           active={page}
           primaryKeys={["dashboard", "inventory", "transactions", "import"]}
-          entries={[
-            { key: "dashboard", label: "Dasbor", icon: "home" },
-            { key: "inventory", label: "Data Inventaris", icon: "box" },
-            {
-              key: "transactions",
-              label: "Peminjaman & Pengembalian",
-              icon: "swap",
-              count: pendingRequests.filter((request) =>
-                [
-                  "Menunggu Persetujuan",
-                  "Menunggu Verifikasi Pengembalian",
-                ].includes(request.status),
-              ).length,
-            },
-            { key: "import", label: "Import Excel", icon: "upload" },
-            { key: "reports", label: "Laporan", icon: "report" },
-            { key: "users", label: "Data Pengguna", icon: "users" },
-            {
-              key: "profile",
-              label: "Profil Saya",
-              icon: "user",
-              account: true,
-            },
-          ]}
+          entries={navigationEntries}
           onNavigate={(key) => navigate(key as Page)}
           onLogout={() => setLogoutOpen(true)}
         />
 
-        <main id="main-content" aria-label="Konten utama Admin">
+        <main id="main-content" tabIndex={-1} aria-label="Konten utama Admin">
           <header className="topbar">
-            <div className="global-search search-field">
-              <Icon name="search" />
-              <input
-                aria-label="Pencarian global"
-                placeholder="Cari barang…"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value)
-                  setPage("inventory")
-                }}
-              />
-            </div>
+            <FeatureSearch
+              entries={featureEntries}
+              onOpen={(key) => {
+                if (key === "verify") navigate("transactions", "verify")
+                else if (key === "transaction-history") navigate("transactions", "history")
+                else navigate(key as Page)
+              }}
+            />
             <button
               className="icon-btn notification"
               aria-label="Notifikasi"
@@ -534,8 +530,6 @@ export default function AdminApp({
             )}
             {page === "inventory" && (
               <InventoryManager
-                query={query}
-                onQuery={setQuery}
                 requests={pendingRequests}
                 notify={setToast}
                 onBorrow={(code) => {
@@ -546,8 +540,8 @@ export default function AdminApp({
             )}
             {page === "transactions" && (
               <Transactions
-                key={transactionTab}
-                initialTab={transactionTab}
+                tab={transactionTab}
+                onTabChange={setTransactionTab}
                 onBorrow={() => {
                   setBorrowCode("")
                   setModal("borrow")
@@ -592,8 +586,8 @@ export default function AdminApp({
                     <SearchField
                       label="Cari pengguna"
                       placeholder="Cari nama, email, atau NIM/NIP…"
-                      value={query}
-                      onChange={setQuery}
+                      value={userSearch}
+                      onChange={setUserSearch}
                     />
                   </div>
                   <div className="user-directory-grid" {...usersPage.listProps}>
@@ -618,7 +612,7 @@ export default function AdminApp({
                       <Icon name="search" size={28} />
                       <h2>Pengguna tidak ditemukan</h2>
                       <p>Coba nama, email, atau identitas lainnya.</p>
-                      <Button variant="secondary" onClick={() => setQuery("")}>
+                      <Button variant="secondary" onClick={() => setUserSearch("")}>
                         Atur Ulang Pencarian
                       </Button>
                     </div>
@@ -999,17 +993,18 @@ function Dashboard({
 }
 
 function Transactions({
-  initialTab,
+  tab,
+  onTabChange,
   onBorrow,
   requests,
   onUpdate,
 }: {
-  initialTab: "active" | "verify" | "history"
+  tab: TransactionTab
+  onTabChange: (tab: TransactionTab) => void
   onBorrow: () => void
   requests: AdminRequest[]
   onUpdate: (id: string, status: string, note?: string) => void
 }) {
-  const [tab, setTab] = useState<"active" | "verify" | "history">(initialTab)
   const [selected, setSelected] = useState<AdminRequest | null>(null)
   const verify = requests.filter((request) =>
     ["Menunggu Persetujuan", "Menunggu Verifikasi Pengembalian"].includes(
@@ -1042,19 +1037,19 @@ function Transactions({
       <div className="tabs">
         <button
           className={tab === "active" ? "active" : ""}
-          onClick={() => setTab("active")}
+          onClick={() => onTabChange("active")}
         >
           Transaksi Aktif <span>{active.length}</span>
         </button>
         <button
           className={tab === "history" ? "active" : ""}
-          onClick={() => setTab("history")}
+          onClick={() => onTabChange("history")}
         >
           Riwayat <span>{history.length}</span>
         </button>
         <button
           className={tab === "verify" ? "active" : ""}
-          onClick={() => setTab("verify")}
+          onClick={() => onTabChange("verify")}
         >
           Menunggu Verifikasi <span>{verify.length}</span>
         </button>
