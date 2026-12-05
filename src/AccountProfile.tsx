@@ -40,7 +40,7 @@ export default function AccountProfile({
       <PageTitle
         eyebrow="AKUN SAYA"
         title="Profil Saya"
-        subtitle="Identitas dan informasi akun Anda di PTIK INVENTARIS."
+        subtitle="Tinjau identitas, akses, dan keamanan akun Anda."
         actions={actions}
       />
       <div className="account-profile-layout">

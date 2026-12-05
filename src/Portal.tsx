@@ -459,16 +459,20 @@ export default function Portal({
           </section>
           <section className="login-main">
             <div className="login-card">
-              <span className="section-eyebrow">SELAMAT DATANG</span>
-              <h2>{role === "Admin" ? "Login Admin" : "Login Peminjam"}</h2>
+              <span className="section-eyebrow">AKSES PTIK INVENTARIS</span>
+              <h2>
+                {role === "Admin"
+                  ? "Siap mengelola inventaris?"
+                  : "Siap meminjam perlengkapan?"}
+              </h2>
               <p>
                 {role === "Admin"
-                  ? "Kelola inventaris dan verifikasi pengajuan dalam satu tempat."
-                  : "Akses peralatan untuk mendukung kegiatan akademik Anda."}
+                  ? "Masuk untuk mengelola aset, pengguna, dan persetujuan peminjaman."
+                  : "Masuk untuk mencari barang, mengajukan peminjaman, dan memantau statusnya."}
               </p>
               <form onSubmit={login} className="form-grid">
                 <fieldset className="wide role-picker">
-                  <legend>Masuk sebagai</legend>
+                  <legend>Pilih jenis akses</legend>
                   {(["Peminjam", "Admin"] as const).map((r) => (
                     <button
                       type="button"
@@ -525,7 +529,9 @@ export default function Portal({
                 )}
                 <div className="wide">
                   <Button type="submit" icon="arrow">
-                    Masuk
+                    {role === "Admin"
+                      ? "Masuk ke Portal Admin"
+                      : "Masuk ke Portal Peminjam"}
                   </Button>
                 </div>
               </form>
@@ -540,7 +546,7 @@ export default function Portal({
                     onClick={() => setCampusLogin(true)}
                   >
                     <GoogleLogo />
-                    <span>Lanjutkan dengan Google</span>
+                    <span>Masuk dengan Google</span>
                   </button>
                   <p>
                     Gunakan akun Google UNIMA dengan alamat email{" "}
@@ -831,10 +837,14 @@ export default function Portal({
       ) : (
         <div className="empty">
           <Icon name="search" size={28} />
-          <h2>{isInventoryPage ? "Barang tidak ditemukan" : "Inventaris masih kosong"}</h2>
+                  <h2>
+                    {isInventoryPage
+                      ? "Belum menemukan barang yang dicari"
+                      : "Inventaris belum tersedia"}
+                  </h2>
           {isInventoryPage && (
             <>
-              <p>Coba kata kunci atau filter lain.</p>
+              <p>Periksa kata kunci atau tampilkan kembali semua inventaris.</p>
               <Button
                 variant="secondary"
                 onClick={() => {
@@ -843,7 +853,7 @@ export default function Portal({
                   setStatus("")
                 }}
               >
-                Atur Ulang
+                Tampilkan Semua Barang
               </Button>
             </>
           )}
@@ -871,7 +881,7 @@ export default function Portal({
         </div>
         {page === "dashboard" && (
           <button className="link-btn" onClick={() => navigate("loans")}>
-            Lihat semua <Icon name="arrow" size={14} />
+            Lihat Semua Peminjaman <Icon name="arrow" size={14} />
           </button>
         )}
       </div>
@@ -906,7 +916,7 @@ export default function Portal({
                   </td>
                   <td data-label="Aksi">
                     <button className="row-action" onClick={() => setDetail(l)}>
-                      Lihat Detail <Icon name="arrow" size={14} />
+                      Pantau Peminjaman <Icon name="arrow" size={14} />
                     </button>
                   </td>
                 </tr>
@@ -917,10 +927,10 @@ export default function Portal({
       ) : (
         <div className="empty">
           <Icon name="swap" size={28} />
-          <h2>Belum ada transaksi</h2>
-          <p>Tidak ada transaksi pada status ini.</p>
+          <h2>Belum ada peminjaman pada status ini</h2>
+          <p>Cari barang yang tersedia untuk memulai pengajuan baru.</p>
           <Button variant="secondary" onClick={() => navigate("inventory")}>
-            Cari Inventaris
+            Temukan Barang
           </Button>
         </div>
       )}
@@ -1073,10 +1083,10 @@ export default function Portal({
                 <PageTitle
                   eyebrow="KATALOG BARANG"
                   title="Cari Inventaris"
-                  subtitle="Periksa ketersediaan dan detail barang sebelum mengajukan peminjaman."
+                  subtitle="Temukan barang yang tersedia, lalu periksa detailnya sebelum mengajukan peminjaman."
                   actions={
                     <Button icon="qr" onClick={startApplication}>
-                      Scan QR / Ajukan Peminjaman
+                      Mulai Pengajuan
                     </Button>
                   }
                 />
@@ -1092,11 +1102,11 @@ export default function Portal({
                       ? "Riwayat Peminjaman"
                       : "Peminjaman Saya"
                   }
-                  subtitle="Hanya pengajuan dan transaksi milik akun ini yang ditampilkan."
+                  subtitle="Pantau setiap tahap pengajuan, peminjaman, hingga pengembalian barang."
                   actions={
                     page === "loans" ? (
                       <Button icon="plus" onClick={startApplication}>
-                        Ajukan Peminjaman
+                        Buat Pengajuan Baru
                       </Button>
                     ) : undefined
                   }

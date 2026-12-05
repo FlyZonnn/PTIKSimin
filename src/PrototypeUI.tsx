@@ -293,7 +293,7 @@ export function CredentialImport() {
             : ".xlsx atau .xls · maksimal 10 MB"}
         </span>
         <Button variant="secondary" onClick={() => input.current?.click()}>
-          {file ? "Ganti File" : "Pilih File Excel"}
+          {file ? "Pilih File Lain" : "Pilih File untuk Diimpor"}
         </Button>
         <input
           ref={input}
@@ -334,7 +334,7 @@ export function CredentialImport() {
                 setBusy(true)
               }}
             >
-              Proses Impor
+              Impor Pengguna Sekarang
             </Button>
             <Button
               variant="secondary"

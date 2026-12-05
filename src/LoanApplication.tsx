@@ -24,6 +24,13 @@ const steps = [
   "Foto barang",
   "Konfirmasi",
 ]
+const nextStepLabels: Record<number, string> = {
+  2: "Lanjut ke Identitas",
+  3: "Isi Detail Peminjaman",
+  4: "Tambahkan Foto Barang",
+  5: "Tinjau Pengajuan",
+  6: "Kirim Pengajuan Sekarang",
+}
 
 export default function LoanApplication({
   initialItem,
@@ -84,10 +91,10 @@ export default function LoanApplication({
       <PageTitle
         eyebrow="LAYANAN PEMINJAM"
         title="Ajukan Peminjaman"
-        subtitle="Satu alur terarah, dari label inventaris hingga konfirmasi pengajuan."
+        subtitle="Lengkapi setiap langkah agar pengajuan dapat segera ditinjau Admin."
         actions={
           <Button variant="secondary" onClick={onCancel}>
-            Kembali ke Katalog
+            Batalkan dan Kembali
           </Button>
         }
       />
@@ -138,7 +145,7 @@ export default function LoanApplication({
               </div>
               <div className="scan-start-actions">
                 <Button icon="qr" onClick={() => setScanner(true)}>
-                  Scan QR Code
+                  Pilih Label Inventaris
                 </Button>
                 <span>Pilih label inventaris</span>
               </div>
@@ -172,7 +179,7 @@ export default function LoanApplication({
                 icon="qr"
                 onClick={() => setScanner(true)}
               >
-                Scan Barang Lain
+                Pilih Barang Lain
               </Button>
               {!available && (
                 <p className="warning-note">
@@ -261,7 +268,7 @@ export default function LoanApplication({
             <div className="confirmation-summary">
               <div className="checklist">
                 <Icon name="check" />
-                Periksa kembali data sebelum dikirim ke Admin.
+                Pastikan seluruh informasi sudah benar sebelum dikirim ke Admin.
               </div>
               <ItemOverview item={item} />
               <dl className="detail-list">
@@ -308,10 +315,10 @@ export default function LoanApplication({
                 setError("")
               }}
             >
-              Sebelumnya
+              Kembali
             </Button>
             <Button icon={step === 6 ? "check" : "arrow"} onClick={next}>
-              {step === 6 ? "Kirim Pengajuan" : "Lanjutkan"}
+              {nextStepLabels[step]}
             </Button>
           </div>
         )}

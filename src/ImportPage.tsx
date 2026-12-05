@@ -19,7 +19,7 @@ export default function ImportPage() {
             icon="download"
             onClick={downloadImportTemplate}
           >
-            Download Template Excel
+            Unduh Template Excel
           </Button>
         }
       />

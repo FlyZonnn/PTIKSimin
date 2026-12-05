@@ -168,7 +168,7 @@ export default function InventoryManager({
         subtitle="Kelola setiap unit barang, kondisi, lokasi, dan label QR inventaris."
         actions={
           <Button icon="plus" onClick={() => edit()}>
-            Tambah Barang
+            Tambahkan Barang Baru
           </Button>
         }
       />
@@ -290,8 +290,8 @@ export default function InventoryManager({
         ) : (
           <div className="empty">
             <Icon name="search" size={30} />
-            <h2>Barang tidak ditemukan</h2>
-            <p>Ubah kata kunci atau atur ulang filter.</p>
+            <h2>Belum menemukan barang yang dicari</h2>
+            <p>Periksa kata kunci atau tampilkan kembali semua inventaris.</p>
             <Button
               variant="secondary"
               onClick={() => {
@@ -300,7 +300,7 @@ export default function InventoryManager({
                 setCategory("")
               }}
             >
-              Atur Ulang
+              Tampilkan Semua Barang
             </Button>
           </div>
         )}

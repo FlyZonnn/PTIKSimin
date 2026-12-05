@@ -569,7 +569,7 @@ export default function AdminApp({
                   subtitle="Profil peminjam terhubung langsung dengan identitas pengajuan."
                   actions={
                     <Button icon="upload" onClick={() => navigate("import")}>
-                      Import Excel
+                      Impor Data Pengguna
                     </Button>
                   }
                 />
@@ -610,10 +610,10 @@ export default function AdminApp({
                   {matchingUsers.length === 0 && (
                     <div className="empty">
                       <Icon name="search" size={28} />
-                      <h2>Pengguna tidak ditemukan</h2>
-                      <p>Coba nama, email, atau identitas lainnya.</p>
+                      <h2>Belum menemukan pengguna yang dicari</h2>
+                      <p>Periksa nama, email, atau NIM/NIP yang dimasukkan.</p>
                       <Button variant="secondary" onClick={() => setUserSearch("")}>
-                        Atur Ulang Pencarian
+                        Tampilkan Semua Pengguna
                       </Button>
                     </div>
                   )}
@@ -659,7 +659,7 @@ export default function AdminApp({
                     )
                   }
                 >
-                  Unduh Laporan
+                  Siapkan Laporan Inventaris
                 </Button>
               </>
             )}
@@ -682,7 +682,7 @@ export default function AdminApp({
         {modal === "borrow" && (
           <Modal
             title="Catat Peminjaman Baru"
-            subtitle="Pastikan identitas peminjam dan barang sudah sesuai."
+            subtitle="Lengkapi identitas peminjam, barang, dan batas pengembalian."
             onClose={() => setModal(null)}
           >
             <form onSubmit={submitBorrow}>
@@ -744,7 +744,7 @@ export default function AdminApp({
                   Batal
                 </Button>
                 <Button type="submit" icon="check">
-                  Konfirmasi Peminjaman
+                  Catat Peminjaman Sekarang
                 </Button>
               </div>
             </form>
@@ -1109,7 +1109,7 @@ function Transactions({
                         className="row-action"
                         onClick={() => setSelected(request)}
                       >
-                        Cek Detail <Icon name="chevron" size={15} />
+                        Tinjau Transaksi <Icon name="chevron" size={15} />
                       </button>
                     </td>
                   </tr>
@@ -1127,8 +1127,8 @@ function Transactions({
       {visible.length === 0 && (
         <div className="panel empty">
           <Icon name="check" size={28} />
-          <h2>Tidak ada data pada tab ini</h2>
-          <p>Transaksi akan muncul otomatis sesuai tahap prosesnya.</p>
+          <h2>Belum ada transaksi pada tahap ini</h2>
+          <p>Transaksi akan muncul ketika proses peminjaman diperbarui.</p>
         </div>
       )}
       {selected && (

@@ -61,7 +61,7 @@ export default function AdminProfile({
               setEditing(true)
             }}
           >
-            Edit Profil
+            Perbarui Profil
           </Button>
         }
       />

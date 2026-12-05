@@ -92,7 +92,7 @@ export default function FeatureSearch({
           aria-activedescendant={open && matches[activeIndex] ? `${listId}-${activeIndex}` : undefined}
           autoComplete="off"
           enterKeyHint="go"
-          placeholder="Cari fitur…"
+          placeholder="Mau membuka halaman apa?"
           value={query}
           onFocus={() => setOpen(true)}
           onClick={() => setOpen(true)}
@@ -107,7 +107,7 @@ export default function FeatureSearch({
       {open && (
         <div className="feature-search-menu">
           <p className="feature-search-title">
-            {query.trim() ? "Hasil pencarian" : "Buka halaman atau fitur"}
+            {query.trim() ? "Halaman yang sesuai" : "Pilih halaman yang ingin dibuka"}
           </p>
           <ul
             id={listId}
@@ -138,7 +138,8 @@ export default function FeatureSearch({
           </ul>
           {!matches.length && (
             <p className="feature-search-empty" role="status">
-              Fitur tidak ditemukan. Coba nama halaman seperti Inventaris atau Profil.
+              Halaman belum ditemukan. Coba kata kunci seperti Inventaris,
+              Peminjaman, atau Profil.
             </p>
           )}
         </div>
