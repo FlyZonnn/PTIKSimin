@@ -42,6 +42,7 @@ export default function AdminProfile({
         name={adminAccount.name}
         email={adminAccount.email}
         role={role}
+        loginMethod="Email dan kata sandi"
         fields={[
           { label: "Nama lengkap", value: adminAccount.name },
           { label: "Username", value: adminAccount.username },
@@ -49,7 +50,6 @@ export default function AdminProfile({
           { label: "Role / hak akses", value: role },
           { label: "Status akun", value: "Aktif" },
         ]}
-        showSessionState={false}
         onLogout={onLogout}
         actions={
           <Button

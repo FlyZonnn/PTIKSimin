@@ -10,9 +10,9 @@ export default function AccountProfile({
   name,
   email,
   role,
+  loginMethod = "Email dan kata sandi",
   fields,
   note,
-  showSessionState = true,
   actions,
   children,
   onLogout,
@@ -20,13 +20,21 @@ export default function AccountProfile({
   name: string
   email: string
   role: string
+  loginMethod?: string
   fields: ProfileField[]
   note?: string
-  showSessionState?: boolean
   actions?: ReactNode
   children?: ReactNode
   onLogout: () => void
 }) {
+  const initials = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase()
+
   return (
     <>
       <PageTitle
@@ -42,26 +50,31 @@ export default function AccountProfile({
         >
           <div className="profile-cover">
             <span className="profile-cover-label">
-              <Icon name="user" size={17} />
-              Akun PTIK
+              <Icon name="check" size={17} />
+              Akun terverifikasi
             </span>
           </div>
           <div className="account-profile-body">
             <div className="person-avatar">
-              <Icon name="user" size={42} />
+              <strong aria-label={`Inisial ${name}`}>{initials}</strong>
+              <span className="profile-verified-mark" title="Akun terverifikasi">
+                <Icon name="check" size={13} />
+              </span>
             </div>
             <h2>{name}</h2>
             <p>{email}</p>
             <span className="badge badge-dipinjam">{role}</span>
             <div className="profile-separator" />
-            <span className="section-kicker">PTIK INVENTARIS</span>
-            <p>Universitas Negeri Manado</p>
-            {showSessionState && (
-              <span className="profile-session-state">
-                <i />
-                Sesi aktif
-              </span>
-            )}
+            <div className="profile-facts">
+              <div>
+                <span>Status akun</span>
+                <strong><i /> Aktif</strong>
+              </div>
+              <div>
+                <span>Metode masuk</span>
+                <strong>{loginMethod}</strong>
+              </div>
+            </div>
           </div>
         </section>
         <section
@@ -71,7 +84,7 @@ export default function AccountProfile({
           <div className="panel-head">
             <div>
               <h2>Informasi Akun</h2>
-              <p>Data profil yang terhubung dengan sesi Anda.</p>
+              <p>Identitas resmi yang digunakan dalam layanan inventaris.</p>
             </div>
             <span className="profile-section-icon">
               <Icon name="user" size={23} />
@@ -87,6 +100,18 @@ export default function AccountProfile({
               ))}
             </dl>
             {children}
+            <section className="account-security" aria-label="Keamanan akun">
+              <span className="profile-section-icon">
+                <Icon name="check" size={21} />
+              </span>
+              <div>
+                <h3>Keamanan akun</h3>
+                <p>
+                  Email telah terverifikasi. Perubahan identitas utama dikelola
+                  oleh Administrator PTIK.
+                </p>
+              </div>
+            </section>
             {note && (
               <div className="info-note profile-note">
                 <Icon name="check" />
@@ -95,8 +120,8 @@ export default function AccountProfile({
             )}
             <div className="account-logout">
               <div>
-                <h3>Akhiri sesi</h3>
-                <p>Keluar dengan aman dan kembali ke halaman login.</p>
+                <h3>Keluar dari akun</h3>
+                <p>Akhiri akses pada perangkat ini dan kembali ke halaman login.</p>
               </div>
               <Button variant="danger" icon="logout" onClick={onLogout}>
                 Keluar
@@ -118,6 +143,14 @@ export function ProfileTrigger({
   detail: string
   onClick: () => void
 }) {
+  const initials = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase()
+
   return (
     <button
       type="button"
@@ -126,8 +159,8 @@ export function ProfileTrigger({
       title="Profil Saya"
       onClick={onClick}
     >
-      <span className="avatar">
-        <Icon name="user" size={22} />
+      <span className="avatar account-initials" aria-hidden="true">
+        {initials}
       </span>
       <span className="account-trigger-text">
         <strong>{name}</strong>

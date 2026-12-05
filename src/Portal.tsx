@@ -289,7 +289,7 @@ export default function Portal({
       (role === "Admin" ? email !== adminAccount.email : !user)
     ) {
       setLoginError(
-        "Email atau kata sandi tidak sesuai. Periksa kembali kredensial dan jenis akun Anda.",
+        "Email atau kata sandi salah. Silakan periksa kembali dan coba lagi.",
       )
       return
     }
@@ -1124,6 +1124,7 @@ export default function Portal({
                 name={profile.name}
                 email={profile.email}
                 role={`Peminjam · ${profile.kind}`}
+                loginMethod="Google atau email kampus"
                 fields={[
                   { label: "Nama lengkap", value: profile.name },
                   { label: "NIM/NIP", value: profile.nim },
@@ -1134,7 +1135,6 @@ export default function Portal({
                   { label: "Universitas", value: "Universitas Negeri Manado" },
                   { label: "Status akun", value: "Aktif" },
                 ]}
-                showSessionState={false}
                 onLogout={() => setLogoutOpen(true)}
                 actions={
                   <Button
