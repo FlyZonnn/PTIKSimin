@@ -1,0 +1,209 @@
+import type { FormEvent } from "react"
+import { Button, Icon, Modal } from "./App"
+import type { DemoUser } from "./DemoContext"
+import PublicActivityCarousel, {
+  type PublicActivity,
+} from "./PublicActivityCarousel"
+import "./login-modern.css"
+
+type LoginRole = "Admin" | "Peminjam"
+
+export function GoogleLogo() {
+  return (
+    <svg
+      className="google-logo"
+      viewBox="0 0 24 24"
+      role="img"
+      aria-label="Google"
+    >
+      <path fill="#4285F4" d="M21.6 12.23c0-.71-.06-1.4-.18-2.07H12v3.92h5.38a4.6 4.6 0 0 1-2 3.02v2.54h3.24c1.9-1.75 2.98-4.33 2.98-7.41Z" />
+      <path fill="#34A853" d="M12 22c2.7 0 4.98-.9 6.63-2.36l-3.24-2.54c-.9.6-2.05.96-3.39.96-2.61 0-4.82-1.76-5.61-4.13H3.04v2.62A10 10 0 0 0 12 22Z" />
+      <path fill="#FBBC05" d="M6.39 13.93A6.02 6.02 0 0 1 6.07 12c0-.67.11-1.32.32-1.93V7.45H3.04A10 10 0 0 0 2 12c0 1.61.38 3.14 1.04 4.55l3.35-2.62Z" />
+      <path fill="#EA4335" d="M12 5.94c1.47 0 2.79.5 3.82 1.5l2.88-2.88A9.64 9.64 0 0 0 12 2a10 10 0 0 0-8.96 5.45l3.35 2.62C7.18 7.7 9.39 5.94 12 5.94Z" />
+    </svg>
+  )
+}
+
+export default function LoginPage({
+  role,
+  onRoleChange,
+  passwordVisible,
+  onTogglePassword,
+  error,
+  onSubmit,
+  campusLogin,
+  onCampusLoginChange,
+  users,
+  onSelectUser,
+  activity,
+}: {
+  role: LoginRole
+  onRoleChange: (role: LoginRole) => void
+  passwordVisible: boolean
+  onTogglePassword: () => void
+  error: string
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void
+  campusLogin: boolean
+  onCampusLoginChange: (open: boolean) => void
+  users: DemoUser[]
+  onSelectUser: (user: DemoUser) => void
+  activity: PublicActivity[]
+}) {
+  return (
+    <>
+      <main className="login-page modern-login">
+        <section className="modern-login-visual" aria-label="PTIK Inventaris">
+          <img
+            src="/images/ptik-login-hero.webp"
+            alt="Mahasiswa PTIK berkolaborasi menggunakan peralatan teknologi"
+          />
+          <div className="modern-login-overlay" />
+          <header className="modern-login-brand">
+            <span className="modern-login-mark"><Icon name="box" size={24} /></span>
+            <span>
+              <strong>PTIK INVENTARIS</strong>
+              <small>Universitas Negeri Manado</small>
+            </span>
+          </header>
+          <div className="modern-login-message">
+            <span className="modern-login-kicker">SISTEM INVENTARIS TERPADU</span>
+            <h1>Kelola aset kampus dengan lebih tertib dan transparan.</h1>
+            <p>
+              Temukan peralatan, ajukan peminjaman, dan pantau setiap proses
+              dalam satu layanan yang mudah digunakan.
+            </p>
+            <div className="modern-login-benefits" aria-label="Keunggulan layanan">
+              <span><Icon name="check" size={16} /> Data inventaris terpusat</span>
+              <span><Icon name="check" size={16} /> Status transaksi terkini</span>
+            </div>
+          </div>
+          <div className="modern-login-activity">
+            <PublicActivityCarousel entries={activity} />
+          </div>
+        </section>
+
+        <section className="modern-login-access">
+          <div className="modern-login-form-shell">
+            <div className="modern-login-mobile-brand">
+              <span className="modern-login-mark"><Icon name="box" size={22} /></span>
+              <span><strong>PTIK INVENTARIS</strong><small>UNIMA</small></span>
+            </div>
+            <div className="modern-login-heading">
+              <span>Akses akun</span>
+              <h2>Selamat datang kembali</h2>
+              <p>
+                {role === "Admin"
+                  ? "Masuk untuk mengelola inventaris dan memproses pengajuan."
+                  : "Masuk untuk mencari inventaris dan memantau peminjaman Anda."}
+              </p>
+            </div>
+
+            <form onSubmit={onSubmit} className="modern-login-form" noValidate>
+              <fieldset className="modern-role-picker">
+                <legend>Pilih jenis akses</legend>
+                <div>
+                  {(["Peminjam", "Admin"] as const).map((item) => (
+                    <button
+                      type="button"
+                      key={item}
+                      className={role === item ? "selected" : ""}
+                      aria-pressed={role === item}
+                      onClick={() => onRoleChange(item)}
+                    >
+                      <Icon name={item === "Admin" ? "users" : "user"} size={18} />
+                      {item}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              <label>
+                <span>Email institusi</span>
+                <input
+                  name="identity"
+                  type="email"
+                  required
+                  placeholder={role === "Peminjam" ? "nama@unima.ac.id" : "admin@unima.ac.id"}
+                  autoComplete="username"
+                  aria-invalid={!!error}
+                />
+              </label>
+              <label>
+                <span>Kata sandi</span>
+                <div className="modern-password-field">
+                  <input
+                    name="password"
+                    required
+                    type={passwordVisible ? "text" : "password"}
+                    placeholder="Masukkan kata sandi"
+                    autoComplete="current-password"
+                    aria-invalid={!!error}
+                  />
+                  <button type="button" aria-pressed={passwordVisible} onClick={onTogglePassword}>
+                    {passwordVisible ? "Sembunyikan" : "Tampilkan"}
+                  </button>
+                </div>
+              </label>
+              {error && <p className="modern-login-error" role="alert"><Icon name="close" size={16} />{error}</p>}
+              <Button type="submit" icon="arrow">
+                {role === "Admin" ? "Masuk ke Portal Admin" : "Masuk ke Portal Peminjam"}
+              </Button>
+            </form>
+
+            {role === "Peminjam" && (
+              <div className="modern-google-access">
+                <div><span>atau masuk lebih cepat</span></div>
+                <button type="button" onClick={() => onCampusLoginChange(true)}>
+                  <GoogleLogo />
+                  <span>Masuk dengan Google</span>
+                </button>
+              </div>
+            )}
+            <p className="modern-login-support">
+              Mengalami kendala akses? Hubungi Administrator PTIK.
+            </p>
+          </div>
+          <footer>
+            <span>© 2025 PTIK UNIMA</span>
+            <span>Inventaris aman, kegiatan lebih lancar.</span>
+          </footer>
+        </section>
+      </main>
+
+      {campusLogin && (
+        <Modal
+          title="Pilih Akun Google"
+          subtitle="Gunakan akun UNIMA yang telah terdaftar"
+          onClose={() => onCampusLoginChange(false)}
+        >
+          <div className="student-modal-body">
+            <p>Pilih akun yang akan digunakan untuk masuk ke PTIK INVENTARIS.</p>
+            <div className="campus-profiles">
+              {users.map((user) => (
+                <button key={user.email} onClick={() => onSelectUser(user)}>
+                  <span className="avatar">
+                    {user.name.split(" ").map((name) => name[0]).slice(0, 2).join("")}
+                  </span>
+                  <span>
+                    <strong>{user.name}</strong>
+                    <small>{user.email}</small>
+                    <small>{user.kind} · {user.nim}</small>
+                  </span>
+                  <Icon name="arrow" />
+                </button>
+              ))}
+            </div>
+            <p className="info-note">
+              Akun pengguna dikelola oleh Admin melalui menu Data Pengguna dan
+              Import Excel.
+            </p>
+            <div className="modal-actions">
+              <Button variant="secondary" onClick={() => onCampusLoginChange(false)}>
+                Kembali
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </>
+  )
+}

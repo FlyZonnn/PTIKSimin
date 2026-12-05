@@ -25,9 +25,8 @@ import LogoutDialog from "./LogoutDialog"
 import LoanStatusFilter from "./LoanStatusFilter"
 import Pagination, { usePagination } from "./Pagination"
 import ProcessHistory from "./ProcessHistory"
-import PublicActivityCarousel, {
-  type PublicActivity,
-} from "./PublicActivityCarousel"
+import type { PublicActivity } from "./PublicActivityCarousel"
+import LoginPage from "./LoginPage"
 
 const borrowerNavigation: NavigationItem[] = [
   { key: "dashboard", label: "Dashboard", icon: "home", keywords: "dasbor beranda" },
@@ -37,34 +36,6 @@ const borrowerNavigation: NavigationItem[] = [
   { key: "history", label: "Riwayat Peminjaman", icon: "history", keywords: "riwayat transaksi selesai ditolak" },
   { key: "profile", label: "Profil Saya", icon: "user", account: true, keywords: "akun pengaturan" },
 ]
-
-function GoogleLogo() {
-  return (
-    <svg
-      className="google-logo"
-      viewBox="0 0 24 24"
-      role="img"
-      aria-label="Google"
-    >
-      <path
-        fill="#4285F4"
-        d="M21.6 12.23c0-.71-.06-1.4-.18-2.07H12v3.92h5.38a4.6 4.6 0 0 1-2 3.02v2.54h3.24c1.9-1.75 2.98-4.33 2.98-7.41Z"
-      />
-      <path
-        fill="#34A853"
-        d="M12 22c2.7 0 4.98-.9 6.63-2.36l-3.24-2.54c-.9.6-2.05.96-3.39.96-2.61 0-4.82-1.76-5.61-4.13H3.04v2.62A10 10 0 0 0 12 22Z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M6.39 13.93A6.02 6.02 0 0 1 6.07 12c0-.67.11-1.32.32-1.93V7.45H3.04A10 10 0 0 0 2 12c0 1.61.38 3.14 1.04 4.55l3.35-2.62Z"
-      />
-      <path
-        fill="#EA4335"
-        d="M12 5.94c1.47 0 2.79.5 3.82 1.5l2.88-2.88A9.64 9.64 0 0 0 12 2a10 10 0 0 0-8.96 5.45l3.35 2.62C7.18 7.7 9.39 5.94 12 5.94Z"
-      />
-    </svg>
-  )
-}
 
 type Item = typeof inventory[number]
 type Stage = "Menunggu Persetujuan" | "Menunggu Penyerahan" | "Sedang Dipinjam" | "Menunggu Verifikasi Pengembalian" | "Terlambat" | "Selesai" | "Ditolak"
@@ -426,189 +397,27 @@ export default function Portal({
 
   if (!session)
     return (
-      <>
-        <div className="portal login-page">
-          <section className="login-story">
-            <div>
-              <span className="login-eyebrow">SISTEM INVENTARIS BARANG</span>
-              <h1>
-                Inventaris terkelola.
-                <br />
-                Aktivitas lebih terarah.
-              </h1>
-              <p>
-                Temukan peralatan, ajukan peminjaman, dan pantau aktivitas Anda
-                dalam satu tempat.
-              </p>
-              <div className="login-feature">
-                <Icon name="box" />
-                <span>Inventaris terpusat</span>
-              </div>
-              <div className="login-feature">
-                <Icon name="swap" />
-                <span>Pengajuan lebih terarah</span>
-              </div>
-              <div className="login-feature">
-                <Icon name="check" />
-                <span>Status transaksi transparan</span>
-              </div>
-            </div>
-            <PublicActivityCarousel entries={publicBorrowingActivity} />
-          </section>
-          <section className="login-main">
-            <div className="login-card">
-              <span className="section-eyebrow">AKSES PTIK INVENTARIS</span>
-              <h2>
-                {role === "Admin"
-                  ? "Siap mengelola inventaris?"
-                  : "Siap meminjam perlengkapan?"}
-              </h2>
-              <p>
-                {role === "Admin"
-                  ? "Masuk untuk mengelola aset, pengguna, dan persetujuan peminjaman."
-                  : "Masuk untuk mencari barang, mengajukan peminjaman, dan memantau statusnya."}
-              </p>
-              <form onSubmit={login} className="form-grid">
-                <fieldset className="wide role-picker">
-                  <legend>Pilih jenis akses</legend>
-                  {(["Peminjam", "Admin"] as const).map((r) => (
-                    <button
-                      type="button"
-                      key={r}
-                      className={role === r ? "selected" : ""}
-                      onClick={() => {
-                        setRole(r)
-                        setLoginError("")
-                      }}
-                    >
-                      {r}
-                    </button>
-                  ))}
-                </fieldset>
-                <label className="wide">
-                  Email <span>*</span>
-                  <input
-                    name="identity"
-                    type="email"
-                    required
-                    placeholder={
-                      role === "Peminjam"
-                        ? "nama@unima.ac.id"
-                        : "admin@unima.ac.id"
-                    }
-                    autoComplete="username"
-                    aria-invalid={!!loginError}
-                  />
-                </label>
-                <label className="wide">
-                  Kata sandi <span>*</span>
-                  <div className="password-field">
-                    <input
-                      name="password"
-                      required
-                      type={visible ? "text" : "password"}
-                      placeholder="Masukkan kata sandi"
-                      autoComplete="current-password"
-                      aria-invalid={!!loginError}
-                    />
-                    <button
-                      type="button"
-                      aria-pressed={visible}
-                      onClick={() => setVisible(!visible)}
-                    >
-                      {visible ? "Sembunyikan" : "Tampilkan"}
-                    </button>
-                  </div>
-                </label>
-                {loginError && (
-                  <p className="form-error wide" role="alert">
-                    {loginError}
-                  </p>
-                )}
-                <div className="wide">
-                  <Button type="submit" icon="arrow">
-                    {role === "Admin"
-                      ? "Masuk ke Portal Admin"
-                      : "Masuk ke Portal Peminjam"}
-                  </Button>
-                </div>
-              </form>
-              {role === "Peminjam" && (
-                <div className="campus-signin">
-                  <div className="login-divider">
-                    <span>atau</span>
-                  </div>
-                  <button
-                    type="button"
-                    className="google-signin-button"
-                    onClick={() => setCampusLogin(true)}
-                  >
-                    <GoogleLogo />
-                    <span>Masuk dengan Google</span>
-                  </button>
-                  <p>
-                    Gunakan akun Google UNIMA dengan alamat email{" "}
-                    <strong>@unima.ac.id</strong>.
-                  </p>
-                </div>
-              )}
-            </div>
-          </section>
-        </div>
-        <footer className="app-footer">PTIK UNIMA</footer>
-        {campusLogin && (
-          <Modal
-            title="Pilih Akun Google"
-            subtitle="Gunakan akun UNIMA yang telah terdaftar"
-            onClose={() => setCampusLogin(false)}
-          >
-            <div className="student-modal-body">
-              <p>Pilih akun yang akan digunakan untuk masuk ke PTIK INVENTARIS.</p>
-              <div className="campus-profiles">
-                {users.map((user) => (
-                  <button
-                    key={user.email}
-                    onClick={() => {
-                      setProfile(user)
-                      setSession("Peminjam")
-                      setCampusLogin(false)
-                      setLoginError("")
-                    }}
-                  >
-                    <span className="avatar">
-                      {user.name
-                        .split(" ")
-                        .map((n) => n[0])
-                        .slice(0, 2)
-                        .join("")}
-                    </span>
-                    <span>
-                      <strong>{user.name}</strong>
-                      <small>{user.email}</small>
-                      <small>
-                        {user.kind} · {user.nim}
-                      </small>
-                    </span>
-                    <Icon name="arrow" />
-                  </button>
-                ))}
-              </div>
-              <p className="info-note">
-                Akun pengguna dikelola oleh Admin melalui menu Data Pengguna dan
-                Import Excel.
-              </p>
-              <div className="modal-actions">
-                <Button
-                  variant="secondary"
-                  onClick={() => setCampusLogin(false)}
-                >
-                  Batal
-                </Button>
-              </div>
-            </div>
-          </Modal>
-        )}
-      </>
+      <LoginPage
+        role={role}
+        onRoleChange={(nextRole) => {
+          setRole(nextRole)
+          setLoginError("")
+        }}
+        passwordVisible={visible}
+        onTogglePassword={() => setVisible((current) => !current)}
+        error={loginError}
+        onSubmit={login}
+        campusLogin={campusLogin}
+        onCampusLoginChange={setCampusLogin}
+        users={users}
+        onSelectUser={(user) => {
+          setProfile(user)
+          setSession("Peminjam")
+          setCampusLogin(false)
+          setLoginError("")
+        }}
+        activity={publicBorrowingActivity}
+      />
     )
   if (session === "Admin")
     return (
