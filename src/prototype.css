@@ -7,33 +7,13 @@
   --type-nav: 21px;
   --leading-nav: 31px;
   --section-gap: 14px;
-  --app-header-height: 96px;
+  --app-header-height: 0px;
   --sidebar-width: 280px;
   --bottom-navigation-height: 72px;
 }
 
-.app-identity {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: var(--app-header-height);
-  min-height: var(--app-header-height);
-  padding: 14px 24px;
-  color: white;
-  background: var(--navy);
-  border-bottom: 1px solid #304a72;
-}
-.identity-logo { flex: 0 0 48px; height: 48px; display: grid; place-items: center; background: white; color: var(--navy); border-radius: 12px; }
-.app-identity strong, .app-identity span { display: block; }
-.app-identity strong { font-size: 28px; line-height: 37px; letter-spacing: .045em; font-weight: 800; }
-.app-identity > div > span { font-size: 18px; line-height: 27px; letter-spacing: .1em; color: #d0def1; }
-.app-identity .prototype-chip { margin-left: auto; border: 1px solid #4e668b; border-radius: 30px; padding: 6px 12px; font-size: 18px; color: #dce8f9; }
 body:has(.app) { overflow: hidden; height: 100dvh; }
 body:has(.login-page) { min-width: 0; }
-body:has(.app) .app-identity { position: fixed; inset: 0 0 auto; }
 .app { display: block; min-height: 0; height: 100dvh; }
 .app .sidebar { position: fixed; inset: var(--app-header-height) auto 0 0; width: var(--sidebar-width); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 20px 12px 16px 16px; display: flex; z-index: 20; }
 .app .sidebar .brand { padding-inline: 0; gap: 9px; }
@@ -338,11 +318,6 @@ body:has(.modal-backdrop) .app .sidebar { overflow-y: hidden; }
     --type-nav: 19px; --leading-nav: 27px;
     --section-gap: 10px;
   }
-  .app-identity { min-height: 78px; padding: 12px; gap: 10px; }
-  .app-identity strong { font-size: 24px; line-height: 33px; }
-  .app-identity > div > span { font-size: 15px; line-height: 23px; letter-spacing: .045em; }
-  .app-identity .prototype-chip { display: none; }
-  .identity-logo { flex-basis: 42px; height: 42px; }
   .app .sidebar { padding: 8px 10px; }
   .app .sidebar nav button { min-height: 42px; flex: 1 1 145px; padding: 8px; }
   .app .sidebar nav button > svg { width: 16px; height: 16px; }
@@ -576,7 +551,7 @@ body:has(.modal-backdrop) .app .sidebar { overflow-y: hidden; }
   .import-workspace { grid-template-columns: minmax(360px, .75fr) minmax(0, 1.25fr); }
 }
 @media (max-width: 1024px) {
-  :root { --app-header-height: 96px; --sidebar-width: 0px; }
+  :root { --app-header-height: 0px; --sidebar-width: 0px; }
   .app .sidebar { display: none; }
   .app main { inset: var(--app-header-height) 0 0; padding-bottom: calc(var(--bottom-navigation-height) + env(safe-area-inset-bottom, 0px)); }
   .bottom-navigation { position: fixed; inset: auto 0 0; display: block; z-index: 40; min-height: calc(var(--bottom-navigation-height) + env(safe-area-inset-bottom, 0px)); padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px)); background: #fff; border-top: 1px solid #cdd9e9; box-shadow: 0 -3px 14px #132c5110; }
@@ -595,7 +570,7 @@ body:has(.modal-backdrop) .app .sidebar { overflow-y: hidden; }
 }
 @media (max-width: 599px) {
   :root {
-    --app-header-height: 96px;
+    --app-header-height: 0px;
     --type-h1: 35px; --leading-h1: 45px;
     --type-h2: 31px; --leading-h2: 41px;
     --type-h3: 27px; --leading-h3: 37px;
@@ -603,9 +578,6 @@ body:has(.modal-backdrop) .app .sidebar { overflow-y: hidden; }
     --type-small: 20px; --leading-small: 30px;
     --type-button: 21px; --leading-button: 31px;
   }
-  .app-identity { min-height: var(--app-header-height); height: var(--app-header-height); padding-inline: 12px; }
-  .app-identity strong { font-size: 24px; line-height: 33px; letter-spacing: .015em; }
-  .app-identity > div > span { font-size: 15px; line-height: 23px; }
   .app .content { padding: 18px 12px 20px; }
   .app .page-title { margin-bottom: 16px; gap: 12px; }
   .app .topbar { padding: 10px 12px; gap: 8px; }
@@ -702,11 +674,8 @@ body:has(.modal-backdrop) .app .sidebar { overflow-y: hidden; }
 .login-page .public-activity { border-radius: 16px; }
 .activity-list .public-avatar { color: var(--navy); background: #edf2f8; border-radius: 11px; }
 .profile-cover { background: #edf2f8; }
-.app-identity > div { min-width: 0; }
-.app-identity > div > span { letter-spacing: .055em; }
 .app-footer { color: #67768a; }
 @media (max-width: 599px) {
-  .app-identity > div > span { letter-spacing: .02em; }
   .app .table-wrap td .badge { white-space: normal; }
 }
 @media (max-width: 1024px) {

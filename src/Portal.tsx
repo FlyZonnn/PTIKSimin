@@ -12,7 +12,6 @@ import {
 import "./portal.css"
 import { useDemo, demoUsers } from "./DemoContext"
 import {
-  AppIdentity,
   ItemOverview,
   PhotoUpload,
   SearchField,
@@ -428,7 +427,6 @@ export default function Portal({
   if (!session)
     return (
       <>
-        <AppIdentity showLogo={role !== "Admin"} />
         <div className="portal login-page">
           <section className="login-story">
             <div>
@@ -946,7 +944,6 @@ export default function Portal({
 
   return (
     <>
-      <AppIdentity />
       <div className="app portal student-app">
         <AppNavigation
           role="Peminjam"

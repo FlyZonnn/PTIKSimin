@@ -30,23 +30,6 @@ export function SearchField({
   )
 }
 
-export function AppIdentity({ showLogo = true }: { showLogo?: boolean }) {
-  return (
-    <header className="app-identity">
-      {showLogo && (
-        <div className="identity-logo">
-          <Icon name="box" size={27} />
-        </div>
-      )}
-      <div>
-        <strong>PTIK INVENTARIS</strong>
-        <span>UNIVERSITAS NEGERI MANADO</span>
-      </div>
-      <span className="prototype-chip">Sistem Inventaris</span>
-    </header>
-  )
-}
-
 // Pola deterministik untuk presentasi; sengaja bukan QR yang dapat dipindai.
 export function DummyQR({ code }: { code: string }) {
   let seed = 2166136261

@@ -1,6 +1,6 @@
 import { FormEvent, ReactNode, useEffect, useRef, useState } from "react"
 import { useDemo } from "./DemoContext"
-import { AppIdentity, SearchField } from "./PrototypeUI"
+import { SearchField } from "./PrototypeUI"
 import InventoryManager from "./InventoryManager"
 import AppNavigation, { usePageScroll, type NavigationItem } from "./AppNavigation"
 import FeatureSearch from "./FeatureSearch"
@@ -479,7 +479,6 @@ export default function AdminApp({
 
   return (
     <>
-      <AppIdentity />
       <div className="app">
         <AppNavigation
           role="Admin"
