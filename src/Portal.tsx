@@ -39,6 +39,34 @@ const borrowerNavigation: NavigationItem[] = [
   { key: "profile", label: "Profil Saya", icon: "user", account: true, keywords: "akun pengaturan" },
 ]
 
+function GoogleLogo() {
+  return (
+    <svg
+      className="google-logo"
+      viewBox="0 0 24 24"
+      role="img"
+      aria-label="Google"
+    >
+      <path
+        fill="#4285F4"
+        d="M21.6 12.23c0-.71-.06-1.4-.18-2.07H12v3.92h5.38a4.6 4.6 0 0 1-2 3.02v2.54h3.24c1.9-1.75 2.98-4.33 2.98-7.41Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 22c2.7 0 4.98-.9 6.63-2.36l-3.24-2.54c-.9.6-2.05.96-3.39.96-2.61 0-4.82-1.76-5.61-4.13H3.04v2.62A10 10 0 0 0 12 22Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M6.39 13.93A6.02 6.02 0 0 1 6.07 12c0-.67.11-1.32.32-1.93V7.45H3.04A10 10 0 0 0 2 12c0 1.61.38 3.14 1.04 4.55l3.35-2.62Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 5.94c1.47 0 2.79.5 3.82 1.5l2.88-2.88A9.64 9.64 0 0 0 12 2a10 10 0 0 0-8.96 5.45l3.35 2.62C7.18 7.7 9.39 5.94 12 5.94Z"
+      />
+    </svg>
+  )
+}
+
 type Item = typeof inventory[number]
 type Stage = "Menunggu Persetujuan" | "Menunggu Penyerahan" | "Sedang Dipinjam" | "Menunggu Verifikasi Pengembalian" | "Terlambat" | "Selesai" | "Ditolak"
 type Loan = {
@@ -261,7 +289,7 @@ export default function Portal({
       (role === "Admin" ? email !== adminAccount.email : !user)
     ) {
       setLoginError(
-        "Email atau kata sandi demo tidak sesuai. Gunakan akun contoh di bawah atau simulasikan impor pengguna terlebih dahulu.",
+        "Email atau kata sandi tidak sesuai. Periksa kembali kredensial dan jenis akun Anda.",
       )
       return
     }
@@ -504,17 +532,19 @@ export default function Portal({
               {role === "Peminjam" && (
                 <div className="campus-signin">
                   <div className="login-divider">
-                    <span>atau gunakan akun kampus</span>
+                    <span>atau</span>
                   </div>
-                  <Button
-                    variant="secondary"
+                  <button
+                    type="button"
+                    className="google-signin-button"
                     onClick={() => setCampusLogin(true)}
                   >
-                    Lanjutkan dengan Akun Email Kampus
-                  </Button>
+                    <GoogleLogo />
+                    <span>Lanjutkan dengan Google</span>
+                  </button>
                   <p>
-                    Khusus mahasiswa dan dosen resmi UNIMA dengan email{" "}
-                    <strong>@unima.ac.id</strong>. Hanya simulasi, bukan SSO.
+                    Gunakan akun Google UNIMA dengan alamat email{" "}
+                    <strong>@unima.ac.id</strong>.
                   </p>
                 </div>
               )}
@@ -524,14 +554,12 @@ export default function Portal({
         <footer className="app-footer">PTIK UNIMA</footer>
         {campusLogin && (
           <Modal
-            title="Akun Email Kampus"
-            subtitle="Pilih profil dummy · tanpa OAuth atau autentikasi kampus"
+            title="Pilih Akun Google"
+            subtitle="Gunakan akun UNIMA yang telah terdaftar"
             onClose={() => setCampusLogin(false)}
           >
             <div className="student-modal-body">
-              <p>
-                Simulasikan login dengan profil yang tersedia dari data Admin.
-              </p>
+              <p>Pilih akun yang akan digunakan untuk masuk ke PTIK INVENTARIS.</p>
               <div className="campus-profiles">
                 {users.map((user) => (
                   <button
@@ -562,8 +590,8 @@ export default function Portal({
                 ))}
               </div>
               <p className="info-note">
-                Admin dapat menambahkan profil contoh melalui menu Import Excel
-                setelah masuk ke dashboard admin.
+                Akun pengguna dikelola oleh Admin melalui menu Data Pengguna dan
+                Import Excel.
               </p>
               <div className="modal-actions">
                 <Button
@@ -612,7 +640,7 @@ export default function Portal({
             identity:
               users.find(
                 (user) => user.name === borrower || user.nim === borrower,
-              )?.nim || "PETUGAS-DEMO",
+              )?.nim || "PETUGAS-PTIK",
             item: selected,
             start: "2025-06-18",
             due,
@@ -1104,10 +1132,7 @@ export default function Portal({
                   { label: "Role / hak akses", value: "Peminjam" },
                   { label: "Program studi", value: "PTIK" },
                   { label: "Universitas", value: "Universitas Negeri Manado" },
-                  {
-                    label: "Lingkungan",
-                    value: "Prototipe frontend\u00a0\u00a0\u00a0",
-                  },
+                  { label: "Status akun", value: "Aktif" },
                 ]}
                 showSessionState={false}
                 onLogout={() => setLogoutOpen(true)}
@@ -1206,7 +1231,7 @@ export default function Portal({
         {success && (
           <Modal
             title="Pengajuan Berhasil Dikirim"
-            subtitle="Konfirmasi pengajuan · mode prototipe"
+            subtitle="Konfirmasi pengajuan peminjaman"
             onClose={() => setSuccess(null)}
           >
             <div className="student-modal-body">

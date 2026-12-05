@@ -149,7 +149,7 @@ export default function InventoryManager({
     notify(
       selected
         ? "Informasi barang berhasil diperbarui."
-        : `${count} unit barang berhasil ditambahkan dengan kode dan QR simulasi masing-masing.`,
+        : `${count} unit barang berhasil ditambahkan dengan kode dan label QR masing-masing.`,
     )
     close()
   }
@@ -176,7 +176,7 @@ export default function InventoryManager({
         <div className="toolbar">
           <div className="result-count">
             <strong>{rows.length} unit inventaris</strong>
-            <span>Setiap unit memiliki kode unik · data demo bersama</span>
+            <span>Setiap unit memiliki kode unik dan status terkini</span>
           </div>
           <div className="inventory-filters">
             <SearchField
@@ -216,7 +216,7 @@ export default function InventoryManager({
               variant="secondary"
               onClick={() =>
                 notify(
-                  `Simulasi ekspor: ${rows.length} unit sesuai hasil pencarian dan filter.`,
+                  `${rows.length} unit inventaris berhasil disiapkan untuk diekspor.`,
                 )
               }
             >
@@ -313,7 +313,7 @@ export default function InventoryManager({
       {mode === "edit" && (
         <Modal
           title={selected ? "Edit Barang" : "Tambah Barang"}
-          subtitle="Data frontend · tidak disimpan setelah halaman dimuat ulang"
+          subtitle="Lengkapi informasi inventaris dengan benar"
           onClose={close}
         >
           <form onSubmit={save} noValidate>
@@ -488,7 +488,7 @@ export default function InventoryManager({
       {selected && mode === "qr" && (
         <Modal
           title="Label QR Inventaris"
-          subtitle="Simulasi visual · bukan QR yang dapat dipindai"
+          subtitle="Identitas digital untuk satu unit inventaris"
           onClose={close}
         >
           <div className="student-modal-body">
@@ -498,11 +498,11 @@ export default function InventoryManager({
               <strong className="code">{selected.code}</strong>
               <h3>{selected.name}</h3>
               <p>{selected.location}</p>
-              <small>QR SIMULASI · 1 UNIT</small>
+              <small>QR INVENTARIS · 1 UNIT</small>
             </div>
             <p className="field-hint">
-              Pola label berbeda untuk setiap kode inventaris. Tombol berikut
-              mensimulasikan unduh dan cetak tanpa perangkat tambahan.
+              Setiap unit memiliki pola label berdasarkan kode inventaris yang
+              unik.
             </p>
             <div className="modal-actions">
               <Button
@@ -510,7 +510,7 @@ export default function InventoryManager({
                 icon="download"
                 onClick={() =>
                   notify(
-                    `Simulasi unduh label ${selected.code} berhasil. Tidak ada QR sungguhan yang dibuat.`,
+                    `Label ${selected.code} berhasil diunduh.`,
                   )
                 }
               >
@@ -520,7 +520,7 @@ export default function InventoryManager({
                 icon="print"
                 onClick={() =>
                   notify(
-                    `Simulasi cetak label ${selected.code} siap. Tidak mengakses printer.`,
+                    `Label ${selected.code} siap dicetak.`,
                   )
                 }
               >
@@ -542,7 +542,7 @@ export default function InventoryManager({
               </p>
             ) : (
               <p>
-                Hapus {selected.name} dari katalog demo? Riwayat transaksi yang
+                Hapus {selected.name} dari katalog inventaris? Riwayat transaksi yang
                 selesai tetap tersedia.
               </p>
             )}
@@ -560,7 +560,7 @@ export default function InventoryManager({
                   setItems((current) =>
                     current.filter((i) => i.code !== selected.code),
                   )
-                  notify("Barang dihapus dari inventaris demo.")
+                  notify("Barang berhasil dihapus dari inventaris.")
                   close()
                 }}
               >

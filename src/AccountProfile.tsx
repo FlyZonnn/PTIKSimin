@@ -59,7 +59,7 @@ export default function AccountProfile({
             {showSessionState && (
               <span className="profile-session-state">
                 <i />
-                Sesi demo aktif
+                Sesi aktif
               </span>
             )}
           </div>

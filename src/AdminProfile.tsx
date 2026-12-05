@@ -34,7 +34,7 @@ export default function AdminProfile({
       username: username.trim(),
     }))
     setEditing(false)
-    notify("Profil admin berhasil diperbarui pada sesi demo.")
+    notify("Profil admin berhasil diperbarui.")
   }
   return (
     <>
@@ -47,7 +47,7 @@ export default function AdminProfile({
           { label: "Username", value: adminAccount.username },
           { label: "Email", value: adminAccount.email },
           { label: "Role / hak akses", value: role },
-          { label: "Lingkungan", value: "Prototipe frontend · data demo" },
+          { label: "Status akun", value: "Aktif" },
         ]}
         showSessionState={false}
         onLogout={onLogout}
@@ -68,7 +68,7 @@ export default function AdminProfile({
       {editing && (
         <Modal
           title="Edit Profil Admin"
-          subtitle="Perubahan profil demo · tidak mengubah kredensial login"
+          subtitle="Perbarui nama lengkap dan username Admin"
           onClose={() => setEditing(false)}
         >
           <form onSubmit={save} noValidate>

@@ -8,7 +8,7 @@ export const importColumns = [
   },
   {
     name: "Password",
-    description: "Kata sandi contoh untuk akun demo, bukan kredensial asli.",
+    description: "Kata sandi awal pengguna untuk proses aktivasi akun.",
     example: "ptik123",
   },
   {
@@ -23,7 +23,7 @@ export const importColumns = [
   },
   {
     name: "Role",
-    description: "Jenis pengguna: Mahasiswa atau Dosen, sesuai profil demo.",
+    description: "Jenis pengguna: Mahasiswa atau Dosen.",
     example: "Mahasiswa",
   },
 ]

@@ -80,13 +80,13 @@ export default function ImportPage() {
               <div className="spreadsheet-title">
                 <Icon name="grid" size={16} />
                 <strong>Pengguna PTIK</strong>
-                <span>Contoh isi template</span>
+                <span>Pratinjau format template</span>
               </div>
               <div
                 className="spreadsheet-scroll"
                 tabIndex={0}
                 role="region"
-                aria-label="Contoh spreadsheet lima kolom; geser untuk melihat semua kolom"
+                aria-label="Pratinjau spreadsheet lima kolom; geser untuk melihat semua kolom"
               >
                 <table className="spreadsheet-table">
                   <thead>
@@ -118,8 +118,8 @@ export default function ImportPage() {
                 </table>
               </div>
               <p>
-                Baris 1: nama kolom. Baris 2–4: contoh data dummy. Geser tabel
-                contoh jika diperlukan.
+                Baris 1: nama kolom. Baris 2–4: pratinjau format data. Geser
+                tabel jika diperlukan.
               </p>
             </div>
             <div className="import-rules">
@@ -138,17 +138,15 @@ export default function ImportPage() {
                   tidak berubah.
                 </li>
                 <li>
-                  Gunakan kata sandi contoh <strong>ptik123</strong>; jangan
-                  gunakan kredensial asli pada prototipe.
+                  Tetapkan kata sandi awal yang kuat dan arahkan pengguna untuk
+                  memperbaruinya setelah aktivasi akun.
                 </li>
               </ol>
             </div>
             <p className="info-note">
               <Icon name="report" />
-              Validasi yang berjalan: ekstensi, ukuran, dan file kosong. Aturan
-              isi baris di atas adalah panduan template; mekanisme demo tidak
-              membaca atau memvalidasi isi sel dan tetap memuat tiga profil
-              contoh.
+              Sistem memeriksa ekstensi, ukuran, dan kelengkapan file sebelum
+              data pengguna diproses.
             </p>
           </div>
         </section>

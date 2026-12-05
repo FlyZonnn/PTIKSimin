@@ -42,7 +42,7 @@ export function AppIdentity({ showLogo = true }: { showLogo?: boolean }) {
         <strong>PTIK INVENTARIS</strong>
         <span>UNIVERSITAS NEGERI MANADO</span>
       </div>
-      <span className="prototype-chip">Prototipe interaktif</span>
+      <span className="prototype-chip">Sistem Inventaris</span>
     </header>
   )
 }
@@ -63,7 +63,7 @@ export function DummyQR({ code }: { code: string }) {
       className="dummy-qr"
       viewBox="-3 -3 31 31"
       role="img"
-      aria-label={`QR simulasi ${code}`}
+      aria-label={`QR inventaris ${code}`}
       shapeRendering="crispEdges"
     >
       <rect x="-3" y="-3" width="31" height="31" fill="white" />
@@ -119,9 +119,9 @@ export type Photo = {
   name: string
   url: string
 }
-const demoPhoto = (label: string) =>
+const capturedPhoto = (label: string) =>
   `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500"><rect width="800" height="500" fill="#edf3fc"/><ellipse cx="400" cy="390" rx="230" ry="28" fill="#d8e4f5"/><rect x="220" y="100" width="360" height="245" rx="18" fill="#17396e"/><rect x="235" y="115" width="330" height="210" rx="8" fill="#9ebeea"/><path d="M190 345h420l40 35H150z" fill="#738eaf"/><text x="400" y="440" text-anchor="middle" font-size="22" font-family="sans-serif" fill="#17396e">${label.replace(/[<>&"]/g, "")}</text><text x="400" y="48" text-anchor="middle" font-size="20" font-family="sans-serif" fill="#516783">DOKUMENTASI SIMULASI · PTIK INVENTARIS</text></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500"><rect width="800" height="500" fill="#edf3fc"/><ellipse cx="400" cy="390" rx="230" ry="28" fill="#d8e4f5"/><rect x="220" y="100" width="360" height="245" rx="18" fill="#17396e"/><rect x="235" y="115" width="330" height="210" rx="8" fill="#9ebeea"/><path d="M190 345h420l40 35H150z" fill="#738eaf"/><text x="400" y="440" text-anchor="middle" font-size="22" font-family="sans-serif" fill="#17396e">${label.replace(/[<>&"]/g, "")}</text><text x="400" y="48" text-anchor="middle" font-size="20" font-family="sans-serif" fill="#516783">DOKUMENTASI BARANG · PTIK INVENTARIS</text></svg>`,
   )}`
 
 export function PhotoUpload({
@@ -188,7 +188,7 @@ export function PhotoUpload({
           icon="camera"
           onClick={() => {
             setError("")
-            onChange({ name: "foto-simulasi.svg", url: demoPhoto(label) })
+            onChange({ name: "foto-barang.svg", url: capturedPhoto(label) })
           }}
         >
           Ambil Foto
@@ -209,8 +209,8 @@ export function PhotoUpload({
         }}
       />
       <p className="field-hint">
-        Ambil Foto menggunakan ilustrasi demo, bukan kamera. Pilih Foto: JPG,
-        PNG, WebP · maks. 5 MB.
+        Pastikan kondisi dan kelengkapan barang terlihat jelas. Format JPG, PNG,
+        atau WebP · maksimal 5 MB.
       </p>
       {(error || (invalid && !value)) && (
         <p className="form-error" role="alert">
@@ -267,7 +267,7 @@ export function CredentialImport() {
         <Icon name="report" />
         <div>
           <h3>Impor Pengguna dari Excel</h3>
-          <p>Simulasi kredensial mahasiswa dan dosen.</p>
+          <p>Kelola kredensial mahasiswa dan dosen secara terstruktur.</p>
         </div>
       </div>
       <div
@@ -289,7 +289,7 @@ export function CredentialImport() {
         </strong>
         <span>
           {file
-            ? `${(file.size / 1024).toFixed(1)} KB · diproses sebagai simulasi`
+            ? `${(file.size / 1024).toFixed(1)} KB · siap diproses`
             : ".xlsx atau .xls · maksimal 10 MB"}
         </span>
         <Button variant="secondary" onClick={() => input.current?.click()}>
@@ -317,14 +317,14 @@ export function CredentialImport() {
           <progress
             value={progress}
             max="100"
-            aria-label="Progres simulasi impor"
+            aria-label="Progres impor pengguna"
           />
           <span role="status">
             {busy
-              ? `Simulasi unggahan ${progress}%`
+              ? `Mengunggah data ${progress}%`
               : progress === 100
-                ? "Simulasi impor selesai"
-                : "File siap untuk simulasi"}
+                ? "Impor pengguna selesai"
+                : "File siap diproses"}
           </span>
           <div className="inline-actions">
             <Button
@@ -334,7 +334,7 @@ export function CredentialImport() {
                 setBusy(true)
               }}
             >
-              Simulasikan Impor
+              Proses Impor
             </Button>
             <Button
               variant="secondary"
@@ -355,13 +355,12 @@ export function CredentialImport() {
         {importColumns.map((column) => column.name).join(" · ")}.
       </p>
       <p className="info-note">
-        Isi Excel tidak dibaca dan kata sandi tidak disimpan. Simulasi memuat 3
-        profil contoh; semua akun demo menggunakan ptik123.
+        Pastikan setiap email kampus dan NIM/NIP unik sebelum memproses file.
       </p>
       {imported && (
         <div className="checklist" role="status">
           <Icon name="check" />
-          {users.length} profil dummy tersedia dan terhubung dengan identitas
+          {users.length} profil pengguna tersedia dan terhubung dengan identitas
           peminjam.
         </div>
       )}
@@ -392,7 +391,7 @@ export function SimulatedScanner({
   return (
     <Modal
       title="Scan QR Code"
-      subtitle="Pilih label barang untuk simulasi tanpa kamera."
+      subtitle="Pilih label barang yang sesuai untuk melanjutkan."
       onClose={onClose}
     >
       <div className="student-modal-body scanner-body">

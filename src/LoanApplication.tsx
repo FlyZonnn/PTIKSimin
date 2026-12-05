@@ -116,7 +116,7 @@ export default function LoanApplication({
               <p>LANGKAH {step} DARI 6</p>
               <h2>{steps[step - 1]}</h2>
             </div>
-            <span className="badge badge-dipinjam">Simulasi frontend</span>
+            <span className="badge badge-dipinjam">Pengajuan baru</span>
           </div>
         )}
         <div className="application-body">
@@ -140,7 +140,7 @@ export default function LoanApplication({
                 <Button icon="qr" onClick={() => setScanner(true)}>
                   Scan QR Code
                 </Button>
-                <span>Simulasi tanpa kamera</span>
+                <span>Pilih label inventaris</span>
               </div>
             </div>
           )}
@@ -185,7 +185,7 @@ export default function LoanApplication({
             <>
               <div className="checklist">
                 <Icon name="check" />
-                Identitas terisi otomatis dari profil demo yang dikelola Admin.
+                Identitas terisi otomatis dari profil yang dikelola Admin.
               </div>
               <div className="form-grid identity-fields">
                 {[
@@ -201,8 +201,8 @@ export default function LoanApplication({
                 ))}
               </div>
               <p className="field-hint">
-                Data tidak perlu diketik ulang. Tidak terhubung ke sistem
-                akademik UNIMA.
+                Data tidak perlu diketik ulang. Hubungi Admin jika terdapat
+                informasi yang perlu diperbarui.
               </p>
             </>
           )}

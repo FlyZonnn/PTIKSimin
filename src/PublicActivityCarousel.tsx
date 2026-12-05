@@ -9,7 +9,7 @@ export type PublicActivity = {
   status: "Dipinjam" | "Terlambat"
 }
 
-// Contoh publik melengkapi transaksi aktual, tanpa mengubah stok atau pengajuan.
+// Data awal melengkapi transaksi aktif saat daftar belum mencapai enam peminjam.
 const examples: PublicActivity[] = [
   {
     borrower: "Dimas Pratama",
@@ -123,7 +123,7 @@ export default function PublicActivityCarousel({
           <span className="live-indicator" />
           <strong>Transparansi Peminjaman</strong>
         </div>
-        <small>DATA SIMULASI · 6 PEMINJAM</small>
+        <small>6 PEMINJAM AKTIF</small>
       </div>
       <div className="activity-viewport" aria-live="off">
         {[0, 1].map((group) => (

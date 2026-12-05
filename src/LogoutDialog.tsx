@@ -42,8 +42,7 @@ export default function LogoutDialog({
         </div>
         {!compact && (
           <p className="field-hint">
-            Data demo tetap tersedia selama halaman tidak dimuat ulang. Pilih
-            Batal untuk melanjutkan aktivitas Anda.
+            Pilih Batal untuk kembali dan melanjutkan aktivitas Anda.
           </p>
         )}
         <div className="modal-actions">

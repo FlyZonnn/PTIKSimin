@@ -566,7 +566,7 @@ export default function AdminApp({
                 <PageTitle
                   eyebrow="ADMINISTRASI AKUN"
                   title="Data Pengguna"
-                  subtitle="Profil peminjam yang tersedia pada data demo, terhubung dengan identitas pengajuan."
+                  subtitle="Profil peminjam terhubung langsung dengan identitas pengajuan."
                   actions={
                     <Button icon="upload" onClick={() => navigate("import")}>
                       Import Excel
@@ -576,11 +576,11 @@ export default function AdminApp({
                 <section className="panel user-directory">
                   <div className="toolbar">
                     <div className="result-count">
-                      <strong>{users.length} pengguna demo</strong>
+                      <strong>{users.length} pengguna terdaftar</strong>
                       <span>
                         {imported
-                          ? "Profil hasil simulasi impor tersedia"
-                          : "Profil awal prototipe tersedia"}
+                          ? "Data pengguna hasil impor tersedia"
+                          : "Data pengguna aktif tersedia"}
                       </span>
                     </div>
                     <SearchField
@@ -630,7 +630,7 @@ export default function AdminApp({
                 <PageTitle
                   eyebrow="PELAPORAN"
                   title="Laporan Inventaris"
-                  subtitle="Ringkasan data demo yang sama dengan katalog dan transaksi."
+                  subtitle="Ringkasan data terkini dari katalog dan transaksi."
                 />
                 <div className="report-cards">
                   <article className="panel">
@@ -655,11 +655,11 @@ export default function AdminApp({
                   variant="secondary"
                   onClick={() =>
                     setToast(
-                      "Simulasi laporan berhasil disiapkan dari data frontend.",
+                      "Laporan inventaris berhasil disiapkan.",
                     )
                   }
                 >
-                  Unduh Laporan Demo
+                  Unduh Laporan
                 </Button>
               </>
             )}
@@ -728,7 +728,7 @@ export default function AdminApp({
                   Keperluan
                   <textarea
                     name="purpose"
-                    placeholder="Contoh: Dokumentasi kegiatan seminar"
+                    placeholder="Misalnya: Dokumentasi kegiatan seminar"
                   />
                 </label>
               </div>
@@ -760,7 +760,7 @@ export default function AdminApp({
               <strong>
                 {toast.startsWith("Gagal")
                   ? "Periksa Kembali"
-                  : "Simulasi Berhasil"}
+                  : "Berhasil"}
               </strong>
               <p>{toast}</p>
             </div>
