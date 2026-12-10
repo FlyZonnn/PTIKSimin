@@ -266,18 +266,18 @@
   .modern-login-form-shell { margin: 0 auto; }
   .modern-login-mobile-brand { display: flex; }
   .modern-login-activity-inline { display: block; width: 100%; margin-top: 28px; }
-  .modern-login-activity-inline .public-activity { padding: 14px; }
-  .modern-login-activity-inline .public-activity-head { align-items: center; gap: 6px 12px; padding-bottom: 10px; }
-  .modern-login-activity-inline .public-activity-head strong { font-size: 21px; line-height: 1.3; }
-  .modern-login-activity-inline .public-activity-head small { max-width: none; font-size: 13px; line-height: 1.4; text-align: left; }
+  .modern-login .modern-login-activity-inline .public-activity { padding: 14px; }
+  .modern-login .modern-login-activity-inline .public-activity-head { align-items: center; gap: 6px 12px; padding-bottom: 10px; }
+  .modern-login .modern-login-activity-inline .public-activity-head strong { font-size: 21px; line-height: 1.3; }
+  .modern-login .modern-login-activity-inline .public-activity-head small { max-width: none; font-size: 13px; line-height: 1.4; text-align: left; }
   .modern-login-activity-inline .live-indicator { flex: 0 0 7px; }
   .modern-login-activity-inline .activity-list { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 10px 0; }
-  .modern-login-activity-inline .activity-list .public-loan { grid-template-columns: 36px minmax(0, 1fr); gap: 6px 9px; min-height: 0; padding: 10px; }
-  .modern-login-activity-inline .public-avatar { width: 36px; height: 36px; align-self: start; font-size: 16px; }
-  .modern-login-activity-inline .public-loan-main strong { font-size: 16px; line-height: 1.4; }
-  .modern-login-activity-inline .public-loan-main span { font-size: 15px; line-height: 1.45; white-space: normal; overflow-wrap: anywhere; }
-  .modern-login-activity-inline .public-status,
-  .modern-login-activity-inline .public-loan-status small { font-size: 14px; line-height: 1.4; }
+  .modern-login .modern-login-activity-inline .activity-list .public-loan { grid-template-columns: 36px minmax(0, 1fr); gap: 6px 9px; min-height: 0; padding: 10px; }
+  .modern-login .modern-login-activity-inline .public-avatar { width: 36px; height: 36px; align-self: start; font-size: 16px; }
+  .modern-login .modern-login-activity-inline .public-loan-main strong { font-size: 16px; line-height: 1.4; }
+  .modern-login .modern-login-activity-inline .public-loan-main span { font-size: 15px; line-height: 1.45; white-space: normal; overflow-wrap: anywhere; }
+  .modern-login .modern-login-activity-inline .activity-list .public-status,
+  .modern-login .modern-login-activity-inline .public-loan-status small { font-size: 14px; line-height: 1.4; }
 }
 
 @media (width < 768px) {
@@ -288,7 +288,7 @@
   .modern-password-group .modern-recovery-trigger { justify-self: end; }
   .modern-login-activity-inline { margin-top: 22px; }
   .modern-login-activity-inline .activity-list { grid-template-columns: minmax(0, 1fr); }
-  .modern-login-activity-inline .public-activity-head strong { font-size: 19px; }
+  .modern-login .modern-login-activity-inline .public-activity-head strong { font-size: 19px; }
 }
 
 @media (max-width: 480px) {
