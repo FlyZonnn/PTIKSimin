@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Badge, Button, Icon, PageTitle, type InventoryItem } from "./App"
 import { useDemo } from "./DemoContext"
+import { campusDate } from "./loanTimeline"
 import {
   ItemOverview,
   PhotoUpload,
@@ -45,7 +46,8 @@ export default function LoanApplication({
   const [item, setItem] = useState<InventoryItem | null>(initialItem)
   const [step, setStep] = useState(initialItem ? 2 : 1)
   const [scanner, setScanner] = useState(false)
-  const [start, setStart] = useState("2025-06-19")
+  const today = campusDate()
+  const [start, setStart] = useState(today)
   const [due, setDue] = useState("")
   const [purpose, setPurpose] = useState("")
   const [additional, setAdditional] = useState("")
@@ -65,10 +67,10 @@ export default function LoanApplication({
     }
     if (
       step === 4 &&
-      (!start || !due || !purpose.trim() || start < "2025-06-18" || due < start)
+      (!start || !due || !purpose.trim() || start < today || due < start)
     ) {
       setError(
-        "Lengkapi tanggal dan keperluan. Tanggal kembali tidak boleh sebelum tanggal pinjam (minimal 18 Juni 2025).",
+        "Lengkapi tanggal dan keperluan. Pilih tanggal pinjam mulai hari ini dan tanggal kembali yang tidak mendahului tanggal pinjam.",
       )
       return
     }
@@ -89,7 +91,7 @@ export default function LoanApplication({
   return (
     <>
       <PageTitle
-        eyebrow="LAYANAN PEMINJAM"
+        eyebrow="Layanan Peminjam"
         title="Ajukan Peminjaman"
         subtitle="Lengkapi setiap langkah agar pengajuan dapat segera ditinjau Admin."
         actions={
@@ -147,7 +149,6 @@ export default function LoanApplication({
                 <Button icon="qr" onClick={() => setScanner(true)}>
                   Pilih Label Inventaris
                 </Button>
-                <span>Pilih label inventaris</span>
               </div>
             </div>
           )}
@@ -220,7 +221,7 @@ export default function LoanApplication({
                 <input
                   name="loanStart"
                   type="date"
-                  min="2025-06-18"
+                  min={today}
                   value={start}
                   onChange={(e) => setStart(e.target.value)}
                 />

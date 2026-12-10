@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ComponentType } from "react"
+import { useState, type FormEvent, type ComponentType } from "react"
 import {
   Icon,
   Button,
@@ -7,7 +7,6 @@ import {
   PageTitle,
   inventory,
   type AdminRequest,
-  type ProcessEvent,
 } from "./App"
 import "./portal.css"
 import { useDemo, demoUsers } from "./DemoContext"
@@ -27,6 +26,8 @@ import Pagination, { usePagination } from "./Pagination"
 import ProcessHistory from "./ProcessHistory"
 import type { PublicActivity } from "./PublicActivityCarousel"
 import LoginPage from "./LoginPage"
+import NotificationCenter, { type LoanNotice } from "./NotificationCenter"
+import { campusDate, recordTransition, type LoanStatus, type ProcessEvent } from "./loanTimeline"
 
 const borrowerNavigation: NavigationItem[] = [
   { key: "dashboard", label: "Dashboard", icon: "home", keywords: "dasbor beranda" },
@@ -38,11 +39,10 @@ const borrowerNavigation: NavigationItem[] = [
 ]
 
 type Item = typeof inventory[number]
-type Stage = "Menunggu Persetujuan" | "Menunggu Penyerahan" | "Sedang Dipinjam" | "Menunggu Verifikasi Pengembalian" | "Terlambat" | "Selesai" | "Ditolak"
 type Loan = {
   id: string
   item: Item
-  status: Stage
+  status: LoanStatus
   submitted: string
   start: string
   due: string
@@ -158,7 +158,7 @@ const date = (value?: string) =>
         year: "numeric",
       })
     : "Belum ditentukan"
-function StageBadge({ status }: { status: Stage }) {
+function StageBadge({ status }: { status: LoanStatus }) {
   const color =
     status === "Selesai"
       ? "tersedia"
@@ -175,13 +175,53 @@ function StageBadge({ status }: { status: Stage }) {
   )
 }
 
+function borrowerNotices(loans: Loan[], today: string): LoanNotice[] {
+  const notices: LoanNotice[] = []
+  for (const loan of loans) {
+    const subject = `${loan.item.name} · ${loan.id}`
+    for (const [index, event] of (loan.history ?? []).entries()) {
+      const id = `borrower:${loan.id}:${index}`
+      if (event.phase === "Keputusan pengajuan") {
+        notices.push({
+          id, loanId: loan.id, title: event.title || event.phase,
+          description: event.title === "Pengajuan disetujui"
+            ? `${subject}. Hubungi petugas untuk penyerahan barang.`
+            : subject,
+          icon: event.title === "Pengajuan ditolak" ? "close" : "check", time: event.time,
+        })
+      } else if (
+        event.phase === "Penyerahan barang" ||
+        event.phase === "Pengajuan pengembalian" ||
+        (event.phase === "Pemeriksaan kondisi" && event.title === "Pengembalian perlu diperbaiki") ||
+        (event.phase === "Peminjaman selesai" && event.time)
+      ) {
+        if (!event.title && event.phase !== "Peminjaman selesai") continue
+        notices.push({ id, loanId: loan.id, title: event.title || event.phase, description: subject, icon: "return", time: event.time })
+      }
+    }
+    if (loan.status === "Sedang Dipinjam" || loan.status === "Terlambat") {
+      const overdue = loan.status === "Terlambat" || loan.due < today
+      notices.push({
+        id: `borrower:${loan.id}:due:${loan.due}:${overdue}`,
+        loanId: loan.id,
+        title: overdue ? "Batas pengembalian telah lewat" : "Ingat jadwal pengembalian",
+        description: `${subject} · Batas ${date(loan.due)}`,
+        icon: "return",
+      })
+    }
+  }
+  return notices.sort((a, b) => (b.time || "").localeCompare(a.time || ""))
+}
+
 export default function Portal({
   Admin,
 }: {
   Admin: ComponentType<{
     onLogout: () => void
     pendingRequests?: AdminRequest[]
-    onUpdateRequest?: (id: string, status: string, note?: string) => void
+    onUpdateRequest?: (id: string, status: LoanStatus, note?: string) => void
+    readNotices: ReadonlySet<string>
+    onReadNotices: (ids: string[]) => void
     onCreateRequest?: (
       borrower: string,
       code: string,
@@ -213,11 +253,15 @@ export default function Portal({
   const [tab, setTab] = useState("Semua")
   const [item, setItem] = useState<Item | null>(null)
   const [loans, setLoans] = useState<Loan[]>(() =>
-    initialLoans.map((loan) => ({
+    initialLoans.map<Loan>((loan) => ({
       borrower: demoUsers[0].name,
       identity: demoUsers[0].nim,
-      history: [{ status: loan.status, note: loan.note, time: loan.submitted }],
       ...loan,
+      history: [
+        { phase: "Pengajuan dikirim", time: loan.submitted },
+        ...(loan.handover ? [{ phase: "Penyerahan barang" as const, time: loan.handover }] : []),
+        ...(loan.returned ? [{ phase: "Pengajuan pengembalian" as const, title: "Barang dikembalikan", time: loan.returned }] : []),
+      ],
     })),
   )
   const [detail, setDetail] = useState<Loan | null>(null)
@@ -227,18 +271,14 @@ export default function Portal({
   const [returnCondition, setReturnCondition] = useState("Baik")
   const [returnNote, setReturnNote] = useState("")
   const [returnPhoto, setReturnPhoto] = useState<Photo | null>(null)
-
-  useEffect(() => {
-    setLoans((current) =>
-      current.some((loan) => loan.id === nadiaOverdueLoan.id)
-        ? current
-        : [nadiaOverdueLoan, ...current],
-    )
-  }, [])
+  const [readNotices, setReadNotices] = useState<ReadonlySet<string>>(() => new Set())
+  const markNoticesRead = (ids: string[]) => setReadNotices((current) => new Set([...current, ...ids]))
   const navigate = (target: string) => {
     setPage(target)
     setTab("Semua")
     setInventoryQuery("")
+    setCategory("")
+    setStatus("")
   }
   usePageScroll(page)
   const logout = () => {
@@ -268,11 +308,12 @@ export default function Portal({
     setSession(role)
   }
   function apply(data: ApplicationData) {
+    const time = new Date().toISOString()
     const loan: Loan = {
-      id: `AJU-2025-${String(129 + loans.length).padStart(5, "0")}`,
+      id: `AJU-${campusDate(time).slice(0, 4)}-${String(129 + loans.length).padStart(5, "0")}`,
       item: data.item,
       status: "Menunggu Persetujuan",
-      submitted: "2025-06-18",
+      submitted: campusDate(time),
       start: data.start,
       due: data.due,
       purpose: data.purpose,
@@ -284,13 +325,7 @@ export default function Portal({
       }Menunggu persetujuan admin.`,
       photoName: data.photo.name,
       photoUrl: data.photo.url,
-      history: [
-        {
-          status: "Menunggu Persetujuan",
-          note: "Pengajuan dikirim peminjam beserta dokumentasi foto.",
-          time: "2025-06-18",
-        },
-      ],
+      history: recordTransition("Menunggu Persetujuan", time, "Pengajuan dikirim peminjam beserta dokumentasi foto."),
     }
     setLoans((current) => [loan, ...current])
     setItems((current) =>
@@ -308,6 +343,7 @@ export default function Portal({
       setFormError("Pilih kondisi, isi keterangan, dan unggah foto barang.")
       return
     }
+    const time = new Date().toISOString()
     setLoans((current) =>
       current.map((loan) =>
         loan.id === returning.id
@@ -320,11 +356,7 @@ export default function Portal({
               returnPhotoUrl: returnPhoto.url,
               history: [
                 ...(loan.history || []),
-                {
-                  status: "Menunggu Verifikasi Pengembalian",
-                  note: returnNote,
-                  time: "2025-06-18",
-                },
+                ...recordTransition("Menunggu Verifikasi Pengembalian", time, returnNote),
               ],
               note: "Pengembalian telah diajukan dan menunggu verifikasi admin.",
             }
@@ -343,7 +375,17 @@ export default function Portal({
   }
 
   const myLoans = loans.filter((loan) => loan.identity === profile.nim)
+  const today = campusDate()
+  const returnReminder = myLoans
+    .filter((loan) => loan.status === "Sedang Dipinjam" || loan.status === "Terlambat")
+    .sort((a, b) => a.due.localeCompare(b.due))[0]
   const search = inventoryQuery.trim().toLowerCase()
+  const hasInventoryFilters = Boolean(inventoryQuery || category || status)
+  const resetInventoryFilters = () => {
+    setInventoryQuery("")
+    setCategory("")
+    setStatus("")
+  }
   const isInventoryPage = page === "inventory"
   const rows =
     session !== "Peminjam"
@@ -423,6 +465,8 @@ export default function Portal({
     return (
       <Admin
         onLogout={logout}
+        readNotices={readNotices}
+        onReadNotices={markNoticesRead}
         pendingRequests={loans.map((loan) => ({
           id: loan.id,
           borrower: loan.borrower || profile.name,
@@ -447,27 +491,23 @@ export default function Portal({
         onCreateRequest={(borrower, code, due, purpose) => {
           const selected = inventory.find((item) => item.code === code)
           if (!selected) return
+          const time = new Date().toISOString()
+          const today = campusDate(time)
           const loan: Loan = {
-            id: `AJU-2025-${String(129 + loans.length).padStart(5, "0")}`,
+            id: `AJU-${today.slice(0, 4)}-${String(129 + loans.length).padStart(5, "0")}`,
             borrower,
             identity:
               users.find(
                 (user) => user.name === borrower || user.nim === borrower,
               )?.nim || "PETUGAS-PTIK",
             item: selected,
-            start: "2025-06-18",
+            start: today,
             due,
-            submitted: "2025-06-18",
+            submitted: today,
             status: "Menunggu Persetujuan",
             purpose,
             note: "Dicatat oleh petugas; menunggu persetujuan dan penyerahan.",
-            history: [
-              {
-                status: "Menunggu Persetujuan",
-                note: "Dicatat petugas.",
-                time: "2025-06-18",
-              },
-            ],
+            history: recordTransition("Menunggu Persetujuan", time, "Dicatat oleh petugas."),
           }
           setLoans((current) => [loan, ...current])
           setItems((current) =>
@@ -479,10 +519,12 @@ export default function Portal({
         onUpdateRequest={(id, nextStatus, note) => {
           const target = loans.find((loan) => loan.id === id)
           if (!target) return
+          const time = new Date().toISOString()
+          const today = campusDate(time)
           const actualStatus =
             nextStatus === "Sedang Dipinjam" &&
             target.status === "Menunggu Verifikasi Pengembalian" &&
-            target.due < "2025-06-18"
+            target.due < today
               ? "Terlambat"
               : nextStatus
           setLoans((current) =>
@@ -490,21 +532,17 @@ export default function Portal({
               loan.id === id
                 ? {
                     ...loan,
-                    status: actualStatus as Stage,
+                    status: actualStatus,
                     note: note || loan.note,
                     handover:
-                      nextStatus === "Sedang Dipinjam"
-                        ? loan.handover || "2025-06-18"
+                      nextStatus === "Sedang Dipinjam" && loan.status === "Menunggu Penyerahan"
+                        ? today
                         : loan.handover,
                     returned:
-                      nextStatus === "Selesai" ? "2025-06-18" : loan.returned,
+                      nextStatus === "Selesai" ? today : loan.returned,
                     history: [
                       ...(loan.history || []),
-                      {
-                        status: actualStatus,
-                        note: note || "Diperbarui admin",
-                        time: "2025-06-18",
-                      },
+                      ...recordTransition(actualStatus, time, note || "Diperbarui Admin.", loan.status),
                     ],
                   }
                 : loan,
@@ -551,11 +589,11 @@ export default function Portal({
     setFormError("")
   }
   const inventoryTable = (
-    <section className="panel">
+    <section className="panel" aria-label="Inventaris PTIK">
       <div className="toolbar">
         <div className="result-count">
           <strong>Inventaris PTIK</strong>
-          <span>{rows.length} barang ditemukan · status terkini</span>
+          <span role="status">{rows.length} barang ditemukan</span>
         </div>
         {isInventoryPage ? (
           <div className="student-filters">
@@ -592,6 +630,10 @@ export default function Portal({
                 <option key={s}>{s}</option>
               ))}
             </select>
+            <button type="button" className="catalog-reset" aria-disabled={!hasInventoryFilters}
+              onClick={() => hasInventoryFilters && resetInventoryFilters()}>
+              Atur Ulang Filter
+            </button>
           </div>
         ) : (
           <button className="link-btn" onClick={() => navigate("inventory")}>
@@ -644,25 +686,9 @@ export default function Portal({
       ) : (
         <div className="empty">
           <Icon name="search" size={28} />
-                  <h2>
-                    {isInventoryPage
-                      ? "Belum menemukan barang yang dicari"
-                      : "Inventaris belum tersedia"}
-                  </h2>
-          {isInventoryPage && (
-            <>
-              <p>Periksa kata kunci atau tampilkan kembali semua inventaris.</p>
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setInventoryQuery("")
-                  setCategory("")
-                  setStatus("")
-                }}
-              >
-                Tampilkan Semua Barang
-              </Button>
-            </>
+          <h2>{isInventoryPage && hasInventoryFilters ? "Tidak ada barang yang cocok" : "Inventaris belum tersedia"}</h2>
+          {isInventoryPage && hasInventoryFilters && (
+            <p>Coba kata kunci lain atau pilih Atur Ulang Filter untuk melihat semua barang.</p>
           )}
         </div>
       )}
@@ -773,14 +799,17 @@ export default function Portal({
                 else navigate(key)
               }}
             />
-            <button
-              className="icon-btn notification"
-              aria-label="Lihat status pengajuan"
-              onClick={() => navigate("loans")}
-            >
-              <Icon name="bell" />
-              <i />
-            </button>
+            <NotificationCenter
+              items={borrowerNotices(myLoans, today)}
+              read={readNotices}
+              onRead={markNoticesRead}
+              onOpen={(id) => {
+                const loan = myLoans.find((entry) => entry.id === id)
+                if (!loan) return
+                navigate(loan.status === "Selesai" || loan.status === "Ditolak" ? "history" : "loans")
+                setDetail(loan)
+              }}
+            />
             <ProfileTrigger
               name={profile.name}
               detail={profile.nim}
@@ -791,7 +820,7 @@ export default function Portal({
             {page === "dashboard" && (
               <>
                 <PageTitle
-                  eyebrow="RABU, 18 JUNI 2025"
+                  eyebrow="Portal Peminjam"
                   title={`Selamat datang, ${profile.name.split(" ")[0]}`}
                   subtitle="Temukan barang yang Anda butuhkan dan pantau peminjaman Anda."
                   actions={
@@ -854,25 +883,18 @@ export default function Portal({
                     </article>
                   ))}
                 </section>
-                {myLoans.some(
-                  (l) =>
-                    l.id === "TRX-2025-00845" &&
-                    ["Sedang Dipinjam", "Terlambat"].includes(l.status),
-                ) && (
+                {returnReminder && (
                   <div className="student-reminder">
                     <Icon name="return" />
                     <div>
-                      <strong>Pengembalian berikutnya: 20 Juni 2025</strong>
+                      <strong>{returnReminder.due < today ? "Batas pengembalian terlewati" : "Batas pengembalian"}: {date(returnReminder.due)}</strong>
                       <p>
-                        MacBook Pro 14” M2 · Serahkan langsung ke petugas Lab
-                        Multimedia.
+                        {returnReminder.item.name} · Koordinasikan penyerahan dengan petugas di {returnReminder.item.location}.
                       </p>
                     </div>
                     <button
                       className="link-btn"
-                      onClick={() =>
-                        setDetail(loans.find((l) => l.id === "TRX-2025-00845")!)
-                      }
+                      onClick={() => setDetail(returnReminder)}
                     >
                       Lihat transaksi <Icon name="arrow" size={14} />
                     </button>
@@ -928,12 +950,14 @@ export default function Portal({
               </>
             )}
             {page === "apply" && (
-              <LoanApplication
-                key={applicationItem?.code || "scan"}
-                initialItem={applicationItem}
-                onSubmit={apply}
-                onCancel={() => navigate("inventory")}
-              />
+              <div className="borrower-application">
+                <LoanApplication
+                  key={applicationItem?.code || "scan"}
+                  initialItem={applicationItem}
+                  onSubmit={apply}
+                  onCancel={() => navigate("inventory")}
+                />
+              </div>
             )}
             {page === "profile" && (
               <AccountProfile
@@ -1123,7 +1147,7 @@ export default function Portal({
                   <dd>{date(detail.due)}</dd>
                 </div>
                 <div>
-                  <dt>Pengembalian aktual</dt>
+                  <dt>Pengembalian tercatat</dt>
                   <dd>
                     {detail.returned
                       ? date(detail.returned)
@@ -1134,8 +1158,8 @@ export default function Portal({
               <div className="info-note">{detail.note}</div>
               <ProcessHistory
                 key={detail.id}
+                status={detail.status}
                 events={detail.history}
-                formatTime={date}
               />
               <div className="evidence-grid">
                 {detail.photoUrl && (

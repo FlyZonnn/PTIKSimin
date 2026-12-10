@@ -1,4 +1,4 @@
-import type { FormEvent } from "react"
+import { useState, type FormEvent } from "react"
 import { Button, Icon, Modal } from "./App"
 import type { DemoUser } from "./DemoContext"
 import PublicActivityCarousel, {
@@ -49,6 +49,9 @@ export default function LoginPage({
   onSelectUser: (user: DemoUser) => void
   activity: PublicActivity[]
 }) {
+  const [recoveryOpen, setRecoveryOpen] = useState(false)
+  const [recoveryChecked, setRecoveryChecked] = useState(false)
+
   return (
     <>
       <main className="login-page modern-login">
@@ -67,7 +70,7 @@ export default function LoginPage({
           </header>
           <div className="modern-login-message">
             <span className="modern-login-kicker">SISTEM INVENTARIS TERPADU</span>
-            <h1>Kelola aset kampus dengan lebih tertib dan transparan.</h1>
+            <p className="modern-login-headline">Kelola aset kampus dengan lebih tertib dan transparan.</p>
             <p>
               Temukan peralatan, ajukan peminjaman, dan pantau setiap proses
               dalam satu layanan yang mudah digunakan.
@@ -90,7 +93,7 @@ export default function LoginPage({
             </div>
             <div className="modern-login-heading">
               <span>Akses akun</span>
-              <h2>Selamat datang kembali</h2>
+              <h1>Selamat datang kembali</h1>
               <p>
                 {role === "Admin"
                   ? "Masuk untuk mengelola inventaris dan memproses pengajuan."
@@ -125,25 +128,36 @@ export default function LoginPage({
                   placeholder={role === "Peminjam" ? "nama@unima.ac.id" : "admin@unima.ac.id"}
                   autoComplete="username"
                   aria-invalid={!!error}
+                  aria-describedby={error ? "login-error" : undefined}
                 />
               </label>
-              <label>
-                <span>Kata sandi</span>
+              <div className="modern-password-group">
+                <div className="modern-password-label">
+                  <label htmlFor="login-password">Kata sandi</label>
+                  <button type="button" className="modern-recovery-trigger" onClick={() => {
+                    setRecoveryChecked(false)
+                    setRecoveryOpen(true)
+                  }}>
+                    Lupa kata sandi?
+                  </button>
+                </div>
                 <div className="modern-password-field">
                   <input
+                    id="login-password"
                     name="password"
                     required
                     type={passwordVisible ? "text" : "password"}
                     placeholder="Masukkan kata sandi"
                     autoComplete="current-password"
                     aria-invalid={!!error}
+                    aria-describedby={error ? "login-error" : undefined}
                   />
                   <button type="button" aria-pressed={passwordVisible} onClick={onTogglePassword}>
                     {passwordVisible ? "Sembunyikan" : "Tampilkan"}
                   </button>
                 </div>
-              </label>
-              {error && <p className="modern-login-error" role="alert"><Icon name="close" size={16} />{error}</p>}
+              </div>
+              {error && <p id="login-error" className="modern-login-error" role="alert"><Icon name="close" size={16} />{error}</p>}
               <Button type="submit" icon="arrow">
                 {role === "Admin" ? "Masuk ke Portal Admin" : "Masuk ke Portal Peminjam"}
               </Button>
@@ -168,6 +182,38 @@ export default function LoginPage({
           </footer>
         </section>
       </main>
+
+      {recoveryOpen && (
+        <Modal title="Lupa kata sandi?" subtitle="Bantuan akses akun PTIK Inventaris" onClose={() => setRecoveryOpen(false)}>
+          <form className="password-recovery-form" onSubmit={(event) => {
+            event.preventDefault()
+            setRecoveryChecked(true)
+          }}>
+            <p id="recovery-help">
+              Masukkan email institusi yang Anda gunakan untuk masuk. Layanan ini tidak mengirim tautan pemulihan.
+            </p>
+            <div className="form-grid">
+              <label className="wide">
+                Email institusi
+                <input type="email" name="recoveryEmail" autoComplete="email" required
+                  placeholder="nama@unima.ac.id" aria-describedby="recovery-help"
+                  onChange={() => setRecoveryChecked(false)} />
+              </label>
+            </div>
+            <div role="status">
+              {recoveryChecked && (
+                <p className="info-note">
+                  Format email sudah benar. Tidak ada email yang dikirim dan kata sandi tidak berubah. Hubungi Administrator PTIK untuk memulihkan akses.
+                </p>
+              )}
+            </div>
+            <div className="modal-actions">
+              <Button variant="secondary" onClick={() => setRecoveryOpen(false)}>Kembali ke Login</Button>
+              <Button type="submit" icon="arrow">Lihat Langkah Pemulihan</Button>
+            </div>
+          </form>
+        </Modal>
+      )}
 
       {campusLogin && (
         <Modal

@@ -52,6 +52,12 @@ export default function InventoryManager({
   const [photo, setPhoto] = useState<Photo | null>(null)
   const [error, setError] = useState("")
   const search = query.trim().toLowerCase()
+  const hasFilters = Boolean(query || status || category)
+  const resetFilters = () => {
+    setQuery("")
+    setStatus("")
+    setCategory("")
+  }
   const rows = items.filter(
     (item) =>
       `${item.name} ${item.code} ${item.brand}`
@@ -175,7 +181,7 @@ export default function InventoryManager({
       <section className="panel">
         <div className="toolbar">
           <div className="result-count">
-            <strong>{rows.length} unit inventaris</strong>
+            <strong role="status">{rows.length} unit inventaris</strong>
             <span>Setiap unit memiliki kode unik dan status terkini</span>
           </div>
           <div className="inventory-filters">
@@ -212,6 +218,10 @@ export default function InventoryManager({
                 <option key={s}>{s}</option>
               ))}
             </select>
+            <button type="button" className="catalog-reset" aria-disabled={!hasFilters}
+              onClick={() => hasFilters && resetFilters()}>
+              Atur Ulang Filter
+            </button>
             <Button
               variant="secondary"
               onClick={() =>
@@ -290,18 +300,8 @@ export default function InventoryManager({
         ) : (
           <div className="empty">
             <Icon name="search" size={30} />
-            <h2>Belum menemukan barang yang dicari</h2>
-            <p>Periksa kata kunci atau tampilkan kembali semua inventaris.</p>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setQuery("")
-                setStatus("")
-                setCategory("")
-              }}
-            >
-              Tampilkan Semua Barang
-            </Button>
+            <h2>{hasFilters ? "Tidak ada barang yang cocok" : "Inventaris belum tersedia"}</h2>
+            {hasFilters && <p>Coba kata kunci lain atau pilih Atur Ulang Filter untuk melihat semua barang.</p>}
           </div>
         )}
         <Pagination

@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react"
-import { Button, Icon, Modal, type IconName } from "./App"
+import { useEffect, useId } from "react"
+import { Icon, type IconName } from "./App"
+import useDismissiblePopup from "./useDismissiblePopup"
 
 export type NavigationItem = {
   key: string
@@ -25,7 +26,8 @@ export default function AppNavigation({
   onNavigate: (key: string) => void
   onLogout: () => void
 }) {
-  const [moreOpen, setMoreOpen] = useState(false)
+  const { open: moreOpen, setOpen: setMoreOpen, anchor, trigger } = useDismissiblePopup()
+  const moreId = useId()
   const primary = primaryKeys
     .map((key) => entries.find((entry) => entry.key === key)!)
     .filter(Boolean)
@@ -97,54 +99,48 @@ export default function AppNavigation({
               {!!entry.count && <span className="bottom-dot" />}
             </button>
           ))}
-          <button
-            type="button"
-            className={!primaryKeys.includes(active) ? "active" : ""}
-            aria-current={!primaryKeys.includes(active) ? "page" : undefined}
-            aria-label="Menu lainnya"
-            title="Menu lainnya"
-            aria-haspopup="dialog"
-            aria-expanded={moreOpen}
-            onClick={() => setMoreOpen(true)}
-          >
-            <Icon name="more" size={24} />
-          </button>
+          <div className="more-anchor" ref={anchor}>
+            <button
+              ref={trigger}
+              type="button"
+              className={!primaryKeys.includes(active) ? "active" : ""}
+              aria-label="Menu lainnya"
+              title="Menu lainnya"
+              aria-expanded={moreOpen}
+              aria-controls={moreOpen ? moreId : undefined}
+              onClick={() => setMoreOpen(!moreOpen)}
+            >
+              <Icon name="more" size={24} />
+            </button>
+            {moreOpen && (
+              <div className="more-menu anchored-panel" id={moreId} role="group" aria-label="Menu lainnya">
+                <strong className="more-menu-label">Menu lainnya</strong>
+                {secondary.map((entry) => (
+                  <button
+                    key={entry.key}
+                    type="button"
+                    aria-current={active === entry.key ? "page" : undefined}
+                    onClick={() => {
+                      trigger.current?.focus()
+                      go(entry.key)
+                    }}
+                  >
+                    <Icon name={entry.icon} size={18} />
+                    <span>{entry.label}</span>
+                  </button>
+                ))}
+                <button type="button" className="danger-text" onClick={() => {
+                  trigger.current?.focus()
+                  exit()
+                }}>
+                  <Icon name="logout" size={18} />
+                  <span>Keluar</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </nav>
-      {moreOpen && (
-        <Modal
-          title="Menu Lainnya"
-          subtitle={`Portal ${role} · navigasi dan akun`}
-          onClose={() => setMoreOpen(false)}
-        >
-          <div className="student-modal-body">
-            <div className="more-menu">
-              {secondary.map((entry) => (
-                <button
-                  key={entry.key}
-                  aria-current={active === entry.key ? "page" : undefined}
-                  className={active === entry.key ? "active" : ""}
-                  onClick={() => go(entry.key)}
-                >
-                  <Icon name={entry.icon} size={22} />
-                  <span>{entry.label}</span>
-                  <Icon name="chevron" />
-                </button>
-              ))}
-              <button className="danger-text" onClick={exit}>
-                <Icon name="logout" size={22} />
-                <span>Keluar</span>
-                <Icon name="chevron" />
-              </button>
-            </div>
-            <div className="modal-actions">
-              <Button variant="secondary" onClick={() => setMoreOpen(false)}>
-                Tutup
-              </Button>
-            </div>
-          </div>
-        </Modal>
-      )}
     </>
   )
 }

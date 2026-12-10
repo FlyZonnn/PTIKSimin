@@ -10,16 +10,13 @@ import { ProfileTrigger } from "./AccountProfile"
 import LogoutDialog from "./LogoutDialog"
 import Pagination, { usePagination } from "./Pagination"
 import ProcessHistory from "./ProcessHistory"
+import NotificationCenter, { type LoanNotice } from "./NotificationCenter"
+import { campusDate, type LoanStatus, type ProcessEvent } from "./loanTimeline"
 
 type Page = "dashboard" | "inventory" | "transactions" | "users" | "reports" | "import" | "profile"
 type TransactionTab = "active" | "verify" | "history"
 export type Status = "Tersedia" | "Dipinjam" | "Terlambat" | "Rusak" | "Hilang" | "Dipesan"
 export type IconName = "grid" | "box" | "swap" | "report" | "search" | "bell" | "plus" | "arrow" | "check" | "close" | "return" | "chevron" | "camera" | "qr" | "upload" | "download" | "print" | "user" | "users" | "logout" | "more" | "home" | "history" | "list"
-export type ProcessEvent = {
-  status: string
-  note: string
-  time: string
-}
 export type AdminRequest = {
   id: string
   borrower: string
@@ -29,7 +26,7 @@ export type AdminRequest = {
   start: string
   due: string
   purpose: string
-  status: string
+  status: LoanStatus
   photoName?: string
   photoUrl?: string
   returnCondition?: string
@@ -381,21 +378,26 @@ export default function AdminApp({
   pendingRequests = [],
   onUpdateRequest,
   onCreateRequest,
+  readNotices,
+  onReadNotices,
 }: {
   onLogout: () => void
   pendingRequests?: AdminRequest[]
-  onUpdateRequest?: (id: string, status: string, note?: string) => void
+  onUpdateRequest?: (id: string, status: LoanStatus, note?: string) => void
   onCreateRequest?: (
     borrower: string,
     code: string,
     due: string,
     purpose: string,
   ) => void
+  readNotices: ReadonlySet<string>
+  onReadNotices: (ids: string[]) => void
 }) {
   const { items: inventory, adminAccount, users, imported } = useDemo()
   const [page, setPage] = useState<Page>("dashboard")
   const [logoutOpen, setLogoutOpen] = useState(false)
   const [transactionTab, setTransactionTab] = useState<TransactionTab>("active")
+  const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null)
   const [userSearch, setUserSearch] = useState("")
   const [modal, setModal] = useState<"borrow" | null>(null)
   const [borrowCode, setBorrowCode] = useState("")
@@ -414,6 +416,7 @@ export default function AdminApp({
 
   const navigate = (next: Page, tab: TransactionTab = "active") => {
     setTransactionTab(tab)
+    setSelectedRequestId(null)
     setPage(next)
     setUserSearch("")
   }
@@ -429,8 +432,8 @@ export default function AdminApp({
     if (!data.get("borrower") || !data.get("item") || !data.get("due")) return
     const code = String(data.get("item"))
     const due = String(data.get("due"))
-    if (due < "2025-06-18") {
-      setToast("Gagal: tanggal pengembalian tidak valid.")
+    if (due < campusDate()) {
+      setToast("Gagal: pilih tanggal pengembalian hari ini atau setelahnya.")
       return
     }
     if (
@@ -476,6 +479,23 @@ export default function AdminApp({
     { key: "verify", label: "Antrean Verifikasi", icon: "check", keywords: "menunggu verifikasi persetujuan peminjaman pengembalian" },
     { key: "transaction-history", label: "Riwayat Transaksi", icon: "history", keywords: "riwayat peminjaman pengembalian" },
   ]
+  const adminNotices = pendingRequests.flatMap<LoanNotice>((request) => {
+    const messages = {
+      "Menunggu Persetujuan": "Pengajuan perlu ditinjau",
+      "Menunggu Penyerahan": "Barang menunggu penyerahan",
+      "Menunggu Verifikasi Pengembalian": "Pengembalian perlu diverifikasi",
+      Terlambat: "Peminjaman terlambat",
+    } as const
+    if (!(request.status in messages)) return []
+    return [{
+      id: `admin:${request.id}:${request.status}:${request.history?.length ?? 0}`,
+      loanId: request.id,
+      title: messages[request.status as keyof typeof messages],
+      description: `${request.item} · ${request.borrower}`,
+      icon: request.status === "Menunggu Verifikasi Pengembalian" || request.status === "Terlambat" ? "return" : "box",
+      time: request.status === "Terlambat" ? undefined : request.history?.at(-1)?.time,
+    }]
+  }).sort((a, b) => (b.time || "").localeCompare(a.time || ""))
 
   return (
     <>
@@ -499,14 +519,18 @@ export default function AdminApp({
                 else navigate(key as Page)
               }}
             />
-            <button
-              className="icon-btn notification"
-              aria-label="Notifikasi"
-              onClick={() => navigate("transactions")}
-            >
-              <Icon name="bell" />
-              <i />
-            </button>
+            <NotificationCenter
+              items={adminNotices}
+              read={readNotices}
+              onRead={onReadNotices}
+              onOpen={(id) => {
+                const request = pendingRequests.find((entry) => entry.id === id)
+                if (!request) return
+                const requiresReview = request.status === "Menunggu Persetujuan" || request.status === "Menunggu Verifikasi Pengembalian"
+                navigate("transactions", requiresReview ? "verify" : "active")
+                setSelectedRequestId(id)
+              }}
+            />
             <ProfileTrigger
               name={adminAccount.name}
               detail={role}
@@ -540,6 +564,8 @@ export default function AdminApp({
             {page === "transactions" && (
               <Transactions
                 tab={transactionTab}
+                selectedId={selectedRequestId}
+                onSelect={setSelectedRequestId}
                 onTabChange={setTransactionTab}
                 onBorrow={() => {
                   setBorrowCode("")
@@ -721,7 +747,7 @@ export default function AdminApp({
                 </label>
                 <label>
                   Batas kembali <span>*</span>
-                  <input name="due" type="date" min="2025-06-18" />
+                  <input name="due" type="date" min={campusDate()} />
                 </label>
                 <label className="wide">
                   Keperluan
@@ -993,18 +1019,22 @@ function Dashboard({
 
 function Transactions({
   tab,
+  selectedId,
+  onSelect,
   onTabChange,
   onBorrow,
   requests,
   onUpdate,
 }: {
   tab: TransactionTab
+  selectedId: string | null
+  onSelect: (id: string | null) => void
   onTabChange: (tab: TransactionTab) => void
   onBorrow: () => void
   requests: AdminRequest[]
-  onUpdate: (id: string, status: string, note?: string) => void
+  onUpdate: (id: string, status: LoanStatus, note?: string) => void
 }) {
-  const [selected, setSelected] = useState<AdminRequest | null>(null)
+  const selected = requests.find((request) => request.id === selectedId)
   const verify = requests.filter((request) =>
     ["Menunggu Persetujuan", "Menunggu Verifikasi Pengembalian"].includes(
       request.status,
@@ -1106,7 +1136,7 @@ function Transactions({
                     <td data-label="Aksi">
                       <button
                         className="row-action"
-                        onClick={() => setSelected(request)}
+                        onClick={() => onSelect(request.id)}
                       >
                         Tinjau Transaksi <Icon name="chevron" size={15} />
                       </button>
@@ -1138,7 +1168,7 @@ function Transactions({
               : "Detail Pengajuan Peminjaman"
           }
           subtitle={`${selected.id} · data asli dari peminjam`}
-          onClose={() => setSelected(null)}
+          onClose={() => onSelect(null)}
         >
           <div className="student-modal-body admin-detail">
             <dl className="detail-list">
@@ -1188,7 +1218,7 @@ function Transactions({
                 Catatan peminjam: {selected.additional}
               </div>
             )}
-            <ProcessHistory key={selected.id} events={selected.history} />
+            <ProcessHistory key={selected.id} status={selected.status} events={selected.history} />
             <div className="evidence-grid">
               <div>
                 <strong>Foto saat pengajuan</strong>
@@ -1232,7 +1262,7 @@ function Transactions({
                         "Ditolak",
                         "Pengajuan ditolak admin.",
                       )
-                      setSelected(null)
+                      onSelect(null)
                     }}
                   >
                     Tolak
@@ -1245,7 +1275,7 @@ function Transactions({
                         "Menunggu Penyerahan",
                         "Pengajuan disetujui admin.",
                       )
-                      setSelected(null)
+                      onSelect(null)
                     }}
                   >
                     Terima Pengajuan
@@ -1261,7 +1291,7 @@ function Transactions({
                       "Sedang Dipinjam",
                       "Barang telah diserahkan dan peminjaman dicatat.",
                     )
-                    setSelected(null)
+                    onSelect(null)
                   }}
                 >
                   Catat Penyerahan Barang
@@ -1277,7 +1307,7 @@ function Transactions({
                         "Sedang Dipinjam",
                         "Pengembalian perlu diperbaiki.",
                       )
-                      setSelected(null)
+                      onSelect(null)
                     }}
                   >
                     Tolak Pengembalian
@@ -1290,7 +1320,7 @@ function Transactions({
                         "Selesai",
                         "Pengembalian diverifikasi admin.",
                       )
-                      setSelected(null)
+                      onSelect(null)
                     }}
                   >
                     Terima Pengembalian
