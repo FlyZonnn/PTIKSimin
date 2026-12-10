@@ -132,15 +132,7 @@ export default function LoginPage({
                 />
               </label>
               <div className="modern-password-group">
-                <div className="modern-password-label">
-                  <label htmlFor="login-password">Kata sandi</label>
-                  <button type="button" className="modern-recovery-trigger" onClick={() => {
-                    setRecoveryChecked(false)
-                    setRecoveryOpen(true)
-                  }}>
-                    Lupa kata sandi?
-                  </button>
-                </div>
+                <label htmlFor="login-password">Kata sandi</label>
                 <div className="modern-password-field">
                   <input
                     id="login-password"
@@ -156,6 +148,12 @@ export default function LoginPage({
                     {passwordVisible ? "Sembunyikan" : "Tampilkan"}
                   </button>
                 </div>
+                <button type="button" className="modern-recovery-trigger" onClick={() => {
+                  setRecoveryChecked(false)
+                  setRecoveryOpen(true)
+                }}>
+                  Lupa kata sandi?
+                </button>
               </div>
               {error && <p id="login-error" className="modern-login-error" role="alert"><Icon name="close" size={16} />{error}</p>}
               <Button type="submit" icon="arrow">
@@ -175,6 +173,9 @@ export default function LoginPage({
             <p className="modern-login-support">
               Mengalami kendala akses? Hubungi Administrator PTIK.
             </p>
+            <div className="modern-login-activity modern-login-activity-inline">
+              <PublicActivityCarousel entries={activity} />
+            </div>
           </div>
           <footer>
             <span>© 2025 PTIK UNIMA</span>
