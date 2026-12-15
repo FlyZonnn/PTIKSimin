@@ -18,7 +18,10 @@
   justify-content: space-between;
   padding: clamp(24px, 3.4vw, 54px);
   color: var(--login-ink);
-  background: linear-gradient(145deg, #fffaf4 8%, #ffead4 56%, #ffd3a8 100%);
+  background:
+    linear-gradient(105deg, #fff8eff5 4%, #ffeddad9 44%, #ffd3a84d 100%),
+    url("/images/ptik-login-hero.webp") 58% center / cover no-repeat,
+    #fff0e1;
 }
 
 .modern-login-brand,
