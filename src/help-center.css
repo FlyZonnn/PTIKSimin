@@ -1,0 +1,23 @@
+.help-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: 16px; }
+.help-body { padding: clamp(12px, 2vw, 24px); }
+.help-email { color: var(--blue); text-decoration: underline; overflow-wrap: anywhere; }
+.help-panel textarea { min-height: 126px; }
+.help-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.help-feedback:not(:empty) { margin-block: 12px; color: var(--blue); }
+.help-draft { padding: 14px; border: 1px solid var(--ptik-orange-line); border-radius: 12px; background: var(--ptik-warm-surface); }
+.help-draft pre { margin-top: 8px; color: var(--text); font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.help-topics { display: grid; gap: 8px; }
+.help-topics details { border: 1px solid var(--line); border-radius: 10px; }
+.help-topics summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 48px; padding: 10px 13px; border-radius: inherit; color: var(--navy); font-weight: 700; cursor: pointer; list-style: none; }
+.help-topics summary::-webkit-details-marker { display: none; }
+.help-topics summary:hover { background: var(--blue-soft); }
+.help-topics summary:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.help-topics summary svg { flex-shrink: 0; color: var(--blue); }
+.help-topics details[open] summary { color: var(--ptik-orange-ink); background: var(--ptik-orange-soft); }
+.help-topics details[open] summary svg { transform: rotate(90deg); }
+.help-topics details > div { padding: 10px 13px 14px; color: var(--muted); }
+.help-topics ol { list-style: decimal; padding-inline-start: 24px; margin-bottom: 12px; }
+.help-topics li + li { margin-top: 6px; }
+@media (max-width: 900px) {
+  .help-layout { grid-template-columns: minmax(0, 1fr); }
+}

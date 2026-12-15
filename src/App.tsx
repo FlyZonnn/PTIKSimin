@@ -12,8 +12,9 @@ import Pagination, { usePagination } from "./Pagination"
 import ProcessHistory from "./ProcessHistory"
 import NotificationCenter, { type LoanNotice } from "./NotificationCenter"
 import { campusDate, type LoanStatus, type ProcessEvent } from "./loanTimeline"
+import HelpCenter from "./HelpCenter"
 
-type Page = "dashboard" | "inventory" | "transactions" | "users" | "reports" | "import" | "profile"
+type Page = "dashboard" | "inventory" | "transactions" | "users" | "reports" | "import" | "profile" | "help"
 type TransactionTab = "active" | "verify" | "history"
 export type Status = "Tersedia" | "Dipinjam" | "Terlambat" | "Rusak" | "Hilang" | "Dipesan"
 export type IconName = "grid" | "box" | "swap" | "report" | "search" | "bell" | "plus" | "arrow" | "check" | "close" | "return" | "chevron" | "camera" | "qr" | "upload" | "download" | "print" | "user" | "users" | "logout" | "more" | "home" | "history" | "list"
@@ -472,6 +473,7 @@ export default function AdminApp({
     { key: "import", label: "Import Excel", icon: "upload", keywords: "impor unggah spreadsheet template" },
     { key: "reports", label: "Laporan", icon: "report", keywords: "laporan inventaris" },
     { key: "users", label: "Data Pengguna", icon: "users", keywords: "akun daftar peminjam pengguna" },
+    { key: "help", label: "Bantuan", icon: "list", keywords: "panduan petunjuk penggunaan FAQ" },
     { key: "profile", label: "Profil Saya", icon: "user", account: true, keywords: "pengaturan profil admin" },
   ]
   const featureEntries: NavigationItem[] = [
@@ -579,6 +581,12 @@ export default function AdminApp({
               />
             )}
             {page === "import" && <ImportPage />}
+            {page === "help" && (
+              <HelpCenter role="Admin" onOpen={(target) => {
+                if (target === "verify") navigate("transactions", "verify")
+                else navigate(target)
+              }} />
+            )}
             {page === "profile" && (
               <AdminProfile
                 role={role}

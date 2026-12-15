@@ -28,6 +28,7 @@ import type { PublicActivity } from "./PublicActivityCarousel"
 import LoginPage from "./LoginPage"
 import NotificationCenter, { type LoanNotice } from "./NotificationCenter"
 import { campusDate, recordTransition, type LoanStatus, type ProcessEvent } from "./loanTimeline"
+import HelpCenter from "./HelpCenter"
 
 const borrowerNavigation: NavigationItem[] = [
   { key: "dashboard", label: "Dashboard", icon: "home", keywords: "dasbor beranda" },
@@ -35,6 +36,7 @@ const borrowerNavigation: NavigationItem[] = [
   { key: "apply", label: "Ajukan Peminjaman", icon: "qr", keywords: "scan qr pindai label pengajuan baru" },
   { key: "loans", label: "Peminjaman Saya", icon: "swap", keywords: "transaksi status pengajuan pengembalian" },
   { key: "history", label: "Riwayat Peminjaman", icon: "history", keywords: "riwayat transaksi selesai ditolak" },
+  { key: "help", label: "Bantuan", icon: "list", keywords: "hubungi admin operator aduan kendala bantuan email FAQ" },
   { key: "profile", label: "Profil Saya", icon: "user", account: true, keywords: "akun pengaturan" },
 ]
 
@@ -958,6 +960,9 @@ export default function Portal({
                   onCancel={() => navigate("inventory")}
                 />
               </div>
+            )}
+            {page === "help" && (
+              <HelpCenter role="Peminjam" adminEmail={adminAccount.email} onOpenLoans={() => navigate("loans")} />
             )}
             {page === "profile" && (
               <AccountProfile
