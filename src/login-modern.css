@@ -1,8 +1,11 @@
 .login-page.modern-login {
-  --login-navy: #102a4a;
+  --login-ink: #292522;
+  --login-accent: #aa3b00;
+  --login-accent-hover: #873000;
+  --login-accent-soft: #fff0e1;
   min-height: 100dvh;
   grid-template-columns: minmax(0, .9fr) minmax(500px, 1.1fr);
-  background: #f3f6fa;
+  background: #faf5ee;
 }
 
 .modern-login-visual {
@@ -15,7 +18,7 @@
   justify-content: space-between;
   padding: clamp(24px, 3.4vw, 54px);
   color: #fff;
-  background: var(--login-navy);
+  background: var(--login-ink);
 }
 
 .modern-login-visual > img,
@@ -30,8 +33,8 @@
 .modern-login-overlay {
   z-index: -2;
   background:
-    linear-gradient(180deg, #0c2544e8 0%, #102b4c82 38%, #0b203de8 100%),
-    linear-gradient(90deg, #0b2649e8 0%, #0b26499c 55%, transparent 100%);
+    linear-gradient(180deg, #42220fe8 0%, #4b291782 38%, #352014e8 100%),
+    linear-gradient(90deg, #482711e8 0%, #4827119c 55%, transparent 100%);
 }
 
 .modern-login-brand,
@@ -42,33 +45,31 @@
 }
 
 .modern-login-mark {
-  display: grid;
+  display: block;
   flex: 0 0 46px;
+  width: 46px;
   height: 46px;
-  place-items: center;
-  border: 1px solid #ffffff45;
-  border-radius: 13px;
-  color: var(--login-navy);
-  background: #fff;
-  box-shadow: 0 8px 24px #07172b24;
+  border-radius: 50%;
+  background: #fff4e7;
+  box-shadow: 0 0 0 2px #f79854, 0 8px 24px #24150a24;
 }
 
 .modern-login-brand strong,
 .modern-login-brand small,
 .modern-login-mobile-brand strong,
 .modern-login-mobile-brand small { display: block; }
-.modern-login-brand strong { font-size: 18px; line-height: 1.3; letter-spacing: .06em; }
-.modern-login-brand small { margin-top: 2px; color: #d5e2f5; font-size: 13px; line-height: 1.4; letter-spacing: .04em; }
+.modern-login-brand strong { font-size: 16px; line-height: 1.3; letter-spacing: .06em; }
+.modern-login-brand small { margin-top: 2px; color: #f8dfca; font-size: 11px; line-height: 1.4; letter-spacing: .04em; }
 
 .modern-login-message { max-width: 670px; margin-block: auto; padding-block: clamp(42px, 7vh, 90px) 28px; }
 .modern-login-kicker {
   display: inline-flex;
   padding: 6px 10px;
-  border: 1px solid #dceaff42;
+  border: 1px solid #ffdfbf42;
   border-radius: 999px;
-  color: #dce9fb;
+  color: #ffe6d1;
   background: #ffffff12;
-  font-size: 12px;
+  font-size: 10px;
   line-height: 1.4;
   font-weight: 800;
   letter-spacing: .12em;
@@ -76,7 +77,7 @@
 .modern-login-message > .modern-login-headline {
   max-width: 13ch;
   margin: 18px 0 14px;
-  font-size: clamp(38px, 4.5vw, 68px);
+  font-size: clamp(36px, calc(4.5vw - 2px), 66px);
   font-weight: 750;
   color: #fff;
   line-height: 1.04;
@@ -85,26 +86,42 @@
 }
 .modern-login-message > p {
   max-width: 55ch;
-  color: #d6e3f4;
-  font-size: clamp(16px, 1.4vw, 20px);
+  color: #f5e3d4;
+  font-size: clamp(14px, calc(1.4vw - 2px), 18px);
   line-height: 1.65;
 }
 .modern-login-benefits { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 22px; }
-.modern-login-benefits span { display: inline-flex; align-items: center; gap: 7px; color: #eef5ff; font-size: 14px; font-weight: 700; }
-.modern-login-benefits svg { padding: 2px; border-radius: 50%; color: #163858; background: #a8e6ca; }
+.modern-login-benefits span { display: inline-flex; align-items: center; gap: 7px; color: #fff3e8; font-size: 12px; font-weight: 700; }
+.modern-login-benefits svg { padding: 2px; border-radius: 50%; color: #673409; background: #ffd6ad; }
 
 .modern-login-activity { width: min(100%, 670px); }
 .modern-login-activity-inline { display: none; }
-.modern-login-activity .public-activity {
+.modern-login .modern-login-activity .public-activity {
   padding: 12px;
   border-color: #ffffff24;
   border-radius: 16px;
-  background: #071b35a8;
-  box-shadow: 0 12px 36px #06162a40;
+  background: #382012b8;
+  box-shadow: 0 12px 36px #2a140840;
   backdrop-filter: blur(14px);
 }
 .modern-login-activity .activity-list .public-loan { min-height: 84px; padding: 9px; }
 .modern-login-activity .activity-controls { display: none; }
+.modern-login .modern-login-activity .public-activity-head small { color: #f3cba9; }
+.modern-login .modern-login-activity .public-loan { background: #52382b; border-color: #8a6750; }
+.modern-login .modern-login-activity .public-avatar { color: #753409; background: #fff0e1; }
+.modern-login .modern-login-activity .public-loan-main span,
+.modern-login .modern-login-activity .public-loan-status small { color: #f5e1cf; }
+.modern-login .modern-login-activity .public-status.active { color: #fff2e2; background: #80431c; }
+
+@media (width >= 1200px) {
+  .modern-login .modern-login-activity .public-activity-head strong { font-size: 25px; }
+  .modern-login .modern-login-activity .public-activity-head small { font-size: 15px; }
+  .modern-login .modern-login-activity .public-avatar { font-size: 17px; }
+  .modern-login .modern-login-activity .public-loan-main strong { font-size: 21px; }
+  .modern-login .modern-login-activity .public-loan-main span { font-size: 18px; }
+  .modern-login .modern-login-activity .public-loan-status small,
+  .modern-login .modern-login-activity .public-status { font-size: 16px; }
+}
 
 .modern-login-access {
   min-height: 100dvh;
@@ -113,19 +130,18 @@
   overflow-y: auto;
   padding: clamp(28px, 4vw, 64px);
   background:
-    radial-gradient(circle at 100% 0%, #e4eefc 0, transparent 31%),
-    #f7f9fc;
+    radial-gradient(circle at 100% 0%, #ffe4c6 0, transparent 31%),
+    #fdfaf6;
 }
 
 .modern-login-form-shell { width: min(100%, 560px); margin: auto; }
-.modern-login-mobile-brand { display: none; margin-bottom: 30px; color: var(--login-navy); }
-.modern-login-mobile-brand .modern-login-mark { color: #fff; background: var(--login-navy); }
-.modern-login-mobile-brand strong { font-size: 16px; letter-spacing: .05em; }
-.modern-login-mobile-brand small { color: #6a7d95; font-size: 12px; }
+.modern-login-mobile-brand { display: none; margin-bottom: 30px; color: var(--login-ink); }
+.modern-login-mobile-brand strong { font-size: 14px; letter-spacing: .05em; }
+.modern-login-mobile-brand small { color: #65594f; font-size: 10px; }
 
 .modern-login-heading > span {
-  color: #32629b;
-  font-size: 13px;
+  color: var(--login-accent);
+  font-size: 11px;
   line-height: 1.4;
   font-weight: 800;
   letter-spacing: .11em;
@@ -133,43 +149,46 @@
 }
 .modern-login-heading h1 {
   margin: 8px 0 7px;
-  color: var(--login-navy);
-  font-size: clamp(32px, 3.1vw, 44px);
+  color: var(--login-ink);
+  font-size: clamp(30px, calc(3.1vw - 2px), 42px);
   line-height: 1.12;
   font-weight: 750;
   letter-spacing: -.035em;
 }
-.modern-login-heading p { color: #61738a; font-size: 16px; line-height: 1.65; }
+.modern-login-heading p { color: #62574e; font-size: 14px; line-height: 1.65; }
 
 .modern-login-form { display: grid; gap: 17px; margin-top: 28px; }
-.modern-login-form label { display: grid; gap: 7px; color: #2c405a; font-size: 15px; line-height: 1.4; font-weight: 750; }
+.modern-login-form label { display: grid; gap: 7px; color: #473a31; font-size: 13px; line-height: 1.4; font-weight: 750; }
 .modern-login-form input {
   width: 100%;
   min-height: 52px;
   padding: 0 14px;
-  border: 1px solid #bbc9da;
+  border: 1px solid #cbbcae;
   border-radius: 11px;
-  color: #1d3048;
+  color: #302821;
   background: #fff;
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1.5;
   transition: border-color .15s, box-shadow .15s;
 }
-.modern-login-form input:hover { border-color: #879db8; }
-.modern-login-form input:focus { border-color: #3266a2; box-shadow: 0 0 0 3px #3266a21c; outline: none; }
+.modern-login-form input:hover { border-color: #a88b73; }
+.modern-login-form input:focus { border-color: var(--login-accent); box-shadow: 0 0 0 3px #cf510029; outline: none; }
 .modern-login-form input[aria-invalid="true"] { border-color: #b5433b; }
-.modern-login-form > .btn { width: 100%; min-height: 52px; margin-top: 2px; border-radius: 11px; font-size: 16px; }
+.modern-login-form > .btn { width: 100%; min-height: 52px; margin-top: 2px; border-radius: 11px; font-size: 14px; }
+.modern-login .modern-login-form > .btn-primary { background: linear-gradient(100deg, #bc4700, #ad3500); }
+.modern-login .modern-login-form > .btn-primary:hover { background: var(--login-accent-hover); }
+.modern-login button:focus-visible { outline-color: #c74c00; }
 
 .modern-role-picker { padding: 0; border: 0; }
-.modern-role-picker legend { margin-bottom: 8px; color: #2c405a; font-size: 15px; font-weight: 750; }
+.modern-role-picker legend { margin-bottom: 8px; color: #473a31; font-size: 13px; font-weight: 750; }
 .modern-role-picker > div {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
-  border: 1px solid #d2dce8;
+  border: 1px solid #edd8c5;
   border-radius: 12px;
-  background: #eaf0f7;
+  background: var(--login-accent-soft);
 }
 .modern-role-picker button {
   display: flex;
@@ -180,21 +199,21 @@
   padding: 7px 10px;
   border: 0;
   border-radius: 8px;
-  color: #61738a;
+  color: #62574e;
   background: transparent;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 750;
 }
-.modern-role-picker button:hover { color: #274d78; background: #ffffff8f; }
-.modern-role-picker button.selected { color: #244e7e; background: #fff; box-shadow: 0 2px 8px #15355714; }
+.modern-role-picker button:hover { color: var(--login-accent-hover); background: #ffffff8f; }
+.modern-role-picker button.selected { color: var(--login-accent); background: #fff; box-shadow: 0 2px 8px #612f081a; }
 
 .modern-password-field { position: relative; }
 .modern-password-group { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 5px 12px; }
 .modern-password-group > label { justify-self: start; }
 .modern-password-group .modern-password-field { grid-area: 2 / 1 / auto / -1; }
 .modern-password-group .modern-recovery-trigger { grid-area: 1 / 2; }
-.modern-recovery-trigger { min-height: 44px; color: #315f94; font-size: 14px; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
-.modern-recovery-trigger:hover { color: #183b69; }
+.modern-recovery-trigger { min-height: 44px; color: var(--login-accent); font-size: 12px; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
+.modern-recovery-trigger:hover { color: var(--login-accent-hover); }
 .password-recovery-form > p { margin-bottom: 14px; color: var(--muted); }
 .modern-password-field input { padding-right: 100px; }
 .modern-password-field button {
@@ -205,12 +224,12 @@
   border: 0;
   border-radius: 7px;
   transform: translateY(-50%);
-  color: #315f94;
+  color: var(--login-accent);
   background: transparent;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 750;
 }
-.modern-password-field button:hover { background: #edf3fa; }
+.modern-password-field button:hover { background: var(--login-accent-soft); }
 
 .modern-login-error {
   display: flex;
@@ -221,14 +240,14 @@
   border-radius: 10px;
   color: #94372f;
   background: #fff5f3;
-  font-size: 14px;
+  font-size: 12px;
   line-height: 1.5;
 }
 .modern-login-error svg { flex-shrink: 0; margin-top: 2px; }
 
 .modern-google-access { margin-top: 20px; }
-.modern-google-access > div { display: flex; align-items: center; gap: 10px; margin-bottom: 13px; color: #78889c; font-size: 13px; }
-.modern-google-access > div::before, .modern-google-access > div::after { content: ""; flex: 1; height: 1px; background: #dbe3ed; }
+.modern-google-access > div { display: flex; align-items: center; gap: 10px; margin-bottom: 13px; color: #6f6055; font-size: 11px; }
+.modern-google-access > div::before, .modern-google-access > div::after { content: ""; flex: 1; height: 1px; background: #e8dbce; }
 .modern-google-access > button {
   display: flex;
   align-items: center;
@@ -237,15 +256,15 @@
   width: 100%;
   min-height: 50px;
   padding: 9px 14px;
-  border: 1px solid #bdcad9;
+  border: 1px solid #d3c1b0;
   border-radius: 11px;
-  color: #283b52;
+  color: #43372e;
   background: #fff;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 750;
 }
-.modern-google-access > button:hover { border-color: #879bb4; background: #fbfcfe; }
-.modern-login-support { margin-top: 18px; color: #718197; font-size: 13px; line-height: 1.5; text-align: center; }
+.modern-google-access > button:hover { border-color: #ac8d73; background: #fff8ef; }
+.modern-login-support { margin-top: 18px; color: #6f6055; font-size: 11px; line-height: 1.5; text-align: center; }
 
 .modern-login-access > footer {
   width: min(100%, 560px);
@@ -253,14 +272,14 @@
   justify-content: space-between;
   gap: 12px;
   margin: 36px auto 0;
-  color: #7b899b;
-  font-size: 12px;
+  color: #6f6055;
+  font-size: 10px;
   line-height: 1.5;
 }
 
 /* The same activity component occupies one visible slot at each breakpoint. */
 @media (width < 1200px) {
-  .login-page.modern-login { display: block; background: #f7f9fc; }
+  .login-page.modern-login { display: block; background: #fdfaf6; }
   .modern-login-visual { display: none; }
   .modern-login-access { min-height: 0; overflow: visible; padding: 36px 24px 24px; }
   .modern-login-form-shell { margin: 0 auto; }
@@ -268,16 +287,16 @@
   .modern-login-activity-inline { display: block; width: 100%; margin-top: 28px; }
   .modern-login .modern-login-activity-inline .public-activity { padding: 14px; }
   .modern-login .modern-login-activity-inline .public-activity-head { align-items: center; gap: 6px 12px; padding-bottom: 10px; }
-  .modern-login .modern-login-activity-inline .public-activity-head strong { font-size: 21px; line-height: 1.3; }
-  .modern-login .modern-login-activity-inline .public-activity-head small { max-width: none; font-size: 13px; line-height: 1.4; text-align: left; }
+  .modern-login .modern-login-activity-inline .public-activity-head strong { font-size: 19px; line-height: 1.3; }
+  .modern-login .modern-login-activity-inline .public-activity-head small { max-width: none; font-size: 11px; line-height: 1.4; text-align: left; }
   .modern-login-activity-inline .live-indicator { flex: 0 0 7px; }
   .modern-login-activity-inline .activity-list { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 10px 0; }
   .modern-login .modern-login-activity-inline .activity-list .public-loan { grid-template-columns: 36px minmax(0, 1fr); gap: 6px 9px; min-height: 0; padding: 10px; }
-  .modern-login .modern-login-activity-inline .public-avatar { width: 36px; height: 36px; align-self: start; font-size: 16px; }
-  .modern-login .modern-login-activity-inline .public-loan-main strong { font-size: 16px; line-height: 1.4; }
-  .modern-login .modern-login-activity-inline .public-loan-main span { font-size: 15px; line-height: 1.45; white-space: normal; overflow-wrap: anywhere; }
+  .modern-login .modern-login-activity-inline .public-avatar { width: 36px; height: 36px; align-self: start; font-size: 14px; }
+  .modern-login .modern-login-activity-inline .public-loan-main strong { font-size: 14px; line-height: 1.4; }
+  .modern-login .modern-login-activity-inline .public-loan-main span { font-size: 13px; line-height: 1.45; white-space: normal; overflow-wrap: anywhere; }
   .modern-login .modern-login-activity-inline .activity-list .public-status,
-  .modern-login .modern-login-activity-inline .public-loan-status small { font-size: 14px; line-height: 1.4; }
+  .modern-login .modern-login-activity-inline .public-loan-status small { font-size: 12px; line-height: 1.4; }
 }
 
 @media (width < 768px) {
@@ -288,13 +307,13 @@
   .modern-password-group .modern-recovery-trigger { justify-self: end; }
   .modern-login-activity-inline { margin-top: 22px; }
   .modern-login-activity-inline .activity-list { grid-template-columns: minmax(0, 1fr); }
-  .modern-login .modern-login-activity-inline .public-activity-head strong { font-size: 19px; }
+  .modern-login .modern-login-activity-inline .public-activity-head strong { font-size: 17px; }
 }
 
 @media (max-width: 480px) {
   .modern-login-access { padding: 22px 16px 18px; }
   .modern-login-mobile-brand { margin-bottom: 25px; }
-  .modern-login-heading h1 { font-size: 30px; }
+  .modern-login-heading h1 { font-size: 28px; }
   .modern-login-form { margin-top: 22px; gap: 15px; }
   .modern-login-access > footer { flex-direction: column; align-items: center; margin-top: 28px; text-align: center; }
 }
