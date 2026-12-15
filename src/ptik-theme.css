@@ -26,7 +26,6 @@
 .app .sidebar :is(.brand span, .version) { color: var(--muted); }
 .app .sidebar .nav-label { color: var(--blue); }
 .app .sidebar .desktop-navigation button { color: var(--navy); }
-.app .sidebar .desktop-navigation button:hover { background: var(--blue-soft); }
 .app .sidebar .desktop-navigation .logout-link { color: var(--red); }
 .app .sidebar .desktop-navigation button.active,
 .app .bottom-navigation button.active,
@@ -36,6 +35,28 @@
 }
 .app .desktop-navigation button.active::before,
 .app .bottom-navigation button.active::after { background: var(--ptik-orange); }
+
+.app .sidebar .desktop-navigation button:hover,
+.app .bottom-navigation button:hover {
+  color: var(--navy);
+  background: #d9eaff;
+}
+.app .sidebar .desktop-navigation button.active:hover,
+.app .bottom-navigation button.active:hover,
+.app .bottom-navigation .more-menu button[aria-current="page"]:hover {
+  color: var(--ptik-orange-ink);
+  background: #ffe3c8;
+}
+.app .sidebar .desktop-navigation .logout-link:hover,
+.app .bottom-navigation .more-menu .danger-text:hover {
+  color: var(--red);
+  background: var(--red-soft);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app :is(.desktop-navigation, .bottom-navigation) button {
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+}
 .app :is(.nav-count, .notification-count, .bottom-dot) {
   color: var(--ptik-action-ink);
   background: var(--ptik-orange);
