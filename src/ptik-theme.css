@@ -1,0 +1,108 @@
+/* Shared visual states for login and both portals. Status colors stay semantic. */
+.btn-primary {
+  color: var(--ptik-action-ink);
+  background: var(--ptik-action);
+}
+.btn-primary:hover:not(:disabled) { background: var(--ptik-orange-hover); }
+.btn-secondary:hover:not(:disabled) { color: var(--blue); background: var(--blue-soft); }
+.app :is(button, input, select, textarea, a):focus-visible,
+.modal :is(button, input, select, textarea, a):focus-visible {
+  outline-color: var(--blue);
+}
+.app .search-field:focus-within,
+.modal .search-field:focus-within,
+.form-grid :is(input, select, textarea):focus,
+.app .toolbar select:focus {
+  border-color: var(--ptik-orange);
+  box-shadow: 0 0 0 3px #ff650026;
+}
+
+.app .sidebar {
+  background: linear-gradient(165deg, var(--ptik-warm-surface), var(--surface) 45%);
+  color: var(--navy);
+  border-inline-end: 1px solid var(--line);
+}
+.app .sidebar .brand { border-color: var(--ptik-orange-line); }
+.app .sidebar :is(.brand span, .version) { color: var(--muted); }
+.app .sidebar .nav-label { color: var(--blue); }
+.app .sidebar .desktop-navigation button { color: var(--navy); }
+.app .sidebar .desktop-navigation button:hover { background: var(--blue-soft); }
+.app .sidebar .desktop-navigation .logout-link { color: var(--red); }
+.app .sidebar .desktop-navigation button.active,
+.app .bottom-navigation button.active,
+.app .bottom-navigation .more-menu button[aria-current="page"] {
+  color: var(--ptik-orange-ink);
+  background: var(--ptik-orange-soft);
+}
+.app .desktop-navigation button.active::before,
+.app .bottom-navigation button.active::after { background: var(--ptik-orange); }
+.app :is(.nav-count, .notification-count, .bottom-dot) {
+  color: var(--ptik-action-ink);
+  background: var(--ptik-orange);
+}
+.app .content > .page-title > div > span,
+.app .section-kicker { color: var(--ptik-orange-ink); }
+.app :is(.topbar, .bottom-navigation, .panel-head) { background: var(--surface); }
+.app .table-wrap { background: #f7faff; }
+.app .table-wrap thead th { background: var(--blue-soft); color: var(--navy); }
+.app .stat-icon.navy,
+.app .quick-icon,
+.app .profile-section-icon,
+.app .loan-filter-heading-icon { color: var(--ptik-orange-ink); background: var(--ptik-orange-soft); }
+.app .profile-cover { background: linear-gradient(110deg, var(--ptik-orange-soft), var(--blue-soft)); }
+.app .profile-cover-label { color: var(--navy); }
+.app .tabs button.active { border-bottom-color: var(--ptik-orange); color: var(--ptik-orange-ink); }
+.app .loan-status-option.is-active,
+.app .loan-status-filter.is-expanded .loan-status-toggle {
+  color: var(--ptik-orange-ink);
+  background: var(--ptik-orange-soft);
+  border-color: var(--ptik-orange-line);
+  box-shadow: none;
+}
+.app .loan-status-option.is-active .loan-filter-symbol { color: var(--ptik-orange-ink); }
+.app .loan-status-option.is-active .loan-status-count {
+  background: var(--ptik-orange);
+  color: var(--ptik-action-ink);
+}
+.app .pagination-button[aria-current="page"] {
+  border-color: var(--ptik-orange-line);
+  background: var(--ptik-orange-soft);
+  color: var(--ptik-orange-ink);
+}
+.app .pagination-button[aria-current="page"]:hover { background: var(--ptik-warm-surface); }
+.app .pagination-current { background: var(--ptik-orange-soft); }
+.app .process-steps .current,
+.app .timeline-entry.is-current .timeline-state {
+  border-color: var(--ptik-orange-line);
+  background: var(--ptik-orange-soft);
+  color: var(--ptik-orange-ink);
+}
+.app .timeline-entry.is-current .timeline-marker { border-color: var(--ptik-orange); }
+.app .process-steps .current > span { background: var(--ptik-orange); color: var(--ptik-action-ink); }
+.app .scan-start { background: linear-gradient(115deg, var(--surface) 35%, var(--ptik-orange-soft)); }
+.app .scan-start-step,
+.app .column-letter { color: var(--ptik-orange-ink); background: var(--ptik-orange-soft); border-color: var(--ptik-orange-line); }
+.app .import-panel-body .dropzone { background: var(--ptik-warm-surface); border-color: #dc965e; }
+.app .import-panel-body .dropzone.dragging { background: var(--ptik-orange-soft); border-color: var(--ptik-orange); }
+.app .import-actions progress { accent-color: var(--ptik-orange); }
+
+/* These surfaces also cover recovery and the account picker outside the app shell. */
+.modal-backdrop { background-color: #14223670; }
+.modal { background: var(--surface); box-shadow: 0 16px 44px #14223632; }
+.modal .modal-head,
+.app .notification-panel > header { background: var(--ptik-warm-surface); border-color: var(--ptik-orange-line); }
+.modal .modal-head .icon-btn,
+.app .notification-center .icon-btn { color: var(--blue); }
+.modal .modal-head .icon-btn:hover,
+.app .notification-center .icon-btn:hover,
+.app .notification-center .icon-btn[aria-expanded="true"] { color: var(--ptik-orange-ink); background: var(--ptik-orange-soft); border-color: var(--ptik-orange-line); }
+.app :is(.anchored-panel, .feature-search-menu) { border-color: var(--line); background: var(--surface); }
+.app .feature-search-list > li:is(:hover, [aria-selected="true"]),
+.app .notification-list button:hover { background: var(--blue-soft); }
+.app .notification-list button.is-unread {
+  background: var(--ptik-warm-surface);
+  box-shadow: inset 3px 0 var(--ptik-orange);
+}
+.app .notification-list button.is-unread:hover { background: var(--ptik-orange-soft); }
+.app .notification-icon { color: var(--blue); background: var(--blue-soft); }
+.toast { border-inline-start: 4px solid var(--ptik-orange); background: var(--surface); }
