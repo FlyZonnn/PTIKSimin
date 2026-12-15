@@ -56,11 +56,6 @@ export default function LoginPage({
     <>
       <main className="login-page modern-login">
         <section className="modern-login-visual" aria-label="PTIK Inventaris">
-          <img
-            src="/images/ptik-login-hero.webp"
-            alt="Mahasiswa PTIK berkolaborasi menggunakan peralatan teknologi"
-          />
-          <div className="modern-login-overlay" />
           <header className="modern-login-brand">
             <img className="modern-login-mark" src="/images/ptik-logo.webp" alt="Logo Jurusan PTIK" width={46} height={46} />
             <span>
