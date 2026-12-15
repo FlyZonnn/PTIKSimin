@@ -119,8 +119,8 @@
 
 .modern-login-form-shell { width: min(100%, 560px); margin: auto; }
 .modern-login-mobile-brand { display: none; margin-bottom: 30px; color: var(--navy); }
-.modern-login-mobile-brand strong { font-size: 14px; letter-spacing: .05em; }
-.modern-login-mobile-brand small { color: var(--blue); font-size: 10px; }
+.modern-login-mobile-brand strong { font-size: 14px; line-height: 1.3; letter-spacing: .05em; }
+.modern-login-mobile-brand small { margin-top: 2px; color: var(--blue); font-size: 10px; line-height: 1.4; }
 
 .modern-login-heading > span {
   color: var(--ptik-orange-ink);

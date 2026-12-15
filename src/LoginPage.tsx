@@ -84,7 +84,7 @@ export default function LoginPage({
           <div className="modern-login-form-shell">
             <div className="modern-login-mobile-brand">
               <img className="modern-login-mark" src="/images/ptik-logo.webp" alt="Logo Jurusan PTIK" width={46} height={46} />
-              <span><strong>PTIK INVENTARIS</strong><small>UNIMA</small></span>
+              <span><strong>PTIK INVENTARIS</strong><small>UNIVERSITAS NEGERI MANADO</small></span>
             </div>
             <div className="modern-login-heading">
               <span>Akses akun</span>
