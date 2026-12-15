@@ -36,20 +36,20 @@
 .app .content { max-width: none; padding: 18px var(--content-inset) 24px; }
 .app .topbar { padding-inline: var(--content-inset); gap: 12px; }
 .app .page-title { gap: 12px; margin-bottom: var(--section-gap); }
-.app .page-title h1 { font-size: var(--type-h1); line-height: var(--leading-h1); margin: 2px 0 4px; }
+.app .page-title h1 { font-size: calc(var(--type-h1) - var(--portal-font-reduction)); line-height: var(--leading-h1); margin: 2px 0 4px; }
 .app .page-title p,
 .login-card > p,
 .student-modal-body > p,
-.login-story p { font-size: var(--type-body); line-height: var(--leading-body); }
+.login-story p { font-size: calc(var(--type-body) - var(--portal-font-reduction)); line-height: var(--leading-body); }
 .app .page-title > div > span,
 .portal .section-eyebrow,
 .login-eyebrow,
-.nav-label { font-size: var(--type-overline); line-height: var(--leading-overline); }
+.nav-label { font-size: calc(var(--type-overline) - var(--portal-font-reduction)); line-height: var(--leading-overline); }
 .app .panel-head h2,
 .modal-head h2,
 .profile-heading h2,
-.empty h2 { font-size: var(--type-h3); line-height: var(--leading-h3); }
-.student-modal-body h3 { font-size: var(--type-subtitle); line-height: var(--leading-subtitle); }
+.empty h2 { font-size: calc(var(--type-h3) - var(--portal-font-reduction)); line-height: var(--leading-h3); }
+.student-modal-body h3 { font-size: calc(var(--type-subtitle) - var(--portal-font-reduction)); line-height: var(--leading-subtitle); }
 .app .panel-head p,
 .app .result-count span,
 .modal-head p,
@@ -57,11 +57,11 @@
 .app .stats article span,
 .app .quick-panel small,
 .student-app .student-reminder p,
-.help span { font-size: var(--type-small); line-height: var(--leading-small); }
+.help span { font-size: calc(var(--type-small) - var(--portal-font-reduction)); line-height: var(--leading-small); }
 .app .result-count strong,
 .app .quick-panel strong,
-.student-app .student-reminder strong { font-size: var(--type-body); line-height: var(--leading-body); }
-.app .stats article strong { font-size: var(--type-h2); line-height: var(--leading-h2); }
+.student-app .student-reminder strong { font-size: calc(var(--type-body) - var(--portal-font-reduction)); line-height: var(--leading-body); }
+.app .stats article strong { font-size: calc(var(--type-h2) - var(--portal-font-reduction)); line-height: var(--leading-h2); }
 .app .stats article small,
 .brand span,
 .login-story .brand span,
@@ -70,23 +70,23 @@
 .login-footer,
 .login-story > small,
 .form-grid small,
-.global-search kbd { font-size: 17px; line-height: 23px; }
-.brand strong, .login-story .brand strong { font-size: 22px; line-height: 31px; }
+.global-search kbd { font-size: calc(17px - var(--portal-font-reduction)); line-height: 23px; }
+.brand strong, .login-story .brand strong { font-size: calc(22px - var(--portal-font-reduction)); line-height: 31px; }
 .app .sidebar nav button,
-.app .tabs button { font-size: var(--type-nav); line-height: var(--leading-nav); }
-.nav-count, .tabs button span { font-size: 17px; line-height: 23px; }
+.app .tabs button { font-size: calc(var(--type-nav) - var(--portal-font-reduction)); line-height: var(--leading-nav); }
+.nav-count, .tabs button span { font-size: calc(17px - var(--portal-font-reduction)); line-height: 23px; }
 .btn,
 .login-card .btn,
 .role-picker button,
-.login-card .role-picker button { font-size: var(--type-button); line-height: var(--leading-button); min-height: 44px; padding: 8px 12px; }
+.login-card .role-picker button { font-size: calc(var(--type-button) - var(--portal-font-reduction)); line-height: var(--leading-button); min-height: 44px; padding: 8px 12px; }
 .link-btn, .row-action,
 .app .row-action,
 .help button,
-.password-field button { font-size: var(--type-small); line-height: var(--leading-small); }
+.password-field button { font-size: calc(var(--type-small) - var(--portal-font-reduction)); line-height: var(--leading-small); }
 .row-action, .link-btn { min-height: 36px; }
-.app td, .app td strong { font-size: var(--type-body); line-height: var(--leading-body); }
-.app th, .app td small { font-size: var(--type-small); line-height: var(--leading-small); }
-.app .badge { font-size: 17px; line-height: 23px; }
+.app td, .app td strong { font-size: calc(var(--type-body) - var(--portal-font-reduction)); line-height: var(--leading-body); }
+.app th, .app td small { font-size: calc(var(--type-small) - var(--portal-font-reduction)); line-height: var(--leading-small); }
+.app .badge { font-size: calc(17px - var(--portal-font-reduction)); line-height: 23px; }
 .app .global-search input,
 .form-grid input,
 .form-grid select,
@@ -94,22 +94,22 @@
 .login-card .form-grid input,
 .app .toolbar select,
 .app .tabs + .panel select,
-.user select { font-size: 21px; line-height: 31px; }
+.user select { font-size: calc(21px - var(--portal-font-reduction)); line-height: 31px; }
 .global-search input { min-width: 0; width: 100%; }
 .form-grid input::placeholder,
 .form-grid textarea::placeholder,
-.global-search input::placeholder { font-size: 19px; line-height: 27px; }
+.global-search input::placeholder { font-size: calc(19px - var(--portal-font-reduction)); line-height: 27px; }
 .form-grid label,
 .login-card .form-grid label,
 .login-card .role-picker legend,
-.detail-list > div { font-size: var(--type-body); line-height: var(--leading-body); }
+.detail-list > div { font-size: calc(var(--type-body) - var(--portal-font-reduction)); line-height: var(--leading-body); }
 .info-note, .checklist, .warning-note,
 .form-error, .empty p, .return-summary strong,
 .evidence-grid strong, .photo-placeholder,
-.demo-note, .toast p { font-size: var(--type-small); line-height: var(--leading-small); }
-.return-summary span { font-size: 17px; line-height: 23px; }
+.demo-note, .toast p { font-size: calc(var(--type-small) - var(--portal-font-reduction)); line-height: var(--leading-small); }
+.return-summary span { font-size: calc(17px - var(--portal-font-reduction)); line-height: 23px; }
 .user strong, .student-app .student-user small,
-.student-app-name, .help strong, .toast strong { font-size: var(--type-small); line-height: var(--leading-small); }
+.student-app-name, .help strong, .toast strong { font-size: calc(var(--type-small) - var(--portal-font-reduction)); line-height: var(--leading-small); }
 .user select { width: 125px; }
 
 /* Rapatkan ruang, bukan area sentuh atau keterbacaan teks. */

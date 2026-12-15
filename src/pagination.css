@@ -17,7 +17,7 @@
   gap: 10px 18px;
   padding: 12px 16px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: calc(15px - var(--portal-font-reduction));
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
 }
