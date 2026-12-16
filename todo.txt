@@ -1,0 +1,25 @@
+2. Hilangkan Akun kampus demo prototipe dan yang berkaitan dengan kata Simulasi, Demo dan lainnya karna buat ini mindsetnya itu akan digunakan asli di production, jadi tidak ada kata begitu (DONE)
+3. Ganti Lanjutkan dengan akun kampus pakai logo google (DONE)
+5. Menu Profil di Enhnace (DONE)
+6. "Email atau kata sandi tidak sesuai. Periksa kembali kredensial dan jenis akun Anda." ganti jadi sesuai yang digunakan di production (DONE)
+7. Di login page, atur ulang karna fokus utamanya itu formulir loginnya
+8. Di "Detail Transaksi Saya" bagian Detail yang di card, Bagian Riwayat Proses kasih lebih jelas dan lengkap, semua status dikasih lengkap dengan tanggal dan waktu
+9. Header "PTIK INVENTARIS UNIVERSITAS NEGERI MANADO" yang atas itu yang biru hapus saja
+10. Ikon bell atau lonceng itu jalankan dan mengarah ke halaman notifikasi atau dropdown notif
+11. Di menu profile, hapus Lingkungan Prototipe frontend
+12. Di mobile, nav menu bagian Menu Lainnya diganti jangan modal begitu, tapi pop up saja
+13. Bagian Ajukan Peminjaman role peminjam LAYANAN PEMINJAM, kasih full width nya dan hapus "Simulasi frontend"
+14. Bagian KATALOG BARANG, filternya tidak bisa di klik
+15. Cek fitur dan tampilan lainnya apakah masih ada bug atau error
+16. Enhance UX Writting nya agar bagus, misalnya di login daripada hanya "Masuk" ganti jadi kalimat ajakan (DONE)
+17. Halaman lupa kata sandi dan seterusnya tidak ada.
+18. Analisis dan cek keseluruhan apakah sudah memenuhi:
+- Miller’s Law, Hick’s Law, Fitts’s Law, Jakob’s Law, Tesler’s Law, Doherty Threshold, Aesthetic-Usability Effect, Peak-End Rule, Law of Common Region, Law of Prägnanz, Law of Proximity, Law of Similarity, Law of Uniform Connectedness, Von Restorff Effect, Occam’s Razor, Pareto Principle, Serial Position Effect, Zeigarnik Effect, Parkinson’s Law, Postel’s Law, dan Goal-Gradient Effect
+- Berusaha untuk konsisten, memenuhi kegunaan universal, memberikan umpan balik yang informatif, merancang dialog untuk menghasilkan penutupan, mencegah kesalahan, mengizinkan pembalikan aksi dengan mudah, mendukung pusat kendali internal, dan mengurangi beban memori jangka pendek.
+- Visibilitas status sistem, kesesuaian antara sistem dan dunia nyata, kendali dan kebebasan pengguna, konsistensi dan standar, pencegahan kesalahan, pengenalan daripada mengingat, fleksibilitas dan efisiensi penggunaan, desain yang estetis dan minimalis, membantu pengguna mengenali serta mendiagnosis dan memulihkan diri dari kesalahan, serta bantuan dan dokumentasi.
+- Kedekatan (Proximity), kesamaan (Similarity), penutupan (Closure), kesinambungan (Continuity), figur dan latar (Figure-Ground), simetri dan keteraturan (Symmetry & Order), wilayah bersama (Common Region), nasib bersama (Common Fate), dan keterhubungan seragam (Uniform Connectedness).
+- Keterlihatan (Visibility), umpan balik (Feedback), batasan (Constraints), pemetaan (Mapping), konsistensi (Consistency), dan kemampuan objek (Affordance serta Signifiers).
+- Penggunaan yang adil (Equitable Use), fleksibilitas dalam penggunaan (Flexibility in Use), penggunaan yang sederhana dan intuitif (Simple and Intuitive Use), informasi yang dapat dirasakan (Perceptible Information), toleransi terhadap kesalahan (Tolerance for Error), upaya fisik yang rendah (Low Physical Effort), serta ukuran dan ruang untuk pendekatan dan penggunaan (Size and Space for Approach and Use).
+- Inovatif (Innovative), membuat produk berguna (Makes a product useful), estetis (Aesthetic), membuat produk mudah dipahami (Makes a product understandable), tidak mengganggu (Unobtrusive), jujur (Honest), tahan lama (Long-lasting), teliti hingga detail terakhir (Thorough down to the last detail), ramah lingkungan (Environmentally friendly), dan sesedikit mungkin desain (As little design as possible).
+- Dapat dirasakan (Perceivable), dapat dioperasikan (Operable), dapat dipahami (Understandable), dan tangguh (Robust).
+- Kontras (Contrast), pengulangan (Repetition), perataan (Alignment), dan kedekatan (Proximity).
