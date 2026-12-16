@@ -1,7 +1,7 @@
 /* Shared visual states for login and both portals. Status colors stay semantic. */
 .app {
   /* Adjust existing responsive sizes without changing the login or control dimensions. */
-  --portal-font-reduction: 2px;
+  --portal-font-reduction: var(--portal-type-step);
   font-size: calc(var(--type-body) - var(--portal-font-reduction));
 }
 
