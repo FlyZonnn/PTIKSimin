@@ -76,10 +76,17 @@ export default function ImportPage() {
                 </article>
               ))}
             </div>
+          </div>
+        </section>
+        <section
+          className="panel col-span-full min-w-0"
+          aria-labelledby="import-preview-title"
+        >
+          <div className="import-panel-body">
             <div className="spreadsheet-preview">
               <div className="spreadsheet-title">
                 <Icon name="grid" size={16} />
-                <strong>Pengguna PTIK</strong>
+                <h2 id="import-preview-title" className="font-bold">Pengguna PTIK</h2>
                 <span>Pratinjau format template</span>
               </div>
               <div
