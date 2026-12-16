@@ -139,7 +139,7 @@
 .modern-login-heading p { color: var(--muted); }
 
 .modern-login-form { display: grid; gap: 17px; margin-top: 28px; }
-.modern-login-form label { display: grid; gap: 7px; color: #354960; font-size: 13px; line-height: 1.4; font-weight: 750; }
+.modern-login-form label { display: grid; gap: 7px; color: #354960; font-size: 17px; line-height: 1.4; font-weight: 750; }
 .modern-login-form input {
   width: 100%;
   min-height: 52px;
@@ -148,18 +148,18 @@
   border-radius: 11px;
   color: var(--navy);
   background: #fff;
-  font-size: 14px;
+  font-size: 18px;
   line-height: 1.5;
   transition: border-color .15s, box-shadow .15s;
 }
 .modern-login-form input:hover { border-color: #6d90b2; }
 .modern-login-form input:focus { border-color: var(--ptik-orange); box-shadow: 0 0 0 3px #ff650026; outline: none; }
 .modern-login-form input[aria-invalid="true"] { border-color: #b5433b; }
-.modern-login-form > .btn { width: 100%; min-height: 52px; margin-top: 2px; border-radius: 11px; font-size: 14px; }
+.modern-login-form > .btn { width: 100%; min-height: 52px; margin-top: 2px; border-radius: 11px; font-size: 18px; line-height: 1.4; }
 .modern-login button:focus-visible { outline-color: var(--blue); }
 
 .modern-role-picker { padding: 0; border: 0; }
-.modern-role-picker legend { margin-bottom: 8px; color: #354960; font-size: 13px; font-weight: 750; }
+.modern-role-picker legend { margin-bottom: 8px; color: #354960; font-size: 17px; line-height: 1.4; font-weight: 750; }
 .modern-role-picker > div {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -180,7 +180,8 @@
   border-radius: 8px;
   color: var(--muted);
   background: transparent;
-  font-size: 13px;
+  font-size: 17px;
+  line-height: 1.4;
   font-weight: 750;
 }
 .modern-role-picker button:hover { color: var(--blue); background: #ffffff8f; }
@@ -191,10 +192,10 @@
 .modern-password-group > label { justify-self: start; }
 .modern-password-group .modern-password-field { grid-area: 2 / 1 / auto / -1; }
 .modern-password-group .modern-recovery-trigger { grid-area: 1 / 2; }
-.modern-recovery-trigger { min-height: 44px; color: var(--ptik-orange-ink); font-size: 12px; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
+.modern-recovery-trigger { min-height: 44px; color: var(--ptik-orange-ink); font-size: 15px; line-height: 1.4; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
 .modern-recovery-trigger:hover { color: var(--blue); }
 .password-recovery-form > p { margin-bottom: 14px; color: var(--muted); }
-.modern-password-field input { padding-right: 100px; }
+.modern-password-field input { padding-inline-end: 132px; }
 .modern-password-field button {
   position: absolute;
   inset: 50% 10px auto auto;
@@ -205,7 +206,8 @@
   transform: translateY(-50%);
   color: var(--ptik-orange-ink);
   background: transparent;
-  font-size: 11px;
+  font-size: 15px;
+  line-height: 1.4;
   font-weight: 750;
 }
 .modern-password-field button:hover { background: var(--ptik-orange-soft); }
@@ -223,7 +225,7 @@
 .modern-login-error svg { flex-shrink: 0; margin-top: 2px; }
 
 .modern-google-access { margin-top: 20px; }
-.modern-google-access > div { display: flex; align-items: center; gap: 10px; margin-bottom: 13px; color: var(--muted); font-size: 11px; }
+.modern-google-access > div { display: flex; align-items: center; gap: 10px; margin-bottom: 13px; color: var(--muted); font-size: 15px; line-height: 1.4; }
 .modern-google-access > div::before, .modern-google-access > div::after { content: ""; flex: 1; height: 1px; background: #e2eaf2; }
 .modern-google-access > button {
   display: flex;
@@ -237,7 +239,8 @@
   border-radius: 11px;
   color: var(--navy);
   background: #fff;
-  font-size: 13px;
+  font-size: 18px;
+  line-height: 1.4;
   font-weight: 750;
 }
 .modern-google-access > button:hover { border-color: #7798ba; background: #f8fbff; }
