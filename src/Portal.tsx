@@ -591,10 +591,10 @@ export default function Portal({
     setFormError("")
   }
   const inventoryTable = (
-    <section className="panel" aria-label="Inventaris PTIK">
+    <section className="panel" aria-label="SIMIN">
       <div className="toolbar">
         <div className="result-count">
-          <strong>Inventaris PTIK</strong>
+          <strong>SIMIN</strong>
           <span role="status">{rows.length} barang ditemukan</span>
         </div>
         {isInventoryPage ? (

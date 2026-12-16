@@ -8,6 +8,8 @@ import "./login-modern.css"
 
 type LoginRole = "Admin" | "Peminjam"
 
+const systemFullName = "Sistem Informasi Manajemen Inventaris"
+
 export function GoogleLogo() {
   return (
     <svg
@@ -67,7 +69,7 @@ export default function LoginPage({
   return (
     <>
       <main className="login-page modern-login">
-        <section className="modern-login-visual" aria-label="PTIK Inventaris">
+        <section className="modern-login-visual" aria-label="SIMIN">
           <header className="modern-login-brand">
             <img
               className="modern-login-mark"
@@ -77,13 +79,13 @@ export default function LoginPage({
               height={46}
             />
             <span>
-              <strong>PTIK INVENTARIS</strong>
+              <strong>SIMIN</strong>
               <small>Universitas Negeri Manado</small>
             </span>
           </header>
           <div className="modern-login-message">
             <span className="modern-login-kicker">
-              SISTEM INVENTARIS TERPADU
+              {systemFullName}
             </span>
             <p className="modern-login-headline font-[700] text-[55px]">
               Kelola aset kampus dengan lebih tertib dan transparan.
@@ -120,8 +122,9 @@ export default function LoginPage({
                 height={46}
               />
               <span>
-                <strong>PTIK INVENTARIS</strong>
+                <strong>SIMIN</strong>
                 <small>UNIVERSITAS NEGERI MANADO</small>
+                <small>{systemFullName}</small>
               </span>
             </div>
             <div className="modern-login-heading">
@@ -241,7 +244,7 @@ export default function LoginPage({
       {recoveryOpen && (
         <Modal
           title="Lupa kata sandi?"
-          subtitle="Bantuan akses akun PTIK Inventaris"
+          subtitle="Bantuan akses akun SIMIN"
           onClose={() => setRecoveryOpen(false)}
         >
           <form
@@ -301,7 +304,7 @@ export default function LoginPage({
         >
           <div className="student-modal-body">
             <p>
-              Pilih akun yang akan digunakan untuk masuk ke PTIK INVENTARIS.
+              Pilih akun yang akan digunakan untuk masuk ke SIMIN.
             </p>
             <div className="campus-profiles">
               {users.map((user) => (

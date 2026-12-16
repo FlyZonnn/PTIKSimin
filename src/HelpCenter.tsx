@@ -86,15 +86,15 @@ function BorrowerHelp({ email, onOpenLoans }: { email: string; onOpenLoans: () =
       return
     }
     setDraft({
-      subject: `Bantuan Inventaris PTIK: ${fields.get("topic")}`,
-      body: `Yth. Admin Inventaris PTIK,\n\n${message}${reference ? `\n\nNomor transaksi atau kode barang: ${reference}` : ""}\n\nTerima kasih.`,
+      subject: `Bantuan SIMIN: ${fields.get("topic")}`,
+      body: `Yth. Admin SIMIN,\n\n${message}${reference ? `\n\nNomor transaksi atau kode barang: ${reference}` : ""}\n\nTerima kasih.`,
     })
     setStatus("Draf siap. Periksa isinya, lalu kirim dari aplikasi email Anda.")
   }
 
   return (
     <>
-      <PageTitle eyebrow="PUSAT BANTUAN" title="Bantuan Peminjam" subtitle="Ada kendala atau ingin menyampaikan aduan? Siapkan pesan untuk Admin Inventaris PTIK." />
+      <PageTitle eyebrow="PUSAT BANTUAN" title="Bantuan Peminjam" subtitle="Ada kendala atau ingin menyampaikan aduan? Siapkan pesan untuk Admin SIMIN." />
       <div className="help-layout">
         <section className="panel help-panel" aria-labelledby="contact-admin-title">
           <div className="panel-head">

@@ -493,7 +493,7 @@ export default function InventoryManager({
         >
           <div className="student-modal-body">
             <div className="qr-label">
-              <span>PTIK INVENTARIS · UNIMA</span>
+              <span>SIMIN · UNIMA</span>
               <DummyQR code={selected.code} />
               <strong className="code">{selected.code}</strong>
               <h3>{selected.name}</h3>

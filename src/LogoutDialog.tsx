@@ -16,7 +16,7 @@ export default function LogoutDialog({
   return (
     <Modal
       title="Keluar dari Akun?"
-      subtitle="Konfirmasi akhir sesi · PTIK INVENTARIS"
+      subtitle="Konfirmasi akhir sesi · SIMIN"
       onClose={onCancel}
     >
       <div className="student-modal-body logout-dialog-body">

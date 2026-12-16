@@ -80,7 +80,7 @@ export default function AppNavigation({
           </button>
         </nav>
         <div className="sidebar-foot">
-          <div className="version">PTIK UNIMA</div>
+          <div className="version">SIMIN · PTIK UNIMA</div>
         </div>
       </aside>
       <nav className="bottom-navigation" aria-label={`Navigasi bawah ${role}`}>

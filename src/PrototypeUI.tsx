@@ -104,7 +104,7 @@ export type Photo = {
 }
 const capturedPhoto = (label: string) =>
   `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500"><rect width="800" height="500" fill="#edf3fc"/><ellipse cx="400" cy="390" rx="230" ry="28" fill="#d8e4f5"/><rect x="220" y="100" width="360" height="245" rx="18" fill="#17396e"/><rect x="235" y="115" width="330" height="210" rx="8" fill="#9ebeea"/><path d="M190 345h420l40 35H150z" fill="#738eaf"/><text x="400" y="440" text-anchor="middle" font-size="22" font-family="sans-serif" fill="#17396e">${label.replace(/[<>&"]/g, "")}</text><text x="400" y="48" text-anchor="middle" font-size="20" font-family="sans-serif" fill="#516783">DOKUMENTASI BARANG · PTIK INVENTARIS</text></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500"><rect width="800" height="500" fill="#edf3fc"/><ellipse cx="400" cy="390" rx="230" ry="28" fill="#d8e4f5"/><rect x="220" y="100" width="360" height="245" rx="18" fill="#17396e"/><rect x="235" y="115" width="330" height="210" rx="8" fill="#9ebeea"/><path d="M190 345h420l40 35H150z" fill="#738eaf"/><text x="400" y="440" text-anchor="middle" font-size="22" font-family="sans-serif" fill="#17396e">${label.replace(/[<>&"]/g, "")}</text><text x="400" y="48" text-anchor="middle" font-size="20" font-family="sans-serif" fill="#516783">DOKUMENTASI BARANG · SIMIN</text></svg>`,
   )}`
 
 export function PhotoUpload({
