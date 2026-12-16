@@ -244,12 +244,10 @@
   font-weight: 750;
 }
 .modern-google-access > button:hover { border-color: #7798ba; background: #f8fbff; }
-.modern-login-support { margin-top: 18px; color: var(--muted); text-align: center; }
 
 .modern-login-message > p:not(.modern-login-headline),
 .modern-login-heading > p,
-.modern-login-error,
-.modern-login-support {
+.modern-login-error {
   font-size: calc(var(--type-body) - var(--portal-type-step));
   line-height: var(--leading-body);
 }
